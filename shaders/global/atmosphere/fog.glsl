@@ -41,6 +41,9 @@ vec3 get_blindness_fog(float Dist, vec3 Color) {
 
 vec3 get_end_fog(float Dist, vec3 Color, float Depth, vec3 PlayerPos) {
     if(Depth >= 1) return Color; // [vanilla-finest] the sky (also custom skyboxes) keeps its colour below the horizon
+    #ifdef CUSTOM_SKYBOXES
+        return Color; // [vanilla-finest] no fade to black below the islands: the skybox shows there, not a void
+    #endif
     if(Dist >= furthest) {
         PlayerPos = normalize(PlayerPos) * furthest;
     }

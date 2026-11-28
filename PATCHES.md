@@ -83,6 +83,12 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   towards the void; for the sky it took the direction below the horizon as a low height and painted the lower
   half black, also over a custom skybox (Skyboxify's End sky with Custom Skyboxes on). Sky pixels (depth 1) now
   keep their colour; blocks below the islands still fade into the void as before.
+- **Custom Skyboxes only in the End** — every program file (after the `CUSTOM_SKYBOXES` option line). With the
+  option on, Mellow drew no sky of its own in any dimension, so the Overworld showed a flat brown sky when the
+  resource packs only have an End skybox (a shader can't tell whether a pack has a skybox). The option now only
+  applies in the End; the Overworld and the Nether keep Mellow's own sky.
+- **No End fog with Custom Skyboxes** — `get_end_fog` in `global/atmosphere/fog.glsl` and its copies. With a
+  skybox there is no void below the islands, so their lower parts no longer fade to black.
 
 ## Translations
 
