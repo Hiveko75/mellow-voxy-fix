@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: 'Release tag to publish from this run (e.g. v3.5-fix2); empty = build only'
+        description: 'Release tag to publish from this run (v3.5-fix; any other release is removed); empty = build only'
         required: false
         default: ''
 
@@ -69,3 +69,10 @@ jobs:
             gh release create "$TAG" "Mellow v3.5 Fix.zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Mellow v3.5 Fix ($TAG)" --notes "Mellow 3.5 by TheCMK with fixes for Voxy on Minecraft 26.3 and the flashing sky on 26.2 (see PATCHES.md), and a Hungarian settings menu. Not an official Mellow release."
           fi
+          # Only one release is kept: every other release (and its tag) is removed.
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' | while read -r other; do
+            if [ "$other" != "$TAG" ]; then
+              echo "Removing release $other"
+              gh release delete "$other" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            fi
+          done
