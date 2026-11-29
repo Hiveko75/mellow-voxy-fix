@@ -75,13 +75,13 @@ const float f_END_DIRECT_R = max_const(0.3 + END_DIRECT_R);
 const float f_END_DIRECT_G = max_const(0.23 + END_DIRECT_G);
 const float f_END_DIRECT_B = max_const(0.45 + END_DIRECT_B);
 
-const float f_END_AURORA1_R = max_const(0.0 + END_AURORA1_R);
-const float f_END_AURORA1_G = max_const(0.45 + END_AURORA1_G);
-const float f_END_AURORA1_B = max_const(0.25 + END_AURORA1_B);
+const float f_END_AURORA1_R = max_const(0.42 + END_AURORA1_R); // [vanilla-finest] purple End lights (was 0.0)
+const float f_END_AURORA1_G = max_const(0.22 + END_AURORA1_G); // [vanilla-finest] purple End lights (was 0.45)
+const float f_END_AURORA1_B = max_const(0.75 + END_AURORA1_B); // [vanilla-finest] purple End lights (was 0.25)
 
-const float f_END_AURORA2_R = max_const(0.45 + END_AURORA2_R);
-const float f_END_AURORA2_G = max_const(0.3 + END_AURORA2_G);
-const float f_END_AURORA2_B = max_const(0.1 + END_AURORA2_B);
+const float f_END_AURORA2_R = max_const(0.38 + END_AURORA2_R); // [vanilla-finest] purple End lights (was 0.45)
+const float f_END_AURORA2_G = max_const(0.26 + END_AURORA2_G); // [vanilla-finest] purple End lights (was 0.3)
+const float f_END_AURORA2_B = max_const(0.72 + END_AURORA2_B); // [vanilla-finest] purple End lights (was 0.1)
 
 const float f_SUNRISE_AMBIENT = max_const(0.4 + SUNRISE_AMBIENT);
 const float f_NOON_AMBIENT = max_const(0.55 + NOON_AMBIENT);
@@ -171,13 +171,13 @@ const float f_END_DIRECT_R = max_const(0.25 + END_DIRECT_R);
 const float f_END_DIRECT_G = max_const(0.3 + END_DIRECT_G);
 const float f_END_DIRECT_B = max_const(0.3 + END_DIRECT_B);
 
-const float f_END_AURORA1_R = max_const(0.0 + END_AURORA1_R);
-const float f_END_AURORA1_G = max_const(0.45 + END_AURORA1_G);
-const float f_END_AURORA1_B = max_const(0.25 + END_AURORA1_B);
+const float f_END_AURORA1_R = max_const(0.42 + END_AURORA1_R); // [vanilla-finest] purple End lights (was 0.0)
+const float f_END_AURORA1_G = max_const(0.22 + END_AURORA1_G); // [vanilla-finest] purple End lights (was 0.45)
+const float f_END_AURORA1_B = max_const(0.75 + END_AURORA1_B); // [vanilla-finest] purple End lights (was 0.25)
 
-const float f_END_AURORA2_R = max_const(0.45 + END_AURORA2_R);
-const float f_END_AURORA2_G = max_const(0.3 + END_AURORA2_G);
-const float f_END_AURORA2_B = max_const(0.1 + END_AURORA2_B);
+const float f_END_AURORA2_R = max_const(0.38 + END_AURORA2_R); // [vanilla-finest] purple End lights (was 0.45)
+const float f_END_AURORA2_G = max_const(0.26 + END_AURORA2_G); // [vanilla-finest] purple End lights (was 0.3)
+const float f_END_AURORA2_B = max_const(0.72 + END_AURORA2_B); // [vanilla-finest] purple End lights (was 0.1)
 
 const float f_SUNRISE_AMBIENT = max_const(0.5 + SUNRISE_AMBIENT);
 const float f_NOON_AMBIENT = max_const(0.5 + NOON_AMBIENT);
@@ -267,13 +267,13 @@ const float f_END_DIRECT_R = max_const(0.12 + END_DIRECT_R);
 const float f_END_DIRECT_G = max_const(0.1 + END_DIRECT_G);
 const float f_END_DIRECT_B = max_const(0.2 + END_DIRECT_B);
 
-const float f_END_AURORA1_R = max_const(0.0 + END_AURORA1_R);
-const float f_END_AURORA1_G = max_const(0.45 + END_AURORA1_G);
-const float f_END_AURORA1_B = max_const(0.25 + END_AURORA1_B);
+const float f_END_AURORA1_R = max_const(0.42 + END_AURORA1_R); // [vanilla-finest] purple End lights (was 0.0)
+const float f_END_AURORA1_G = max_const(0.22 + END_AURORA1_G); // [vanilla-finest] purple End lights (was 0.45)
+const float f_END_AURORA1_B = max_const(0.75 + END_AURORA1_B); // [vanilla-finest] purple End lights (was 0.25)
 
-const float f_END_AURORA2_R = max_const(0.45 + END_AURORA2_R);
-const float f_END_AURORA2_G = max_const(0.3 + END_AURORA2_G);
-const float f_END_AURORA2_B = max_const(0.1 + END_AURORA2_B);
+const float f_END_AURORA2_R = max_const(0.38 + END_AURORA2_R); // [vanilla-finest] purple End lights (was 0.45)
+const float f_END_AURORA2_G = max_const(0.26 + END_AURORA2_G); // [vanilla-finest] purple End lights (was 0.3)
+const float f_END_AURORA2_B = max_const(0.72 + END_AURORA2_B); // [vanilla-finest] purple End lights (was 0.1)
 
 const float f_SUNRISE_AMBIENT = max_const(0.4 + SUNRISE_AMBIENT);
 const float f_NOON_AMBIENT = max_const(0.5 + NOON_AMBIENT);
@@ -459,13 +459,13 @@ const float f_END_DIRECT_R = max_const(0.23 + END_DIRECT_R);
 const float f_END_DIRECT_G = max_const(0.25 + END_DIRECT_G);
 const float f_END_DIRECT_B = max_const(0.45 + END_DIRECT_B);
 
-const float f_END_AURORA1_R = max_const(0.0 + END_AURORA1_R);
-const float f_END_AURORA1_G = max_const(0.55 + END_AURORA1_G);
-const float f_END_AURORA1_B = max_const(0.35 + END_AURORA1_B);
+const float f_END_AURORA1_R = max_const(0.42 + END_AURORA1_R); // [vanilla-finest] purple End lights (was 0.0)
+const float f_END_AURORA1_G = max_const(0.22 + END_AURORA1_G); // [vanilla-finest] purple End lights (was 0.55)
+const float f_END_AURORA1_B = max_const(0.75 + END_AURORA1_B); // [vanilla-finest] purple End lights (was 0.35)
 
-const float f_END_AURORA2_R = max_const(0.6 + END_AURORA2_R);
-const float f_END_AURORA2_G = max_const(0.45 + END_AURORA2_G);
-const float f_END_AURORA2_B = max_const(0.15 + END_AURORA2_B);
+const float f_END_AURORA2_R = max_const(0.38 + END_AURORA2_R); // [vanilla-finest] purple End lights (was 0.6)
+const float f_END_AURORA2_G = max_const(0.26 + END_AURORA2_G); // [vanilla-finest] purple End lights (was 0.45)
+const float f_END_AURORA2_B = max_const(0.72 + END_AURORA2_B); // [vanilla-finest] purple End lights (was 0.15)
 
 const float f_SUNRISE_AMBIENT = max_const(0.4 + SUNRISE_AMBIENT);
 const float f_NOON_AMBIENT = max_const(0.4 + NOON_AMBIENT);
@@ -555,13 +555,13 @@ const float f_END_DIRECT_R = max_const(0.3 + END_DIRECT_R);
 const float f_END_DIRECT_G = max_const(0.23 + END_DIRECT_G);
 const float f_END_DIRECT_B = max_const(0.45 + END_DIRECT_B);
 
-const float f_END_AURORA1_R = max_const(0.0 + END_AURORA1_R);
-const float f_END_AURORA1_G = max_const(0.45 + END_AURORA1_G);
-const float f_END_AURORA1_B = max_const(0.25 + END_AURORA1_B);
+const float f_END_AURORA1_R = max_const(0.42 + END_AURORA1_R); // [vanilla-finest] purple End lights (was 0.0)
+const float f_END_AURORA1_G = max_const(0.22 + END_AURORA1_G); // [vanilla-finest] purple End lights (was 0.45)
+const float f_END_AURORA1_B = max_const(0.75 + END_AURORA1_B); // [vanilla-finest] purple End lights (was 0.25)
 
-const float f_END_AURORA2_R = max_const(0.45 + END_AURORA2_R);
-const float f_END_AURORA2_G = max_const(0.3 + END_AURORA2_G);
-const float f_END_AURORA2_B = max_const(0.1 + END_AURORA2_B);
+const float f_END_AURORA2_R = max_const(0.38 + END_AURORA2_R); // [vanilla-finest] purple End lights (was 0.45)
+const float f_END_AURORA2_G = max_const(0.26 + END_AURORA2_G); // [vanilla-finest] purple End lights (was 0.3)
+const float f_END_AURORA2_B = max_const(0.72 + END_AURORA2_B); // [vanilla-finest] purple End lights (was 0.1)
 
 const float f_SUNRISE_AMBIENT = max_const(0.4 + SUNRISE_AMBIENT);
 const float f_NOON_AMBIENT = max_const(0.55 + 0.1 + NOON_AMBIENT);

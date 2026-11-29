@@ -100,6 +100,13 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
 - **End fog follows the skybox** — `get_end_fog` in `global/atmosphere/fog.glsl` and its copies. The fade to
   black below the islands is scaled by the same `colortex10` value: none where a skybox shows below the islands
   instead of a void, the normal fade where no skybox is drawn.
+- **Purple End lights** — `lib/colors.glsl` and its copies in `deferred1.fsh`, `gbuffers_water.fsh`,
+  `dh_water.fsh`, `voxy_water.glsl`. The two moving End lights were green (0.0, 0.45, 0.25) and orange
+  (0.45, 0.3, 0.1), which mixed into rainbow-like bands. They are now two close shades of violet,
+  (0.42, 0.22, 0.75) and (0.38, 0.26, 0.72), the hue of Complementary's End beams (its beam colour is the cube
+  of its End light colour 0.68, 0.51, 1.07). Changed in colour schemes Default, Vanilla+, Choc v7, Winter and
+  Choc v9; Visually Vibrant already had its own purple and magenta and is unchanged. These are only the
+  defaults: the End colour sliders ("Aurora 1 / 2") still shift them.
 
 ## Translations
 
