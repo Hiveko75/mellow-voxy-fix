@@ -144,9 +144,6 @@
 #define PUDDLE_COVERAGE 0.45 // [0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.6 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.7 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.8 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.9 0.91 0.92 0.93 0.94 0.95 0.96 0.98 1.0]
 #ifndef DIMENSION_NETHER
     //#define CUSTOM_SKYBOXES
-    #if defined CUSTOM_SKYBOXES && !defined DIMENSION_END // [vanilla-finest] custom skyboxes only in the End
-        #undef CUSTOM_SKYBOXES
-    #endif
     #define CUSTOM_SKYBOX_BRIGHTNESS 0.5 // [0.0 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.6 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.7 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.8 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.9 0.91 0.92 0.93 0.94 0.95 0.96 0.98 1.0]
 #endif
 #define FILM_GRAIN_STRENGTH 0.05 // [0.025 0.05 0.075 0.1 0.125 0.15 0.175 0.2]
@@ -456,6 +453,9 @@ const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ?
     uniform sampler2D gaux4;
     uniform sampler2D colortex8;
     uniform sampler2D colortex9;
+    #ifdef CUSTOM_SKYBOXES
+    uniform sampler2D colortex10; // [vanilla-finest]
+    #endif
     #ifdef VOXY
     #endif
     uniform sampler2D depthtex0;
@@ -1940,6 +1940,13 @@ vec3 get_lava_fog(float dist, vec3 color) {
     }
     return color;
 }
+#ifdef CUSTOM_SKYBOXES
+// [vanilla-finest] How much of Mellow's own sky is visible in this direction: 1 where no custom sky layer was drawn,
+// 0 behind an opaque skybox (colortex10, written by gbuffers_skytextured before the terrain is drawn).
+float own_sky_visible() {
+    return dot(clamp(texelFetch(colortex10, ivec2(gl_FragCoord.xy), 0).rgb, 0.0, 1.0), vec3(1.0 / 3.0));
+}
+#endif
 vec3 get_border_fog(float Dist, vec3 Color, vec3 SkyColor) {
     #ifdef DIMENSION_NETHER
         const int Falloff = max(0, BORDER_FOG_FALLOFF - 2);
@@ -1966,9 +1973,6 @@ vec3 get_blindness_fog(float Dist, vec3 Color) {
 }
 vec3 get_end_fog(float Dist, vec3 Color, float Depth, vec3 PlayerPos) {
     if(Depth >= 1) return Color; // [vanilla-finest] the sky (also custom skyboxes) keeps its colour below the horizon
-    #ifdef CUSTOM_SKYBOXES
-        return Color; // [vanilla-finest] no fade to black below the islands: the skybox shows there, not a void
-    #endif
     if(Dist >= furthest) {
         PlayerPos = normalize(PlayerPos) * furthest;
     }
@@ -1980,6 +1984,9 @@ vec3 get_end_fog(float Dist, vec3 Color, float Depth, vec3 PlayerPos) {
     float HeightFalloff = 1 - smoothstep(HeightLower, HeightLower + 10, WorldHeight);
 
     float Factor = Dist * HeightFalloff;
+    #ifdef CUSTOM_SKYBOXES
+        Factor *= own_sky_visible(); // [vanilla-finest] no fade to black where a skybox shows below the islands instead of a void
+    #endif
     return Color * (1 - Factor);
 }
 float get_shadowing(vec3 ScreenPos, vec3 LightPos, float Dither, bool IsDH) {
@@ -2068,8 +2075,13 @@ vec3 get_fog_main(vec3 ScreenPos, vec3 PlayerPos, vec3 Color, float Depth, vec3 
     float Dist = length(PlayerPos);
 
     if (Depth < 1) {
-        #if defined BORDER_FOG && !defined CUSTOM_SKYBOXES
-            Color.rgb = get_border_fog(Dist, Color.rgb, SkyColor);
+        #ifdef BORDER_FOG
+            #ifdef CUSTOM_SKYBOXES
+                // [vanilla-finest] water fades into Mellow's own sky only as far as that sky is visible behind it
+                Color.rgb = mix(Color.rgb, get_border_fog(Dist, Color.rgb, SkyColor), own_sky_visible());
+            #else
+                Color.rgb = get_border_fog(Dist, Color.rgb, SkyColor);
+            #endif
         #endif
     }
 

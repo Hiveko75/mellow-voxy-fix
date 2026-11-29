@@ -144,9 +144,6 @@
 #define PUDDLE_COVERAGE 0.45 // [0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.6 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.7 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.8 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.9 0.91 0.92 0.93 0.94 0.95 0.96 0.98 1.0]
 #ifndef DIMENSION_NETHER
     //#define CUSTOM_SKYBOXES
-    #if defined CUSTOM_SKYBOXES && !defined DIMENSION_END // [vanilla-finest] custom skyboxes only in the End
-        #undef CUSTOM_SKYBOXES
-    #endif
     #define CUSTOM_SKYBOX_BRIGHTNESS 0.5 // [0.0 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.6 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.7 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.8 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.9 0.91 0.92 0.93 0.94 0.95 0.96 0.98 1.0]
 #endif
 #define FILM_GRAIN_STRENGTH 0.05 // [0.025 0.05 0.075 0.1 0.125 0.15 0.175 0.2]
@@ -351,18 +348,53 @@ vec3 screen_view(vec3 x, bool IsDH) {
 #endif
 in vec2 texcoord;
 in vec4 glcolor;
-/* DRAWBUFFERS:0 */
-layout(location = 0) out vec4 Color;
+#ifdef CUSTOM_SKYBOXES
+    // [vanilla-finest] colortex10 collects how much of the picture behind the custom sky layers stays visible, so
+    // that deferred1 can put Mellow's own sky behind them (and leave it as it is where no skybox is drawn).
+    /* RENDERTARGETS:0,10 */
+    layout(location = 0) out vec4 Color;
+    layout(location = 1) out vec4 BackgroundKept;
+    uniform ivec4 blendFunc;
+
+    // Every blend mode is  new = layer * SrcFactor + old * DstFactor.  This returns the part that multiplies "old".
+    // shaders.properties multiplies it into colortex10 (blend.gbuffers_skytextured.colortex10).
+    vec3 background_kept(vec4 Layer) {
+        vec3 Kept;
+        int DstFactor = blendFunc.y;
+        if (DstFactor == 0) Kept = vec3(0);                      // GL_ZERO; also blending off (blendFunc is 0 then)
+        else if (DstFactor == 1) Kept = vec3(1);                 // GL_ONE (add)
+        else if (DstFactor == 0x0300) Kept = Layer.rgb;          // GL_SRC_COLOR
+        else if (DstFactor == 0x0301) Kept = 1 - Layer.rgb;      // GL_ONE_MINUS_SRC_COLOR (screen, burn)
+        else if (DstFactor == 0x0302) Kept = vec3(Layer.a);      // GL_SRC_ALPHA
+        else Kept = vec3(1 - Layer.a);                           // GL_ONE_MINUS_SRC_ALPHA (alpha) and anything else
+
+        int SrcFactor = blendFunc.x;
+        if (SrcFactor == 0x0306) Kept += Layer.rgb;              // GL_DST_COLOR (multiply, overlay)
+        else if (SrcFactor == 0x0307) Kept -= Layer.rgb;         // GL_ONE_MINUS_DST_COLOR (subtract)
+        return clamp(Kept, 0.0, 1.0);
+    }
+#else
+    /* DRAWBUFFERS:0 */
+    layout(location = 0) out vec4 Color;
+#endif
 void main() {
-	#ifndef CUSTOM_SKYBOXES
-		#ifdef ROUND_SUN
-		discard; return;
+	#if MC_VERSION >= 11700
+		bool SunOrMoon = renderStage == MC_RENDER_STAGE_SUN || renderStage == MC_RENDER_STAGE_MOON;
+	#else
+		bool SunOrMoon = false;
+	#endif
+	#ifdef ROUND_SUN
+		#ifndef CUSTOM_SKYBOXES
+			discard; return;
+		#elif defined DIMENSION_OVERWORLD
+			// [vanilla-finest] the round sun and moon replace the textured ones, as with Custom Skyboxes off
+			if (SunOrMoon) { discard; return; }
 		#endif
-	#endif	
+	#endif
 	Color = texture(gtexture, texcoord) * glcolor;
 
 	#if !(defined SUN_BELOW_HORIZON) && MC_VERSION >= 11700
-		if(renderStage == MC_RENDER_STAGE_SUN || renderStage == MC_RENDER_STAGE_MOON) {
+		if(SunOrMoon) {
 			vec3 ScreenPos = vec3(gl_FragCoord.xy * resolutionInv, 1);
 			vec3 ViewPosN = normalize(screen_view(ScreenPos, false));
     		float upDot = dot(ViewPosN, gbufferModelView[1].xyz); //not much, what's up with you?
@@ -373,6 +405,13 @@ void main() {
 	Color.rgb = ( Color.rgb * (Color.rgb * (Color.rgb * 0.305306011 + 0.682171111) + 0.012522878) );
 
 	#ifdef CUSTOM_SKYBOXES
-		Color.rgb *= CUSTOM_SKYBOX_BRIGHTNESS;
+		// [vanilla-finest] The sun and the moon look the same as with Custom Skyboxes off (Skybox Brightness is for
+		// the skybox layers) and only add light, so everything behind them stays.
+		if (SunOrMoon) {
+			BackgroundKept = vec4(1);
+		} else {
+			Color.rgb *= CUSTOM_SKYBOX_BRIGHTNESS;
+			BackgroundKept = vec4(background_kept(Color), 1);
+		}
 	#endif
 }

@@ -83,12 +83,23 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   towards the void; for the sky it took the direction below the horizon as a low height and painted the lower
   half black, also over a custom skybox (Skyboxify's End sky with Custom Skyboxes on). Sky pixels (depth 1) now
   keep their colour; blocks below the islands still fade into the void as before.
-- **Custom Skyboxes only in the End** — every program file (after the `CUSTOM_SKYBOXES` option line). With the
-  option on, Mellow drew no sky of its own in any dimension, so the Overworld showed a flat brown sky when the
-  resource packs only have an End skybox (a shader can't tell whether a pack has a skybox). The option now only
-  applies in the End; the Overworld and the Nether keep Mellow's own sky.
-- **No End fog with Custom Skyboxes** — `get_end_fog` in `global/atmosphere/fog.glsl` and its copies. With a
-  skybox there is no void below the islands, so their lower parts no longer fade to black.
+- **Custom Skyboxes together with Mellow's own sky** — `gbuffers_skytextured.fsh`, `deferred1.fsh`, the water
+  programs (`gbuffers_water.fsh`, `dh_water.fsh`, `voxy_water.glsl`, `voxy.json`), `global/atmosphere/fog.glsl`,
+  `shaders.properties`, `lang/en_US.lang`. With the option on, Mellow drew no sky of its own in any dimension, so
+  the Overworld showed a flat brown sky when the resource packs only have an End skybox. A shader can't ask
+  whether a pack has a skybox, but it can see where one is drawn: every sky layer that isn't the sun or the moon
+  (render stage) also writes into a new buffer, `colortex10`, how much of the picture behind it stays visible.
+  The value comes from the layer's blend mode (`blendFunc`: alpha, add, screen, multiply… are all
+  "new = layer + old × kept") and is multiplied up over the layers (`blend.gbuffers_skytextured.colortex10`);
+  the buffer is cleared to 1. `deferred1` then draws "layers + own sky × kept": where no skybox is drawn the sky,
+  stars, clouds, aurora and border fog are the same as with the option off, behind an opaque skybox nothing of
+  them is left, and see-through or additive layers (a star layer over the sky) blend with Mellow's sky. The sun
+  and the moon keep their normal brightness (Skybox Brightness only applies to the skybox layers) and, with
+  Round Sun on, the round ones are drawn in front of the skybox too. Not in the Nether (upstream never has the
+  option there).
+- **End fog follows the skybox** — `get_end_fog` in `global/atmosphere/fog.glsl` and its copies. The fade to
+  black below the islands is scaled by the same `colortex10` value: none where a skybox shows below the islands
+  instead of a void, the normal fade where no skybox is drawn.
 
 ## Translations
 
