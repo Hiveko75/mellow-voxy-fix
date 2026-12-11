@@ -128,7 +128,6 @@
 #define CLOUD_AMOUNT 22 // [12 13 14 15 16 17 18 19 20 21 22 23 24 25 26]
 #define CLOUD_OPACITY 0.24 // [0.0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.32 0.34 0.36 0.38 0.4]
 #define CLOUD_SPEED 2 // [0 1 2 3 4 5 6]
-#define CLOUD_QUALITY 2 // [2 3 4 5 6 7 9]
 #define CLOUD_STYLE 1 // [0 1 2 3]
 #define AURORA_BOREALIS
 #define AURORA_STRENGTH 0.2 // [0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5]
@@ -249,6 +248,7 @@ const float entityShadowDistanceMul = 0.125; // [0.125 0.25 0.375 0.5 0.625 0.75
 #define COLORED_LIGHTS 0 // [0 1 2 3]
 #define VOXEL_DISTANCE 64 // [64 96 128 192 256]
 const float voxelDistance = VOXEL_DISTANCE;
+#define UNDERGROUND_SKY_DARKENING
 // #define USE_LQ_DEPTH
 #define FAST_TEXCOORD 1 // [0 1]
 #define FAST_LIGHTMAP 1 // [0 1]
@@ -260,6 +260,7 @@ const float voxelDistance = VOXEL_DISTANCE;
 #define DEBUG_SHOW_BUFFER 0 // [0 1 2 3 4 8 9]
 // #define DEBUG_DISABLE_NAN_PREVENTION
 // #define DEBUG_DISPLAY_NEUTRAL_LUT
+// #define DEBUG_FORCE_REALTIME_SETTINGS
 #ifdef CLOUD_STYLE
 #endif
 #ifdef PROFILE
@@ -296,108 +297,115 @@ const float voxelDistance = VOXEL_DISTANCE;
 #endif
 #ifdef DH_NOISE
 #endif
+#ifdef DEBUG_FORCE_REALTIME_SETTINGS
+#endif
+#if IRIS_VERSION >= 11200 || (defined DEBUG_FORCE_REALTIME_SETTINGS) || (defined IS_IRIS_ADDITIONS)
+    #define const_not_rt 
+#else
+    #define const_not_rt const
+#endif
 #if COLOR_SCHEME == 1
-const float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
-const float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
-const float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
 #elif COLOR_SCHEME == 2
-const float f_END_SKY_T_R = (0.12 + END_SKY_T_R > 0.0 ? 0.12 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.15 + END_SKY_T_B > 0.0 ? 0.15 + END_SKY_T_B : 0.0);
-const float f_SUN_GLARE_R = (0.75 + SUN_GLARE_R > 0.0 ? 0.75 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
-const float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = clamp(0.7 + BIOME_WATER_CONTRIBUTION, 0, 1);
+const_not_rt float f_END_SKY_T_R = (0.12 + END_SKY_T_R > 0.0 ? 0.12 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.15 + END_SKY_T_B > 0.0 ? 0.15 + END_SKY_T_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.75 + SUN_GLARE_R > 0.0 ? 0.75 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = clamp(0.7 + BIOME_WATER_CONTRIBUTION, 0, 1);
 #elif COLOR_SCHEME == 3
-const float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.12 + END_SKY_T_G > 0.0 ? 0.12 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.17 + END_SKY_T_B > 0.0 ? 0.17 + END_SKY_T_B : 0.0);
-const float f_SUN_GLARE_R = (0.7 + SUN_GLARE_R > 0.0 ? 0.7 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
-const float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.1 + WATER_GREEN > 0.0 ? 0.1 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.2 + WATER_BLUE > 0.0 ? 0.2 + WATER_BLUE : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.0 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.0 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.12 + END_SKY_T_G > 0.0 ? 0.12 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.17 + END_SKY_T_B > 0.0 ? 0.17 + END_SKY_T_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.7 + SUN_GLARE_R > 0.0 ? 0.7 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.1 + WATER_GREEN > 0.0 ? 0.1 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.2 + WATER_BLUE > 0.0 ? 0.2 + WATER_BLUE : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.0 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.0 + BIOME_WATER_CONTRIBUTION : 0.0);
 #elif COLOR_SCHEME == 4
-const float f_END_SKY_T_R = (0.15 + 0.04 + END_SKY_T_R > 0.0 ? 0.15 + 0.04 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 - 0.04 + END_SKY_T_G > 0.0 ? 0.1 - 0.04 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.2 + 0.04 + END_SKY_T_B > 0.0 ? 0.2 + 0.04 + END_SKY_T_B : 0.0);
-const float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + 0.4 + END_AURORA1_R > 0.0 ? 0.0 + 0.4 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 - 0.11 + END_AURORA1_G > 0.0 ? 0.45 - 0.11 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + 0.3 + END_AURORA1_B > 0.0 ? 0.25 + 0.3 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + 0.2 + END_AURORA2_R > 0.0 ? 0.45 + 0.2 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 - 0.09 + END_AURORA2_G > 0.0 ? 0.3 - 0.09 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + 0.6 + END_AURORA2_B > 0.0 ? 0.1 + 0.6 + END_AURORA2_B : 0.0);
-const float f_WATER_RED = (0.0 + 0.2 + WATER_RED > 0.0 ? 0.0 + 0.2 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.35 - 0.1 + WATER_GREEN > 0.0 ? 0.35 - 0.1 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.25 - 0.15 + WATER_BLUE > 0.0 ? 0.25 - 0.15 + WATER_BLUE : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.15 + 0.04 + END_SKY_T_R > 0.0 ? 0.15 + 0.04 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 - 0.04 + END_SKY_T_G > 0.0 ? 0.1 - 0.04 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.2 + 0.04 + END_SKY_T_B > 0.0 ? 0.2 + 0.04 + END_SKY_T_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + 0.4 + END_AURORA1_R > 0.0 ? 0.0 + 0.4 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 - 0.11 + END_AURORA1_G > 0.0 ? 0.45 - 0.11 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + 0.3 + END_AURORA1_B > 0.0 ? 0.25 + 0.3 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + 0.2 + END_AURORA2_R > 0.0 ? 0.45 + 0.2 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 - 0.09 + END_AURORA2_G > 0.0 ? 0.3 - 0.09 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + 0.6 + END_AURORA2_B > 0.0 ? 0.1 + 0.6 + END_AURORA2_B : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + 0.2 + WATER_RED > 0.0 ? 0.0 + 0.2 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.35 - 0.1 + WATER_GREEN > 0.0 ? 0.35 - 0.1 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.25 - 0.15 + WATER_BLUE > 0.0 ? 0.25 - 0.15 + WATER_BLUE : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
 #elif COLOR_SCHEME == 5
-const float f_END_SKY_T_R = (0.0 + END_SKY_T_R > 0.0 ? 0.0 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
-const float f_SUN_GLARE_R = (0.6 + SUN_GLARE_R > 0.0 ? 0.6 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.55 + END_AURORA1_G > 0.0 ? 0.55 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.35 + END_AURORA1_B > 0.0 ? 0.35 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.6 + END_AURORA2_R > 0.0 ? 0.6 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.45 + END_AURORA2_G > 0.0 ? 0.45 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.15 + END_AURORA2_B > 0.0 ? 0.15 + END_AURORA2_B : 0.0);
-const float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.25 + WATER_GREEN > 0.0 ? 0.25 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.05 + WATER_BLUE > 0.0 ? 0.05 + WATER_BLUE : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.0 + END_SKY_T_R > 0.0 ? 0.0 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.6 + SUN_GLARE_R > 0.0 ? 0.6 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.55 + END_AURORA1_G > 0.0 ? 0.55 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.35 + END_AURORA1_B > 0.0 ? 0.35 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.6 + END_AURORA2_R > 0.0 ? 0.6 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.45 + END_AURORA2_G > 0.0 ? 0.45 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.15 + END_AURORA2_B > 0.0 ? 0.15 + END_AURORA2_B : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.25 + WATER_GREEN > 0.0 ? 0.25 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.05 + WATER_BLUE > 0.0 ? 0.05 + WATER_BLUE : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
 #elif COLOR_SCHEME == 6
-const float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
-const float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
-const float f_WATER_RED = (0.0 - 0.3 + WATER_RED > 0.0 ? 0.0 - 0.3 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.35 - 0.03 + WATER_GREEN > 0.0 ? 0.35 - 0.03 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.25 - 0.25 + WATER_BLUE > 0.0 ? 0.25 - 0.25 + WATER_BLUE : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_WATER_RED = (0.0 - 0.3 + WATER_RED > 0.0 ? 0.0 - 0.3 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.35 - 0.03 + WATER_GREEN > 0.0 ? 0.35 - 0.03 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.25 - 0.25 + WATER_BLUE > 0.0 ? 0.25 - 0.25 + WATER_BLUE : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
 #endif
 #if COLORED_LIGHTS % 2 == 1
     #extension GL_ARB_shader_image_load_store : require
@@ -444,10 +452,12 @@ const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ?
     uniform vec2 resolution;
     uniform vec3 slpN;
     uniform vec3 sunPosN;
+    uniform float isOutdoorsSmooth;
     uniform float precipitationSmooth;
     uniform float fogAmount;
     uniform float rainbowStrength;
     uniform vec3 slpPlayerN;
+    uniform float heightSmooth;
     uniform sampler2D vxDepthTexTrans;
     uniform sampler2D vxDepthTexOpaque;
     uniform mat4 vxProjInv;
@@ -476,8 +486,8 @@ const int noiseTextureResolution = 256;
 const float PI = 3.1415926535897;
 const float TAU = 2 * PI;
 #if COLORED_LIGHTS % 2 == 1
-    layout(rgba8) uniform restrict image3D voxelImg_a;
-    layout(rgba8) uniform restrict image3D voxelImg_b;
+    layout(rgba8) uniform writeonly image3D voxelImg_a;
+    layout(rgba8) uniform writeonly image3D voxelImg_b;
 #endif
 float random(vec2 coords) {
     return fract(sin(dot(coords.xy, vec2(12.9898, 78.233))) * 43758.5453);
@@ -777,10 +787,19 @@ const int colortex1Format = R11F_G11F_B10F;
 const int colortex2Format = RGBA8;
 const int colortex8Format = R11F_G11F_B10F;
 const int colortex9Format = R11F_G11F_B10F;
-const int shadowcolor0Format = R3_G3_B2;
 const int gaux1Format = R11F_G11F_B10F;
 const int gaux2Format = RG16; 
 */
+#if (defined IS_IRIS) && MC_VERSION > 260000
+    /*
+    const int shadowcolor0Format = RGBA8;
+    */
+#else
+    // This format isn't supported on iris VK
+    /*
+    const int shadowcolor0Format = R3_G3_B2;
+    */
+#endif
 #if SUN_PATH_ROTATION == -40
     const float sunPathRotation = -40;
 #elif SUN_PATH_ROTATION == -35
@@ -832,8 +851,8 @@ const int gaux2Format = RG16;
     flat in vec3 SKY_GROUND;
     
 #else
-    vec2 texcoord;
-    vec3 ViewPos;
+    vec2 texcoord = vec2(0);
+    vec3 ViewPos = vec3(0);
 #ifndef VOXY_TERRAIN
     flat out vec3 SUN_DIRECT;
     flat out vec3 SKY_TOP;
@@ -847,10 +866,10 @@ const int gaux2Format = RG16;
 float fogify(float x, float w) {
     return w / (x * x + w);
 }
+const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
+const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
 vec3 round_sun(float Dist, vec3 ViewPosN) {
     Dist = Dist * 0.5 + 0.5;
-    const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
-    const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
     
     vec3 Color = SUN_COLOR * (1 - smoothstep(0., 0.0015, 1 - Dist));
     Color += MOON_COLOR * (smoothstep(0.9995, 1., 1 - Dist));
@@ -864,7 +883,7 @@ vec3 round_sun(float Dist, vec3 ViewPosN) {
     return Color;
 }
 vec3 get_sun_glare(float Dist) {
-    const vec3 SUN_GLARE = ( vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SUN_GLARE = ( vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * 0.305306011 + 0.682171111) + 0.012522878) );
 
     float DarkenFactor = 1 - rainStrength * RAIN_SKY_DARKENING;
     #ifdef IS_IRIS
@@ -877,16 +896,27 @@ vec3 get_sun_glare(float Dist) {
 
     return SunGlare * pow2(Dist * 0.5 + 0.5) * Visibility;
 }
+float get_sky_darkening(vec3 ViewPosN) {
+    float upDot = dot(ViewPosN, gbufferModelView[1].xyz);
+    return 1 - 
+        smoothstep(-1, -1+clamp(heightSmooth * 0.02, 1e-8, 0.7), -upDot) * 
+        (1 - isOutdoorsSmooth) * 
+        (1-linstep(45.0, 55.0, cameraPosition.y));
+}
 vec3 get_sky(vec3 ViewPosN, vec3 SunGlare) {
     float upDot = dot(ViewPosN, gbufferModelView[1].xyz) + 0.1; //not much, what's up with you?
 
     vec3 MixedColor = mix(SKY_TOP, SKY_GROUND + SunGlare, fogify(max(upDot, 0.0), 0.03));
+
+    #ifdef UNDERGROUND_SKY_DARKENING
+        MixedColor *= get_sky_darkening(ViewPosN);
+    #endif
     
     return MixedColor;
 }
 vec3 get_stars(vec3 PlayerPosN) {
     vec3 StarCoord = PlayerPosN / (PlayerPosN.y + length(PlayerPosN.xz)) + vec3(frameTimeCounter * 1e-3, 0, 0);
-    const float ACTUAL_STAR_SIZE = STAR_SIZE * 512;
+    const_not_rt float ACTUAL_STAR_SIZE = STAR_SIZE * 512;
     vec3 StarCoordFloor = floor(StarCoord * ACTUAL_STAR_SIZE) / ACTUAL_STAR_SIZE;
 
     float Visibility = smoothstep(0.0, 0.1, StarCoord.y); // Smoothly fade out stars near the bottom of the sky
@@ -918,7 +948,7 @@ vec3 get_aurora(vec3 PlayerPosN, float Dither) {
     const vec3 COLOR_BOTTOM = pow(vec3(122, 255, 28) / 255.0, vec3(2.2));
 
     // Calculate intersection with aurora plane
-    const float PLANE_TOP = 10.0 + AURORA_HEIGHT;
+    const_not_rt float PLANE_TOP = 10.0 + AURORA_HEIGHT;
     const float PLANE_BOTTOM = 10.0;
 
     vec3 StartPos = PLANE_BOTTOM / PlayerPosN.y * PlayerPosN; 
@@ -946,9 +976,9 @@ vec3 get_aurora(vec3 PlayerPosN, float Dither) {
     return AuroraColor * AuroraStrength / SAMPLE_COUNT * 2.0;
 }
 vec3 get_end_sky(vec3 ViewPosN, vec3 PlayerPosN) {
-    const vec3 SkyT = ( vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * (vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * (vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SkyG1 = ( vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * (vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * (vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SkyG2 = ( vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * (vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * (vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SkyT = ( vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * (vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * (vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SkyG1 = ( vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * (vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * (vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SkyG2 = ( vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * (vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * (vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * 0.305306011 + 0.682171111) + 0.012522878) );
 
     float upDot = dot(ViewPosN, gbufferModelView[1].xyz); //not much, what's up with you?
 
@@ -1026,7 +1056,7 @@ vec3 blend_vl(vec3 OldColor, vec4 NewColor) {
 vec4 get_clouds_flat(vec3 ViewPosN, vec3 PlayerPos, vec3 PlayerPosN, vec3 SunGlare) {
     vec2 CloudPos = PlayerPos.xz / (PlayerPos.y + length(PlayerPos.xz) / 6);
 
-    const float ACTUAL_CLOUD_SPEED = 0;//CLOUD_SPEED / 100.;
+    const_not_rt float ACTUAL_CLOUD_SPEED = CLOUD_SPEED / 250.;
     float Animation = float(frameTimeCounter) * ACTUAL_CLOUD_SPEED;
     CloudPos += cameraPosition.xz / 512;
     CloudPos = (CloudPos + Animation) * 32;
@@ -1516,19 +1546,26 @@ void main() {
             #endif
 
             if (PlayerPos.y > 0) {
+                vec3 SkyObjColor = vec3(0);
+                
                 #ifdef SHADER_STARS
                     #if defined DIMENSION_OVERWORLD || defined DIMENSION_END
-                        Color.rgb += get_stars(PlayerPos);
+                        SkyObjColor.rgb += get_stars(PlayerPos);
                     #endif
                 #endif
 
                 #ifdef DIMENSION_OVERWORLD
-                    Color.rgb = get_clouds(ViewPosN, PlayerPos, PlayerPosN, SunGlare, Color.rgb, Dither);
+                    SkyObjColor.rgb = get_clouds(ViewPosN, PlayerPos, PlayerPosN, SunGlare, SkyObjColor + Color.rgb, Dither) - Color.rgb;
 
                     #ifdef AURORA_BOREALIS
-                        Color.rgb += get_aurora(PlayerPosN, Dither);
+                        SkyObjColor.rgb += get_aurora(PlayerPosN, Dither);
+                    #endif
+
+                    #ifdef UNDERGROUND_SKY_DARKENING
+                        SkyObjColor *= get_sky_darkening(ViewPosN);
                     #endif
                 #endif
+                Color.rgb += SkyObjColor;
             }
         #endif
     }

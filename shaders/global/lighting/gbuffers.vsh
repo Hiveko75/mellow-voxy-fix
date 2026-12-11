@@ -46,7 +46,7 @@ void init_generic() {
     Tangent.xyz = gl_NormalMatrix * normalize(at_tangent.xyz + vec3(1e-9,0,0)); // Prevents nans when at_tangent is 0 (which can happen with some mods)
     Tangent.w = at_tangent.w;
 
-    LightmapCoords = tweak_lightmap_vertex(LightmapCoords, SUN_AMBIENT, SUN_DIRECT, normalize(ViewPos), Normal, view_player(ViewPos, false));
+    LightmapCoords = tweak_lightmap_vertex(LightmapCoords, SUN_AMBIENT, SUN_DIRECT, Normal, view_player(ViewPos, false));
 
     vec2 midcoord = mc_midTexCoord.xy;
     AtlasScale = abs(texcoord - midcoord) * 2;

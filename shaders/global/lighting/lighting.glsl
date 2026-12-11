@@ -1,6 +1,6 @@
 // Never include this file directly. Use gbuffers.fsh/vsh instead
 #include "/global/voxelisation.glsl"
-vec2 tweak_lightmap_vertex(vec2 LightmapCoords, inout vec3 SunAmbient, inout vec3 SunDirect, vec3 ViewPosN, vec3 Normal, vec3 PlayerPos) {
+vec2 tweak_lightmap_vertex(vec2 LightmapCoords, inout vec3 SunAmbient, inout vec3 SunDirect, vec3 Normal, vec3 PlayerPos) {
     LightmapCoords = max(LightmapCoords * 1.06667 - 0.0625, 0);
 
     LightmapCoords.x = pow(LightmapCoords.x, 4.0001 - LM_FALLOFF_CURVE);
@@ -56,7 +56,7 @@ vec2 tweak_lightmap_vertex(vec2 LightmapCoords, inout vec3 SunAmbient, inout vec
 vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {
     vec3 LightColorFinal = SUN_AMBIENT;
     #ifdef VOXY_TERRAIN
-        LightmapCoords = tweak_lightmap_vertex(LightmapCoords, LightColorFinal, SUN_DIRECT, normalize(ViewPos), TBN[2], PlayerPos);
+        LightmapCoords = tweak_lightmap_vertex(LightmapCoords, LightColorFinal, SUN_DIRECT, TBN[2], PlayerPos);
     #endif
     #ifdef PBR_NORMAL
         vec3 PackNormal; float PackAo;
@@ -97,7 +97,7 @@ vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texco
                     SSSStrength = max(SSSStrength, PackSSS);
                 #endif
                 bool DoSSS = SSSStrength > 0;
-                if(NdotLflat > -1e-6 || DoSSS) {
+                if(NdotLflat > -1e-6 || DoSSS && LightmapCoords.y > 1e-3) {
                     vec3 ShadowS = vec3(1), ShadowD = vec3(1);
                     float Fade = shadow_fade(PlayerPos, shadowDistance);
 
@@ -125,9 +125,10 @@ vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texco
     #endif
 
     vec3 TorchColor = to_linear(vec3(f_LM_RED, f_LM_GREEN, f_LM_BLUE));
-    TorchColor = sample_floodfill(PlayerPos, ScreenPos, TBN[2], TorchColor, LightmapCoords.x);
-    float TorchPow = LightmapCoords.x;
-    LightColorFinal = TorchColor * TorchPow + mix(get_min_light(), LightColorFinal, LightmapCoords.y);
+    if(LightmapCoords.x > 1e-3) {
+        TorchColor = sample_floodfill(PlayerPos, ScreenPos, TBN[2], TorchColor, LightmapCoords.x);
+    }
+    LightColorFinal = TorchColor * LightmapCoords.x + mix(get_min_light(), LightColorFinal, LightmapCoords.y);
     #ifdef PBR_SPECULAR
         LightColorFinal += Emissiveness;
     #endif

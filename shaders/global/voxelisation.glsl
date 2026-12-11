@@ -7,8 +7,11 @@ vec3 get_voxel_pos(vec3 PlayerPos) {
     return PlayerPos + voxelDistance + cameraPositionFract;
 }
 
+bool voxelised_is_fallback_color(float Id) {
+    return Id < 10021 || Id > 10027;
+}
+
 vec3 hardcoded_light_colors(float Id, vec3 FallbackColor) {
-    FallbackColor = rgb_to_hsv(FallbackColor);
     vec3 Color;
     switch(uint(Id)) {
         case 10021:
@@ -33,6 +36,7 @@ vec3 hardcoded_light_colors(float Id, vec3 FallbackColor) {
             Color = vec3(0.75, 0.5, 1);
             break;
         default:
+            FallbackColor = rgb_to_hsv(FallbackColor);
             Color = vec3(FallbackColor.r, min(1, FallbackColor.g + 0.3), 1);
     }
 
@@ -98,8 +102,8 @@ vec3 sample_floodfill(vec3 PlayerPos, vec3 ScreenPos, vec3 Normal, vec3 Color, f
 
         vec2 SsclSamplePos = ScreenPos.xy;
         vec3 Sscl = sqrt(texture(colortex9, SsclSamplePos).rgb);
-        float SsclL = length(Sscl);
-        Color = mix_preserve_c1lum(Color, Sscl, pow(SsclL, 0.01) * Fade);
+        float SsclL2 = len2(Sscl);
+        Color = mix_preserve_c1lum(Color, Sscl, pow(SsclL2, 0.005) * Fade);
     #endif
     
     return Color;

@@ -24,10 +24,20 @@ const int colortex1Format = R11F_G11F_B10F;
 const int colortex2Format = RGBA8;
 const int colortex8Format = R11F_G11F_B10F;
 const int colortex9Format = R11F_G11F_B10F;
-const int shadowcolor0Format = R3_G3_B2;
 const int gaux1Format = R11F_G11F_B10F;
 const int gaux2Format = RG16; 
 */
+
+#if (defined IS_IRIS) && MC_VERSION > 260000
+    /*
+    const int shadowcolor0Format = RGBA8;
+    */
+#else
+    // This format isn't supported on iris VK
+    /*
+    const int shadowcolor0Format = R3_G3_B2;
+    */
+#endif
 
 #if SUN_PATH_ROTATION == -40
     const float sunPathRotation = -40;

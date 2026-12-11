@@ -8,7 +8,7 @@
   #if MC_VERSION >= 12109
   "endFlashIntensity", "endFlashPosition", 
   #endif
-  "alphaTestRef", "gbufferProjectionInverse", "gbufferProjection", "gbufferModelView", "gbufferModelViewInverse", "gbufferPreviousModelView", "gbufferPreviousProjection", "shadowModelView", "shadowModelViewInverse", "shadowProjection", "shadowProjectionInverse", "near", "far", "timeAngle", "nightStrength", "dayStrength", "sunsetStrength", "sunriseStrength", "resolution", "resolutionInv", "slpN", "sunPosN", "taaJitter", "isOutdoorsSmooth", "precipitationSmooth", "fogAmount", "vxProjInv", "vxProj", "vxProjPrev", "vxModelView", "vxModelViewInv", "vxModelViewPrev", "vxRenderDistance", "wetness", "rainbowStrength", "sunAngle", "relativeEyePosition", "shadowLightPosition", "slpPlayerN", "heldItemId", "heldItemId2", "fogEnd"],
+  "alphaTestRef", "gbufferProjectionInverse", "gbufferProjection", "gbufferModelView", "gbufferModelViewInverse", "gbufferPreviousModelView", "gbufferPreviousProjection", "shadowModelView", "shadowModelViewInverse", "shadowProjection", "shadowProjectionInverse", "near", "far", "timeAngle", "nightStrength", "dayStrength", "sunsetStrength", "sunriseStrength", "resolution", "resolutionInv", "slpN", "sunPosN", "taaJitter", "isOutdoorsSmooth", "precipitationSmooth", "fogAmount", "vxProjInv", "vxProj", "vxProjPrev", "vxModelView", "vxModelViewInv", "vxModelViewPrev", "vxRenderDistance", "wetness", "rainbowStrength", "sunAngle", "relativeEyePosition", "shadowLightPosition", "slpPlayerN", "heldItemId", "heldItemId2", "fogEnd", "heightSmooth"],
   "taaOffset": "{
     return taaJitter;
   }",

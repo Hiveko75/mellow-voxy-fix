@@ -128,7 +128,6 @@
 #define CLOUD_AMOUNT 22 // [12 13 14 15 16 17 18 19 20 21 22 23 24 25 26]
 #define CLOUD_OPACITY 0.24 // [0.0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.32 0.34 0.36 0.38 0.4]
 #define CLOUD_SPEED 2 // [0 1 2 3 4 5 6]
-#define CLOUD_QUALITY 2 // [2 3 4 5 6 7 9]
 #define CLOUD_STYLE 1 // [0 1 2 3]
 #define AURORA_BOREALIS
 #define AURORA_STRENGTH 0.2 // [0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5]
@@ -249,6 +248,7 @@ const float entityShadowDistanceMul = 0.125; // [0.125 0.25 0.375 0.5 0.625 0.75
 #define COLORED_LIGHTS 0 // [0 1 2 3]
 #define VOXEL_DISTANCE 64 // [64 96 128 192 256]
 const float voxelDistance = VOXEL_DISTANCE;
+#define UNDERGROUND_SKY_DARKENING
 // #define USE_LQ_DEPTH
 #define FAST_TEXCOORD 1 // [0 1]
 #define FAST_LIGHTMAP 1 // [0 1]
@@ -260,6 +260,7 @@ const float voxelDistance = VOXEL_DISTANCE;
 #define DEBUG_SHOW_BUFFER 0 // [0 1 2 3 4 8 9]
 // #define DEBUG_DISABLE_NAN_PREVENTION
 // #define DEBUG_DISPLAY_NEUTRAL_LUT
+// #define DEBUG_FORCE_REALTIME_SETTINGS
 #ifdef CLOUD_STYLE
 #endif
 #ifdef PROFILE
@@ -296,432 +297,439 @@ const float voxelDistance = VOXEL_DISTANCE;
 #endif
 #ifdef DH_NOISE
 #endif
+#ifdef DEBUG_FORCE_REALTIME_SETTINGS
+#endif
+#if IRIS_VERSION >= 11200 || (defined DEBUG_FORCE_REALTIME_SETTINGS) || (defined IS_IRIS_ADDITIONS)
+    #define const_not_rt 
+#else
+    #define const_not_rt const
+#endif
 #if COLOR_SCHEME == 1
-const float f_LM_RED = (1.0 + LM_RED > 0.0 ? 1.0 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.75 + LM_GREEN > 0.0 ? 0.75 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.5 + LM_BLUE > 0.0 ? 0.5 + LM_BLUE : 0.0);
-const float f_NOON_RED = (1.2 + NOON_RED > 0.0 ? 1.2 + NOON_RED : 0.0);
-const float f_NOON_GREEN = (1.1 + NOON_GREEN > 0.0 ? 1.1 + NOON_GREEN : 0.0);
-const float f_NOON_BLUE = (1.0 + NOON_BLUE > 0.0 ? 1.0 + NOON_BLUE : 0.0);
-const float f_SUNRISE_RED = (0.8 + SUNRISE_RED > 0.0 ? 0.8 + SUNRISE_RED : 0.0);
-const float f_SUNRISE_GREEN = (0.6 + SUNRISE_GREEN > 0.0 ? 0.6 + SUNRISE_GREEN : 0.0);
-const float f_SUNRISE_BLUE = (0.4 + SUNRISE_BLUE > 0.0 ? 0.4 + SUNRISE_BLUE : 0.0);
-const float f_SUNSET_RED = (0.8 + SUNSET_RED > 0.0 ? 0.8 + SUNSET_RED : 0.0);
-const float f_SUNSET_GREEN = (0.5 + SUNSET_GREEN > 0.0 ? 0.5 + SUNSET_GREEN : 0.0);
-const float f_SUNSET_BLUE = (0.2 + SUNSET_BLUE > 0.0 ? 0.2 + SUNSET_BLUE : 0.0);
-const float f_MOON_RED = (0.4 + MOON_RED > 0.0 ? 0.4 + MOON_RED : 0.0);
-const float f_MOON_GREEN = (0.4 + MOON_GREEN > 0.0 ? 0.4 + MOON_GREEN : 0.0);
-const float f_MOON_BLUE = (0.5 + MOON_BLUE > 0.0 ? 0.5 + MOON_BLUE : 0.0);
-const float f_NOON_SKY_T_R = (0.17 + NOON_SKY_T_R > 0.0 ? 0.17 + NOON_SKY_T_R : 0.0);
-const float f_NOON_SKY_T_G = (0.35 + NOON_SKY_T_G > 0.0 ? 0.35 + NOON_SKY_T_G : 0.0);
-const float f_NOON_SKY_T_B = (0.7 + NOON_SKY_T_B > 0.0 ? 0.7 + NOON_SKY_T_B : 0.0);
-const float f_SUNRISE_SKY_T_R = (0.0 + SUNRISE_SKY_T_R > 0.0 ? 0.0 + SUNRISE_SKY_T_R : 0.0);
-const float f_SUNRISE_SKY_T_G = (0.3 + SUNRISE_SKY_T_G > 0.0 ? 0.3 + SUNRISE_SKY_T_G : 0.0);
-const float f_SUNRISE_SKY_T_B = (0.5 + SUNRISE_SKY_T_B > 0.0 ? 0.5 + SUNRISE_SKY_T_B : 0.0);
-const float f_SUNSET_SKY_T_R = (0.00 + SUNSET_SKY_T_R > 0.0 ? 0.00 + SUNSET_SKY_T_R : 0.0);
-const float f_SUNSET_SKY_T_G = (0.15 + SUNSET_SKY_T_G > 0.0 ? 0.15 + SUNSET_SKY_T_G : 0.0);
-const float f_SUNSET_SKY_T_B = (0.25 + SUNSET_SKY_T_B > 0.0 ? 0.25 + SUNSET_SKY_T_B : 0.0);
-const float f_NIGHT_SKY_T_R = (0.0 + NIGHT_SKY_T_R > 0.0 ? 0.0 + NIGHT_SKY_T_R : 0.0);
-const float f_NIGHT_SKY_T_G = (0.025 + NIGHT_SKY_T_G > 0.0 ? 0.025 + NIGHT_SKY_T_G : 0.0);
-const float f_NIGHT_SKY_T_B = (0.075 + NIGHT_SKY_T_B > 0.0 ? 0.075 + NIGHT_SKY_T_B : 0.0);
-const float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
-const float f_NOON_SKY_G_R = (0.5 + NOON_SKY_G_R > 0.0 ? 0.5 + NOON_SKY_G_R : 0.0);
-const float f_NOON_SKY_G_G = (0.55 + NOON_SKY_G_G > 0.0 ? 0.55 + NOON_SKY_G_G : 0.0);
-const float f_NOON_SKY_G_B = (0.6 + NOON_SKY_G_B > 0.0 ? 0.6 + NOON_SKY_G_B : 0.0);
-const float f_SUNRISE_SKY_G_R = (0.5 + SUNRISE_SKY_G_R > 0.0 ? 0.5 + SUNRISE_SKY_G_R : 0.0);
-const float f_SUNRISE_SKY_G_G = (0.4 + SUNRISE_SKY_G_G > 0.0 ? 0.4 + SUNRISE_SKY_G_G : 0.0);
-const float f_SUNRISE_SKY_G_B = (0.38 + SUNRISE_SKY_G_B > 0.0 ? 0.38 + SUNRISE_SKY_G_B : 0.0);
-const float f_SUNSET_SKY_G_R = (0.3 + SUNSET_SKY_G_R > 0.0 ? 0.3 + SUNSET_SKY_G_R : 0.0);
-const float f_SUNSET_SKY_G_G = (0.25 + SUNSET_SKY_G_G > 0.0 ? 0.25 + SUNSET_SKY_G_G : 0.0);
-const float f_SUNSET_SKY_G_B = (0.25 + SUNSET_SKY_G_B > 0.0 ? 0.25 + SUNSET_SKY_G_B : 0.0);
-const float f_NIGHT_SKY_G_R = (0.15 + NIGHT_SKY_G_R > 0.0 ? 0.15 + NIGHT_SKY_G_R : 0.0);
-const float f_NIGHT_SKY_G_G = (0.2 + NIGHT_SKY_G_G > 0.0 ? 0.2 + NIGHT_SKY_G_G : 0.0);
-const float f_NIGHT_SKY_G_B = (0.25 + NIGHT_SKY_G_B > 0.0 ? 0.25 + NIGHT_SKY_G_B : 0.0);
-const float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_NETHER_AMBIENT_R = (0.48 + NETHER_AMBIENT_R > 0.0 ? 0.48 + NETHER_AMBIENT_R : 0.0);
-const float f_NETHER_AMBIENT_G = (0.24 + NETHER_AMBIENT_G > 0.0 ? 0.24 + NETHER_AMBIENT_G : 0.0);
-const float f_NETHER_AMBIENT_B = (0.18 + NETHER_AMBIENT_B > 0.0 ? 0.18 + NETHER_AMBIENT_B : 0.0);
-const float f_END_AMBIENT_R = (0.2 + END_AMBIENT_R > 0.0 ? 0.2 + END_AMBIENT_R : 0.0);
-const float f_END_AMBIENT_G = (0.17 + END_AMBIENT_G > 0.0 ? 0.17 + END_AMBIENT_G : 0.0);
-const float f_END_AMBIENT_B = (0.25 + END_AMBIENT_B > 0.0 ? 0.25 + END_AMBIENT_B : 0.0);
-const float f_END_DIRECT_R = (0.3 + END_DIRECT_R > 0.0 ? 0.3 + END_DIRECT_R : 0.0);
-const float f_END_DIRECT_G = (0.23 + END_DIRECT_G > 0.0 ? 0.23 + END_DIRECT_G : 0.0);
-const float f_END_DIRECT_B = (0.45 + END_DIRECT_B > 0.0 ? 0.45 + END_DIRECT_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
-const float f_SUNRISE_AMBIENT = (0.4 + SUNRISE_AMBIENT > 0.0 ? 0.4 + SUNRISE_AMBIENT : 0.0);
-const float f_NOON_AMBIENT = (0.55 + NOON_AMBIENT > 0.0 ? 0.55 + NOON_AMBIENT : 0.0);
-const float f_SUNSET_AMBIENT = (0.45 + SUNSET_AMBIENT > 0.0 ? 0.45 + SUNSET_AMBIENT : 0.0);
-const float f_NIGHT_AMBIENT = (0.2 + NIGHT_AMBIENT > 0.0 ? 0.2 + NIGHT_AMBIENT : 0.0);
-const float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
-const float f_WATER_ALPHA = (0.4 + WATER_ALPHA > 0.0 ? 0.4 + WATER_ALPHA : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
-const float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
+const_not_rt float f_LM_RED = (1.0 + LM_RED > 0.0 ? 1.0 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.75 + LM_GREEN > 0.0 ? 0.75 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.5 + LM_BLUE > 0.0 ? 0.5 + LM_BLUE : 0.0);
+const_not_rt float f_NOON_RED = (1.2 + NOON_RED > 0.0 ? 1.2 + NOON_RED : 0.0);
+const_not_rt float f_NOON_GREEN = (1.1 + NOON_GREEN > 0.0 ? 1.1 + NOON_GREEN : 0.0);
+const_not_rt float f_NOON_BLUE = (1.0 + NOON_BLUE > 0.0 ? 1.0 + NOON_BLUE : 0.0);
+const_not_rt float f_SUNRISE_RED = (0.8 + SUNRISE_RED > 0.0 ? 0.8 + SUNRISE_RED : 0.0);
+const_not_rt float f_SUNRISE_GREEN = (0.6 + SUNRISE_GREEN > 0.0 ? 0.6 + SUNRISE_GREEN : 0.0);
+const_not_rt float f_SUNRISE_BLUE = (0.4 + SUNRISE_BLUE > 0.0 ? 0.4 + SUNRISE_BLUE : 0.0);
+const_not_rt float f_SUNSET_RED = (0.8 + SUNSET_RED > 0.0 ? 0.8 + SUNSET_RED : 0.0);
+const_not_rt float f_SUNSET_GREEN = (0.5 + SUNSET_GREEN > 0.0 ? 0.5 + SUNSET_GREEN : 0.0);
+const_not_rt float f_SUNSET_BLUE = (0.2 + SUNSET_BLUE > 0.0 ? 0.2 + SUNSET_BLUE : 0.0);
+const_not_rt float f_MOON_RED = (0.4 + MOON_RED > 0.0 ? 0.4 + MOON_RED : 0.0);
+const_not_rt float f_MOON_GREEN = (0.4 + MOON_GREEN > 0.0 ? 0.4 + MOON_GREEN : 0.0);
+const_not_rt float f_MOON_BLUE = (0.5 + MOON_BLUE > 0.0 ? 0.5 + MOON_BLUE : 0.0);
+const_not_rt float f_NOON_SKY_T_R = (0.17 + NOON_SKY_T_R > 0.0 ? 0.17 + NOON_SKY_T_R : 0.0);
+const_not_rt float f_NOON_SKY_T_G = (0.35 + NOON_SKY_T_G > 0.0 ? 0.35 + NOON_SKY_T_G : 0.0);
+const_not_rt float f_NOON_SKY_T_B = (0.7 + NOON_SKY_T_B > 0.0 ? 0.7 + NOON_SKY_T_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_R = (0.0 + SUNRISE_SKY_T_R > 0.0 ? 0.0 + SUNRISE_SKY_T_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_G = (0.3 + SUNRISE_SKY_T_G > 0.0 ? 0.3 + SUNRISE_SKY_T_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_B = (0.5 + SUNRISE_SKY_T_B > 0.0 ? 0.5 + SUNRISE_SKY_T_B : 0.0);
+const_not_rt float f_SUNSET_SKY_T_R = (0.00 + SUNSET_SKY_T_R > 0.0 ? 0.00 + SUNSET_SKY_T_R : 0.0);
+const_not_rt float f_SUNSET_SKY_T_G = (0.15 + SUNSET_SKY_T_G > 0.0 ? 0.15 + SUNSET_SKY_T_G : 0.0);
+const_not_rt float f_SUNSET_SKY_T_B = (0.25 + SUNSET_SKY_T_B > 0.0 ? 0.25 + SUNSET_SKY_T_B : 0.0);
+const_not_rt float f_NIGHT_SKY_T_R = (0.0 + NIGHT_SKY_T_R > 0.0 ? 0.0 + NIGHT_SKY_T_R : 0.0);
+const_not_rt float f_NIGHT_SKY_T_G = (0.025 + NIGHT_SKY_T_G > 0.0 ? 0.025 + NIGHT_SKY_T_G : 0.0);
+const_not_rt float f_NIGHT_SKY_T_B = (0.075 + NIGHT_SKY_T_B > 0.0 ? 0.075 + NIGHT_SKY_T_B : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
+const_not_rt float f_NOON_SKY_G_R = (0.5 + NOON_SKY_G_R > 0.0 ? 0.5 + NOON_SKY_G_R : 0.0);
+const_not_rt float f_NOON_SKY_G_G = (0.55 + NOON_SKY_G_G > 0.0 ? 0.55 + NOON_SKY_G_G : 0.0);
+const_not_rt float f_NOON_SKY_G_B = (0.6 + NOON_SKY_G_B > 0.0 ? 0.6 + NOON_SKY_G_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_R = (0.5 + SUNRISE_SKY_G_R > 0.0 ? 0.5 + SUNRISE_SKY_G_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_G = (0.4 + SUNRISE_SKY_G_G > 0.0 ? 0.4 + SUNRISE_SKY_G_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_B = (0.38 + SUNRISE_SKY_G_B > 0.0 ? 0.38 + SUNRISE_SKY_G_B : 0.0);
+const_not_rt float f_SUNSET_SKY_G_R = (0.3 + SUNSET_SKY_G_R > 0.0 ? 0.3 + SUNSET_SKY_G_R : 0.0);
+const_not_rt float f_SUNSET_SKY_G_G = (0.25 + SUNSET_SKY_G_G > 0.0 ? 0.25 + SUNSET_SKY_G_G : 0.0);
+const_not_rt float f_SUNSET_SKY_G_B = (0.25 + SUNSET_SKY_G_B > 0.0 ? 0.25 + SUNSET_SKY_G_B : 0.0);
+const_not_rt float f_NIGHT_SKY_G_R = (0.15 + NIGHT_SKY_G_R > 0.0 ? 0.15 + NIGHT_SKY_G_R : 0.0);
+const_not_rt float f_NIGHT_SKY_G_G = (0.2 + NIGHT_SKY_G_G > 0.0 ? 0.2 + NIGHT_SKY_G_G : 0.0);
+const_not_rt float f_NIGHT_SKY_G_B = (0.25 + NIGHT_SKY_G_B > 0.0 ? 0.25 + NIGHT_SKY_G_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_NETHER_AMBIENT_R = (0.48 + NETHER_AMBIENT_R > 0.0 ? 0.48 + NETHER_AMBIENT_R : 0.0);
+const_not_rt float f_NETHER_AMBIENT_G = (0.24 + NETHER_AMBIENT_G > 0.0 ? 0.24 + NETHER_AMBIENT_G : 0.0);
+const_not_rt float f_NETHER_AMBIENT_B = (0.18 + NETHER_AMBIENT_B > 0.0 ? 0.18 + NETHER_AMBIENT_B : 0.0);
+const_not_rt float f_END_AMBIENT_R = (0.2 + END_AMBIENT_R > 0.0 ? 0.2 + END_AMBIENT_R : 0.0);
+const_not_rt float f_END_AMBIENT_G = (0.17 + END_AMBIENT_G > 0.0 ? 0.17 + END_AMBIENT_G : 0.0);
+const_not_rt float f_END_AMBIENT_B = (0.25 + END_AMBIENT_B > 0.0 ? 0.25 + END_AMBIENT_B : 0.0);
+const_not_rt float f_END_DIRECT_R = (0.3 + END_DIRECT_R > 0.0 ? 0.3 + END_DIRECT_R : 0.0);
+const_not_rt float f_END_DIRECT_G = (0.23 + END_DIRECT_G > 0.0 ? 0.23 + END_DIRECT_G : 0.0);
+const_not_rt float f_END_DIRECT_B = (0.45 + END_DIRECT_B > 0.0 ? 0.45 + END_DIRECT_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_SUNRISE_AMBIENT = (0.4 + SUNRISE_AMBIENT > 0.0 ? 0.4 + SUNRISE_AMBIENT : 0.0);
+const_not_rt float f_NOON_AMBIENT = (0.55 + NOON_AMBIENT > 0.0 ? 0.55 + NOON_AMBIENT : 0.0);
+const_not_rt float f_SUNSET_AMBIENT = (0.45 + SUNSET_AMBIENT > 0.0 ? 0.45 + SUNSET_AMBIENT : 0.0);
+const_not_rt float f_NIGHT_AMBIENT = (0.2 + NIGHT_AMBIENT > 0.0 ? 0.2 + NIGHT_AMBIENT : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
+const_not_rt float f_WATER_ALPHA = (0.4 + WATER_ALPHA > 0.0 ? 0.4 + WATER_ALPHA : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
 #elif COLOR_SCHEME == 2
-const float f_LM_RED = (1.1 + LM_RED > 0.0 ? 1.1 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.9 + LM_GREEN > 0.0 ? 0.9 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.7 + LM_BLUE > 0.0 ? 0.7 + LM_BLUE : 0.0);
-const float f_NOON_RED = (1.05 + NOON_RED > 0.0 ? 1.05 + NOON_RED : 0.0);
-const float f_NOON_GREEN = (1.0 + NOON_GREEN > 0.0 ? 1.0 + NOON_GREEN : 0.0);
-const float f_NOON_BLUE = (1.0 + NOON_BLUE > 0.0 ? 1.0 + NOON_BLUE : 0.0);
-const float f_SUNRISE_RED = (0.9 + SUNRISE_RED > 0.0 ? 0.9 + SUNRISE_RED : 0.0);
-const float f_SUNRISE_GREEN = (0.73 + SUNRISE_GREEN > 0.0 ? 0.73 + SUNRISE_GREEN : 0.0);
-const float f_SUNRISE_BLUE = (0.5 + SUNRISE_BLUE > 0.0 ? 0.5 + SUNRISE_BLUE : 0.0);
-const float f_SUNSET_RED = (0.9 + SUNSET_RED > 0.0 ? 0.9 + SUNSET_RED : 0.0);
-const float f_SUNSET_GREEN = (0.73 + SUNSET_GREEN > 0.0 ? 0.73 + SUNSET_GREEN : 0.0);
-const float f_SUNSET_BLUE = (0.5 + SUNSET_BLUE > 0.0 ? 0.5 + SUNSET_BLUE : 0.0);
-const float f_MOON_RED = (0.36 + MOON_RED > 0.0 ? 0.36 + MOON_RED : 0.0);
-const float f_MOON_GREEN = (0.36 + MOON_GREEN > 0.0 ? 0.36 + MOON_GREEN : 0.0);
-const float f_MOON_BLUE = (0.45 + MOON_BLUE > 0.0 ? 0.45 + MOON_BLUE : 0.0);
-const float f_NOON_SKY_T_R = (0.25 + NOON_SKY_T_R > 0.0 ? 0.25 + NOON_SKY_T_R : 0.0);
-const float f_NOON_SKY_T_G = (0.38 + NOON_SKY_T_G > 0.0 ? 0.38 + NOON_SKY_T_G : 0.0);
-const float f_NOON_SKY_T_B = (0.7 + NOON_SKY_T_B > 0.0 ? 0.7 + NOON_SKY_T_B : 0.0);
-const float f_SUNRISE_SKY_T_R = (0.22 + SUNRISE_SKY_T_R > 0.0 ? 0.22 + SUNRISE_SKY_T_R : 0.0);
-const float f_SUNRISE_SKY_T_G = (0.37 + SUNRISE_SKY_T_G > 0.0 ? 0.37 + SUNRISE_SKY_T_G : 0.0);
-const float f_SUNRISE_SKY_T_B = (0.67 + SUNRISE_SKY_T_B > 0.0 ? 0.67 + SUNRISE_SKY_T_B : 0.0);
-const float f_SUNSET_SKY_T_R = (0.2 + SUNSET_SKY_T_R > 0.0 ? 0.2 + SUNSET_SKY_T_R : 0.0);
-const float f_SUNSET_SKY_T_G = (0.25 + SUNSET_SKY_T_G > 0.0 ? 0.25 + SUNSET_SKY_T_G : 0.0);
-const float f_SUNSET_SKY_T_B = (0.6 + SUNSET_SKY_T_B > 0.0 ? 0.6 + SUNSET_SKY_T_B : 0.0);
-const float f_NIGHT_SKY_T_R = (0.0 + NIGHT_SKY_T_R > 0.0 ? 0.0 + NIGHT_SKY_T_R : 0.0);
-const float f_NIGHT_SKY_T_G = (0.025 + NIGHT_SKY_T_G > 0.0 ? 0.025 + NIGHT_SKY_T_G : 0.0);
-const float f_NIGHT_SKY_T_B = (0.075 + NIGHT_SKY_T_B > 0.0 ? 0.075 + NIGHT_SKY_T_B : 0.0);
-const float f_END_SKY_T_R = (0.12 + END_SKY_T_R > 0.0 ? 0.12 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.15 + END_SKY_T_B > 0.0 ? 0.15 + END_SKY_T_B : 0.0);
-const float f_NOON_SKY_G_R = (0.5 + NOON_SKY_G_R > 0.0 ? 0.5 + NOON_SKY_G_R : 0.0);
-const float f_NOON_SKY_G_G = (0.55 + NOON_SKY_G_G > 0.0 ? 0.55 + NOON_SKY_G_G : 0.0);
-const float f_NOON_SKY_G_B = (0.6 + NOON_SKY_G_B > 0.0 ? 0.6 + NOON_SKY_G_B : 0.0);
-const float f_SUNRISE_SKY_G_R = (0.5 + SUNRISE_SKY_G_R > 0.0 ? 0.5 + SUNRISE_SKY_G_R : 0.0);
-const float f_SUNRISE_SKY_G_G = (0.52 + SUNRISE_SKY_G_G > 0.0 ? 0.52 + SUNRISE_SKY_G_G : 0.0);
-const float f_SUNRISE_SKY_G_B = (0.57 + SUNRISE_SKY_G_B > 0.0 ? 0.57 + SUNRISE_SKY_G_B : 0.0);
-const float f_SUNSET_SKY_G_R = (0.52 + SUNSET_SKY_G_R > 0.0 ? 0.52 + SUNSET_SKY_G_R : 0.0);
-const float f_SUNSET_SKY_G_G = (0.45 + SUNSET_SKY_G_G > 0.0 ? 0.45 + SUNSET_SKY_G_G : 0.0);
-const float f_SUNSET_SKY_G_B = (0.4 + SUNSET_SKY_G_B > 0.0 ? 0.4 + SUNSET_SKY_G_B : 0.0);
-const float f_NIGHT_SKY_G_R = (0.07 + NIGHT_SKY_G_R > 0.0 ? 0.07 + NIGHT_SKY_G_R : 0.0);
-const float f_NIGHT_SKY_G_G = (0.1 + NIGHT_SKY_G_G > 0.0 ? 0.1 + NIGHT_SKY_G_G : 0.0);
-const float f_NIGHT_SKY_G_B = (0.13 + NIGHT_SKY_G_B > 0.0 ? 0.13 + NIGHT_SKY_G_B : 0.0);
-const float f_SUN_GLARE_R = (0.75 + SUN_GLARE_R > 0.0 ? 0.75 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_NETHER_AMBIENT_R = (0.4 + NETHER_AMBIENT_R > 0.0 ? 0.4 + NETHER_AMBIENT_R : 0.0);
-const float f_NETHER_AMBIENT_G = (0.32 + NETHER_AMBIENT_G > 0.0 ? 0.32 + NETHER_AMBIENT_G : 0.0);
-const float f_NETHER_AMBIENT_B = (0.3 + NETHER_AMBIENT_B > 0.0 ? 0.3 + NETHER_AMBIENT_B : 0.0);
-const float f_END_AMBIENT_R = (0.3 + END_AMBIENT_R > 0.0 ? 0.3 + END_AMBIENT_R : 0.0);
-const float f_END_AMBIENT_G = (0.3 + END_AMBIENT_G > 0.0 ? 0.3 + END_AMBIENT_G : 0.0);
-const float f_END_AMBIENT_B = (0.35 + END_AMBIENT_B > 0.0 ? 0.35 + END_AMBIENT_B : 0.0);
-const float f_END_DIRECT_R = (0.25 + END_DIRECT_R > 0.0 ? 0.25 + END_DIRECT_R : 0.0);
-const float f_END_DIRECT_G = (0.3 + END_DIRECT_G > 0.0 ? 0.3 + END_DIRECT_G : 0.0);
-const float f_END_DIRECT_B = (0.3 + END_DIRECT_B > 0.0 ? 0.3 + END_DIRECT_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
-const float f_SUNRISE_AMBIENT = (0.5 + SUNRISE_AMBIENT > 0.0 ? 0.5 + SUNRISE_AMBIENT : 0.0);
-const float f_NOON_AMBIENT = (0.5 + NOON_AMBIENT > 0.0 ? 0.5 + NOON_AMBIENT : 0.0);
-const float f_SUNSET_AMBIENT = (0.5 + SUNSET_AMBIENT > 0.0 ? 0.5 + SUNSET_AMBIENT : 0.0);
-const float f_NIGHT_AMBIENT = (0.3 + NIGHT_AMBIENT > 0.0 ? 0.3 + NIGHT_AMBIENT : 0.0);
-const float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
-const float f_WATER_ALPHA = (0.6 + WATER_ALPHA > 0.0 ? 0.6 + WATER_ALPHA : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = clamp(0.7 + BIOME_WATER_CONTRIBUTION, 0, 1);
-const float f_BIOME_SKY_CONTRIBUTION = (0.8 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.8 + BIOME_SKY_CONTRIBUTION : 0.0);
+const_not_rt float f_LM_RED = (1.1 + LM_RED > 0.0 ? 1.1 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.9 + LM_GREEN > 0.0 ? 0.9 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.7 + LM_BLUE > 0.0 ? 0.7 + LM_BLUE : 0.0);
+const_not_rt float f_NOON_RED = (1.05 + NOON_RED > 0.0 ? 1.05 + NOON_RED : 0.0);
+const_not_rt float f_NOON_GREEN = (1.0 + NOON_GREEN > 0.0 ? 1.0 + NOON_GREEN : 0.0);
+const_not_rt float f_NOON_BLUE = (1.0 + NOON_BLUE > 0.0 ? 1.0 + NOON_BLUE : 0.0);
+const_not_rt float f_SUNRISE_RED = (0.9 + SUNRISE_RED > 0.0 ? 0.9 + SUNRISE_RED : 0.0);
+const_not_rt float f_SUNRISE_GREEN = (0.73 + SUNRISE_GREEN > 0.0 ? 0.73 + SUNRISE_GREEN : 0.0);
+const_not_rt float f_SUNRISE_BLUE = (0.5 + SUNRISE_BLUE > 0.0 ? 0.5 + SUNRISE_BLUE : 0.0);
+const_not_rt float f_SUNSET_RED = (0.9 + SUNSET_RED > 0.0 ? 0.9 + SUNSET_RED : 0.0);
+const_not_rt float f_SUNSET_GREEN = (0.73 + SUNSET_GREEN > 0.0 ? 0.73 + SUNSET_GREEN : 0.0);
+const_not_rt float f_SUNSET_BLUE = (0.5 + SUNSET_BLUE > 0.0 ? 0.5 + SUNSET_BLUE : 0.0);
+const_not_rt float f_MOON_RED = (0.36 + MOON_RED > 0.0 ? 0.36 + MOON_RED : 0.0);
+const_not_rt float f_MOON_GREEN = (0.36 + MOON_GREEN > 0.0 ? 0.36 + MOON_GREEN : 0.0);
+const_not_rt float f_MOON_BLUE = (0.45 + MOON_BLUE > 0.0 ? 0.45 + MOON_BLUE : 0.0);
+const_not_rt float f_NOON_SKY_T_R = (0.25 + NOON_SKY_T_R > 0.0 ? 0.25 + NOON_SKY_T_R : 0.0);
+const_not_rt float f_NOON_SKY_T_G = (0.38 + NOON_SKY_T_G > 0.0 ? 0.38 + NOON_SKY_T_G : 0.0);
+const_not_rt float f_NOON_SKY_T_B = (0.7 + NOON_SKY_T_B > 0.0 ? 0.7 + NOON_SKY_T_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_R = (0.22 + SUNRISE_SKY_T_R > 0.0 ? 0.22 + SUNRISE_SKY_T_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_G = (0.37 + SUNRISE_SKY_T_G > 0.0 ? 0.37 + SUNRISE_SKY_T_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_B = (0.67 + SUNRISE_SKY_T_B > 0.0 ? 0.67 + SUNRISE_SKY_T_B : 0.0);
+const_not_rt float f_SUNSET_SKY_T_R = (0.2 + SUNSET_SKY_T_R > 0.0 ? 0.2 + SUNSET_SKY_T_R : 0.0);
+const_not_rt float f_SUNSET_SKY_T_G = (0.25 + SUNSET_SKY_T_G > 0.0 ? 0.25 + SUNSET_SKY_T_G : 0.0);
+const_not_rt float f_SUNSET_SKY_T_B = (0.6 + SUNSET_SKY_T_B > 0.0 ? 0.6 + SUNSET_SKY_T_B : 0.0);
+const_not_rt float f_NIGHT_SKY_T_R = (0.0 + NIGHT_SKY_T_R > 0.0 ? 0.0 + NIGHT_SKY_T_R : 0.0);
+const_not_rt float f_NIGHT_SKY_T_G = (0.025 + NIGHT_SKY_T_G > 0.0 ? 0.025 + NIGHT_SKY_T_G : 0.0);
+const_not_rt float f_NIGHT_SKY_T_B = (0.075 + NIGHT_SKY_T_B > 0.0 ? 0.075 + NIGHT_SKY_T_B : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.12 + END_SKY_T_R > 0.0 ? 0.12 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.15 + END_SKY_T_B > 0.0 ? 0.15 + END_SKY_T_B : 0.0);
+const_not_rt float f_NOON_SKY_G_R = (0.5 + NOON_SKY_G_R > 0.0 ? 0.5 + NOON_SKY_G_R : 0.0);
+const_not_rt float f_NOON_SKY_G_G = (0.55 + NOON_SKY_G_G > 0.0 ? 0.55 + NOON_SKY_G_G : 0.0);
+const_not_rt float f_NOON_SKY_G_B = (0.6 + NOON_SKY_G_B > 0.0 ? 0.6 + NOON_SKY_G_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_R = (0.5 + SUNRISE_SKY_G_R > 0.0 ? 0.5 + SUNRISE_SKY_G_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_G = (0.52 + SUNRISE_SKY_G_G > 0.0 ? 0.52 + SUNRISE_SKY_G_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_B = (0.57 + SUNRISE_SKY_G_B > 0.0 ? 0.57 + SUNRISE_SKY_G_B : 0.0);
+const_not_rt float f_SUNSET_SKY_G_R = (0.52 + SUNSET_SKY_G_R > 0.0 ? 0.52 + SUNSET_SKY_G_R : 0.0);
+const_not_rt float f_SUNSET_SKY_G_G = (0.45 + SUNSET_SKY_G_G > 0.0 ? 0.45 + SUNSET_SKY_G_G : 0.0);
+const_not_rt float f_SUNSET_SKY_G_B = (0.4 + SUNSET_SKY_G_B > 0.0 ? 0.4 + SUNSET_SKY_G_B : 0.0);
+const_not_rt float f_NIGHT_SKY_G_R = (0.07 + NIGHT_SKY_G_R > 0.0 ? 0.07 + NIGHT_SKY_G_R : 0.0);
+const_not_rt float f_NIGHT_SKY_G_G = (0.1 + NIGHT_SKY_G_G > 0.0 ? 0.1 + NIGHT_SKY_G_G : 0.0);
+const_not_rt float f_NIGHT_SKY_G_B = (0.13 + NIGHT_SKY_G_B > 0.0 ? 0.13 + NIGHT_SKY_G_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.75 + SUN_GLARE_R > 0.0 ? 0.75 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_NETHER_AMBIENT_R = (0.4 + NETHER_AMBIENT_R > 0.0 ? 0.4 + NETHER_AMBIENT_R : 0.0);
+const_not_rt float f_NETHER_AMBIENT_G = (0.32 + NETHER_AMBIENT_G > 0.0 ? 0.32 + NETHER_AMBIENT_G : 0.0);
+const_not_rt float f_NETHER_AMBIENT_B = (0.3 + NETHER_AMBIENT_B > 0.0 ? 0.3 + NETHER_AMBIENT_B : 0.0);
+const_not_rt float f_END_AMBIENT_R = (0.3 + END_AMBIENT_R > 0.0 ? 0.3 + END_AMBIENT_R : 0.0);
+const_not_rt float f_END_AMBIENT_G = (0.3 + END_AMBIENT_G > 0.0 ? 0.3 + END_AMBIENT_G : 0.0);
+const_not_rt float f_END_AMBIENT_B = (0.35 + END_AMBIENT_B > 0.0 ? 0.35 + END_AMBIENT_B : 0.0);
+const_not_rt float f_END_DIRECT_R = (0.25 + END_DIRECT_R > 0.0 ? 0.25 + END_DIRECT_R : 0.0);
+const_not_rt float f_END_DIRECT_G = (0.3 + END_DIRECT_G > 0.0 ? 0.3 + END_DIRECT_G : 0.0);
+const_not_rt float f_END_DIRECT_B = (0.3 + END_DIRECT_B > 0.0 ? 0.3 + END_DIRECT_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_SUNRISE_AMBIENT = (0.5 + SUNRISE_AMBIENT > 0.0 ? 0.5 + SUNRISE_AMBIENT : 0.0);
+const_not_rt float f_NOON_AMBIENT = (0.5 + NOON_AMBIENT > 0.0 ? 0.5 + NOON_AMBIENT : 0.0);
+const_not_rt float f_SUNSET_AMBIENT = (0.5 + SUNSET_AMBIENT > 0.0 ? 0.5 + SUNSET_AMBIENT : 0.0);
+const_not_rt float f_NIGHT_AMBIENT = (0.3 + NIGHT_AMBIENT > 0.0 ? 0.3 + NIGHT_AMBIENT : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
+const_not_rt float f_WATER_ALPHA = (0.6 + WATER_ALPHA > 0.0 ? 0.6 + WATER_ALPHA : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = clamp(0.7 + BIOME_WATER_CONTRIBUTION, 0, 1);
+const_not_rt float f_BIOME_SKY_CONTRIBUTION = (0.8 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.8 + BIOME_SKY_CONTRIBUTION : 0.0);
 #elif COLOR_SCHEME == 3
-const float f_LM_RED = (1.3 + LM_RED > 0.0 ? 1.3 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.9 + LM_GREEN > 0.0 ? 0.9 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.55 + LM_BLUE > 0.0 ? 0.55 + LM_BLUE : 0.0);
-const float f_NOON_RED = (1.2 + NOON_RED > 0.0 ? 1.2 + NOON_RED : 0.0);
-const float f_NOON_GREEN = (1.1 + NOON_GREEN > 0.0 ? 1.1 + NOON_GREEN : 0.0);
-const float f_NOON_BLUE = (0.95 + NOON_BLUE > 0.0 ? 0.95 + NOON_BLUE : 0.0);
-const float f_SUNRISE_RED = (0.8 + SUNRISE_RED > 0.0 ? 0.8 + SUNRISE_RED : 0.0);
-const float f_SUNRISE_GREEN = (0.55 + SUNRISE_GREEN > 0.0 ? 0.55 + SUNRISE_GREEN : 0.0);
-const float f_SUNRISE_BLUE = (0.35 + SUNRISE_BLUE > 0.0 ? 0.35 + SUNRISE_BLUE : 0.0);
-const float f_SUNSET_RED = (0.8 + SUNSET_RED > 0.0 ? 0.8 + SUNSET_RED : 0.0);
-const float f_SUNSET_GREEN = (0.55 + SUNSET_GREEN > 0.0 ? 0.55 + SUNSET_GREEN : 0.0);
-const float f_SUNSET_BLUE = (0.35 + SUNSET_BLUE > 0.0 ? 0.35 + SUNSET_BLUE : 0.0);
-const float f_MOON_RED = (0.2 + MOON_RED > 0.0 ? 0.2 + MOON_RED : 0.0);
-const float f_MOON_GREEN = (0.25 + MOON_GREEN > 0.0 ? 0.25 + MOON_GREEN : 0.0);
-const float f_MOON_BLUE = (0.35 + MOON_BLUE > 0.0 ? 0.35 + MOON_BLUE : 0.0);
-const float f_NOON_SKY_T_R = (0.2 + NOON_SKY_T_R > 0.0 ? 0.2 + NOON_SKY_T_R : 0.0);
-const float f_NOON_SKY_T_G = (0.35 + NOON_SKY_T_G > 0.0 ? 0.35 + NOON_SKY_T_G : 0.0);
-const float f_NOON_SKY_T_B = (0.55 + NOON_SKY_T_B > 0.0 ? 0.55 + NOON_SKY_T_B : 0.0);
-const float f_SUNRISE_SKY_T_R = (0.1 + SUNRISE_SKY_T_R > 0.0 ? 0.1 + SUNRISE_SKY_T_R : 0.0);
-const float f_SUNRISE_SKY_T_G = (0.25 + SUNRISE_SKY_T_G > 0.0 ? 0.25 + SUNRISE_SKY_T_G : 0.0);
-const float f_SUNRISE_SKY_T_B = (0.4 + SUNRISE_SKY_T_B > 0.0 ? 0.4 + SUNRISE_SKY_T_B : 0.0);
-const float f_SUNSET_SKY_T_R = (0.1 + SUNRISE_SKY_T_R > 0.0 ? 0.1 + SUNRISE_SKY_T_R : 0.0);
-const float f_SUNSET_SKY_T_G = (0.25 + SUNRISE_SKY_T_G > 0.0 ? 0.25 + SUNRISE_SKY_T_G : 0.0);
-const float f_SUNSET_SKY_T_B = (0.4 + SUNRISE_SKY_T_B > 0.0 ? 0.4 + SUNRISE_SKY_T_B : 0.0);
-const float f_NIGHT_SKY_T_R = (0.0 + NIGHT_SKY_T_R > 0.0 ? 0.0 + NIGHT_SKY_T_R : 0.0);
-const float f_NIGHT_SKY_T_G = (0.025 + NIGHT_SKY_T_G > 0.0 ? 0.025 + NIGHT_SKY_T_G : 0.0);
-const float f_NIGHT_SKY_T_B = (0.075 + NIGHT_SKY_T_B > 0.0 ? 0.075 + NIGHT_SKY_T_B : 0.0);
-const float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.12 + END_SKY_T_G > 0.0 ? 0.12 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.17 + END_SKY_T_B > 0.0 ? 0.17 + END_SKY_T_B : 0.0);
-const float f_NOON_SKY_G_R = (0.57 + NOON_SKY_G_R > 0.0 ? 0.57 + NOON_SKY_G_R : 0.0);
-const float f_NOON_SKY_G_G = (0.6 + NOON_SKY_G_G > 0.0 ? 0.6 + NOON_SKY_G_G : 0.0);
-const float f_NOON_SKY_G_B = (0.63 + NOON_SKY_G_B > 0.0 ? 0.63 + NOON_SKY_G_B : 0.0);
-const float f_SUNRISE_SKY_G_R = (0.42 + SUNRISE_SKY_G_R > 0.0 ? 0.42 + SUNRISE_SKY_G_R : 0.0);
-const float f_SUNRISE_SKY_G_G = (0.38 + SUNRISE_SKY_G_G > 0.0 ? 0.38 + SUNRISE_SKY_G_G : 0.0);
-const float f_SUNRISE_SKY_G_B = (0.45 + SUNRISE_SKY_G_B > 0.0 ? 0.45 + SUNRISE_SKY_G_B : 0.0);
-const float f_SUNSET_SKY_G_R = (0.42 + SUNSET_SKY_G_R > 0.0 ? 0.42 + SUNSET_SKY_G_R : 0.0);
-const float f_SUNSET_SKY_G_G = (0.38 + SUNSET_SKY_G_G > 0.0 ? 0.38 + SUNSET_SKY_G_G : 0.0);
-const float f_SUNSET_SKY_G_B = (0.45 + SUNSET_SKY_G_B > 0.0 ? 0.45 + SUNSET_SKY_G_B : 0.0);
-const float f_NIGHT_SKY_G_R = (0.17 + NIGHT_SKY_G_R > 0.0 ? 0.17 + NIGHT_SKY_G_R : 0.0);
-const float f_NIGHT_SKY_G_G = (0.2 + NIGHT_SKY_G_G > 0.0 ? 0.2 + NIGHT_SKY_G_G : 0.0);
-const float f_NIGHT_SKY_G_B = (0.25 + NIGHT_SKY_G_B > 0.0 ? 0.25 + NIGHT_SKY_G_B : 0.0);
-const float f_SUN_GLARE_R = (0.7 + SUN_GLARE_R > 0.0 ? 0.7 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_NETHER_AMBIENT_R = (0.25 + NETHER_AMBIENT_R > 0.0 ? 0.25 + NETHER_AMBIENT_R : 0.0);
-const float f_NETHER_AMBIENT_G = (0.2 + NETHER_AMBIENT_G > 0.0 ? 0.2 + NETHER_AMBIENT_G : 0.0);
-const float f_NETHER_AMBIENT_B = (0.22 + NETHER_AMBIENT_B > 0.0 ? 0.22 + NETHER_AMBIENT_B : 0.0);
-const float f_END_AMBIENT_R = (0.2 + END_AMBIENT_R > 0.0 ? 0.2 + END_AMBIENT_R : 0.0);
-const float f_END_AMBIENT_G = (0.17 + END_AMBIENT_G > 0.0 ? 0.17 + END_AMBIENT_G : 0.0);
-const float f_END_AMBIENT_B = (0.25 + END_AMBIENT_B > 0.0 ? 0.25 + END_AMBIENT_B : 0.0);
-const float f_END_DIRECT_R = (0.12 + END_DIRECT_R > 0.0 ? 0.12 + END_DIRECT_R : 0.0);
-const float f_END_DIRECT_G = (0.1 + END_DIRECT_G > 0.0 ? 0.1 + END_DIRECT_G : 0.0);
-const float f_END_DIRECT_B = (0.2 + END_DIRECT_B > 0.0 ? 0.2 + END_DIRECT_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
-const float f_SUNRISE_AMBIENT = (0.4 + SUNRISE_AMBIENT > 0.0 ? 0.4 + SUNRISE_AMBIENT : 0.0);
-const float f_NOON_AMBIENT = (0.5 + NOON_AMBIENT > 0.0 ? 0.5 + NOON_AMBIENT : 0.0);
-const float f_SUNSET_AMBIENT = (0.5 + SUNSET_AMBIENT > 0.0 ? 0.5 + SUNSET_AMBIENT : 0.0);
-const float f_NIGHT_AMBIENT = (0.2 + NIGHT_AMBIENT > 0.0 ? 0.2 + NIGHT_AMBIENT : 0.0);
-const float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.1 + WATER_GREEN > 0.0 ? 0.1 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.2 + WATER_BLUE > 0.0 ? 0.2 + WATER_BLUE : 0.0);
-const float f_WATER_ALPHA = (0.6 + WATER_ALPHA > 0.0 ? 0.6 + WATER_ALPHA : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.0 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.0 + BIOME_WATER_CONTRIBUTION : 0.0);
-const float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
+const_not_rt float f_LM_RED = (1.3 + LM_RED > 0.0 ? 1.3 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.9 + LM_GREEN > 0.0 ? 0.9 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.55 + LM_BLUE > 0.0 ? 0.55 + LM_BLUE : 0.0);
+const_not_rt float f_NOON_RED = (1.2 + NOON_RED > 0.0 ? 1.2 + NOON_RED : 0.0);
+const_not_rt float f_NOON_GREEN = (1.1 + NOON_GREEN > 0.0 ? 1.1 + NOON_GREEN : 0.0);
+const_not_rt float f_NOON_BLUE = (0.95 + NOON_BLUE > 0.0 ? 0.95 + NOON_BLUE : 0.0);
+const_not_rt float f_SUNRISE_RED = (0.8 + SUNRISE_RED > 0.0 ? 0.8 + SUNRISE_RED : 0.0);
+const_not_rt float f_SUNRISE_GREEN = (0.55 + SUNRISE_GREEN > 0.0 ? 0.55 + SUNRISE_GREEN : 0.0);
+const_not_rt float f_SUNRISE_BLUE = (0.35 + SUNRISE_BLUE > 0.0 ? 0.35 + SUNRISE_BLUE : 0.0);
+const_not_rt float f_SUNSET_RED = (0.8 + SUNSET_RED > 0.0 ? 0.8 + SUNSET_RED : 0.0);
+const_not_rt float f_SUNSET_GREEN = (0.55 + SUNSET_GREEN > 0.0 ? 0.55 + SUNSET_GREEN : 0.0);
+const_not_rt float f_SUNSET_BLUE = (0.35 + SUNSET_BLUE > 0.0 ? 0.35 + SUNSET_BLUE : 0.0);
+const_not_rt float f_MOON_RED = (0.2 + MOON_RED > 0.0 ? 0.2 + MOON_RED : 0.0);
+const_not_rt float f_MOON_GREEN = (0.25 + MOON_GREEN > 0.0 ? 0.25 + MOON_GREEN : 0.0);
+const_not_rt float f_MOON_BLUE = (0.35 + MOON_BLUE > 0.0 ? 0.35 + MOON_BLUE : 0.0);
+const_not_rt float f_NOON_SKY_T_R = (0.2 + NOON_SKY_T_R > 0.0 ? 0.2 + NOON_SKY_T_R : 0.0);
+const_not_rt float f_NOON_SKY_T_G = (0.35 + NOON_SKY_T_G > 0.0 ? 0.35 + NOON_SKY_T_G : 0.0);
+const_not_rt float f_NOON_SKY_T_B = (0.55 + NOON_SKY_T_B > 0.0 ? 0.55 + NOON_SKY_T_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_R = (0.1 + SUNRISE_SKY_T_R > 0.0 ? 0.1 + SUNRISE_SKY_T_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_G = (0.25 + SUNRISE_SKY_T_G > 0.0 ? 0.25 + SUNRISE_SKY_T_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_B = (0.4 + SUNRISE_SKY_T_B > 0.0 ? 0.4 + SUNRISE_SKY_T_B : 0.0);
+const_not_rt float f_SUNSET_SKY_T_R = (0.1 + SUNRISE_SKY_T_R > 0.0 ? 0.1 + SUNRISE_SKY_T_R : 0.0);
+const_not_rt float f_SUNSET_SKY_T_G = (0.25 + SUNRISE_SKY_T_G > 0.0 ? 0.25 + SUNRISE_SKY_T_G : 0.0);
+const_not_rt float f_SUNSET_SKY_T_B = (0.4 + SUNRISE_SKY_T_B > 0.0 ? 0.4 + SUNRISE_SKY_T_B : 0.0);
+const_not_rt float f_NIGHT_SKY_T_R = (0.0 + NIGHT_SKY_T_R > 0.0 ? 0.0 + NIGHT_SKY_T_R : 0.0);
+const_not_rt float f_NIGHT_SKY_T_G = (0.025 + NIGHT_SKY_T_G > 0.0 ? 0.025 + NIGHT_SKY_T_G : 0.0);
+const_not_rt float f_NIGHT_SKY_T_B = (0.075 + NIGHT_SKY_T_B > 0.0 ? 0.075 + NIGHT_SKY_T_B : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.12 + END_SKY_T_G > 0.0 ? 0.12 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.17 + END_SKY_T_B > 0.0 ? 0.17 + END_SKY_T_B : 0.0);
+const_not_rt float f_NOON_SKY_G_R = (0.57 + NOON_SKY_G_R > 0.0 ? 0.57 + NOON_SKY_G_R : 0.0);
+const_not_rt float f_NOON_SKY_G_G = (0.6 + NOON_SKY_G_G > 0.0 ? 0.6 + NOON_SKY_G_G : 0.0);
+const_not_rt float f_NOON_SKY_G_B = (0.63 + NOON_SKY_G_B > 0.0 ? 0.63 + NOON_SKY_G_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_R = (0.42 + SUNRISE_SKY_G_R > 0.0 ? 0.42 + SUNRISE_SKY_G_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_G = (0.38 + SUNRISE_SKY_G_G > 0.0 ? 0.38 + SUNRISE_SKY_G_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_B = (0.45 + SUNRISE_SKY_G_B > 0.0 ? 0.45 + SUNRISE_SKY_G_B : 0.0);
+const_not_rt float f_SUNSET_SKY_G_R = (0.42 + SUNSET_SKY_G_R > 0.0 ? 0.42 + SUNSET_SKY_G_R : 0.0);
+const_not_rt float f_SUNSET_SKY_G_G = (0.38 + SUNSET_SKY_G_G > 0.0 ? 0.38 + SUNSET_SKY_G_G : 0.0);
+const_not_rt float f_SUNSET_SKY_G_B = (0.45 + SUNSET_SKY_G_B > 0.0 ? 0.45 + SUNSET_SKY_G_B : 0.0);
+const_not_rt float f_NIGHT_SKY_G_R = (0.17 + NIGHT_SKY_G_R > 0.0 ? 0.17 + NIGHT_SKY_G_R : 0.0);
+const_not_rt float f_NIGHT_SKY_G_G = (0.2 + NIGHT_SKY_G_G > 0.0 ? 0.2 + NIGHT_SKY_G_G : 0.0);
+const_not_rt float f_NIGHT_SKY_G_B = (0.25 + NIGHT_SKY_G_B > 0.0 ? 0.25 + NIGHT_SKY_G_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.7 + SUN_GLARE_R > 0.0 ? 0.7 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_NETHER_AMBIENT_R = (0.25 + NETHER_AMBIENT_R > 0.0 ? 0.25 + NETHER_AMBIENT_R : 0.0);
+const_not_rt float f_NETHER_AMBIENT_G = (0.2 + NETHER_AMBIENT_G > 0.0 ? 0.2 + NETHER_AMBIENT_G : 0.0);
+const_not_rt float f_NETHER_AMBIENT_B = (0.22 + NETHER_AMBIENT_B > 0.0 ? 0.22 + NETHER_AMBIENT_B : 0.0);
+const_not_rt float f_END_AMBIENT_R = (0.2 + END_AMBIENT_R > 0.0 ? 0.2 + END_AMBIENT_R : 0.0);
+const_not_rt float f_END_AMBIENT_G = (0.17 + END_AMBIENT_G > 0.0 ? 0.17 + END_AMBIENT_G : 0.0);
+const_not_rt float f_END_AMBIENT_B = (0.25 + END_AMBIENT_B > 0.0 ? 0.25 + END_AMBIENT_B : 0.0);
+const_not_rt float f_END_DIRECT_R = (0.12 + END_DIRECT_R > 0.0 ? 0.12 + END_DIRECT_R : 0.0);
+const_not_rt float f_END_DIRECT_G = (0.1 + END_DIRECT_G > 0.0 ? 0.1 + END_DIRECT_G : 0.0);
+const_not_rt float f_END_DIRECT_B = (0.2 + END_DIRECT_B > 0.0 ? 0.2 + END_DIRECT_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_SUNRISE_AMBIENT = (0.4 + SUNRISE_AMBIENT > 0.0 ? 0.4 + SUNRISE_AMBIENT : 0.0);
+const_not_rt float f_NOON_AMBIENT = (0.5 + NOON_AMBIENT > 0.0 ? 0.5 + NOON_AMBIENT : 0.0);
+const_not_rt float f_SUNSET_AMBIENT = (0.5 + SUNSET_AMBIENT > 0.0 ? 0.5 + SUNSET_AMBIENT : 0.0);
+const_not_rt float f_NIGHT_AMBIENT = (0.2 + NIGHT_AMBIENT > 0.0 ? 0.2 + NIGHT_AMBIENT : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.1 + WATER_GREEN > 0.0 ? 0.1 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.2 + WATER_BLUE > 0.0 ? 0.2 + WATER_BLUE : 0.0);
+const_not_rt float f_WATER_ALPHA = (0.6 + WATER_ALPHA > 0.0 ? 0.6 + WATER_ALPHA : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.0 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.0 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
 #elif COLOR_SCHEME == 4
-const float f_LM_RED = (1.0 - 0.2 + LM_RED > 0.0 ? 1.0 - 0.2 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.75 - 0.05 + LM_GREEN > 0.0 ? 0.75 - 0.05 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.5 + 0.1 + LM_BLUE > 0.0 ? 0.5 + 0.1 + LM_BLUE : 0.0);
-const float f_NOON_RED = (1.2 - 0.23 + NOON_RED > 0.0 ? 1.2 - 0.23 + NOON_RED : 0.0);
-const float f_NOON_GREEN = (1.1 - 0.28 + NOON_GREEN > 0.0 ? 1.1 - 0.28 + NOON_GREEN : 0.0);
-const float f_NOON_BLUE = (1.0 - 0.23 + NOON_BLUE > 0.0 ? 1.0 - 0.23 + NOON_BLUE : 0.0);
-const float f_SUNRISE_RED = (0.8 + 0.06 + SUNRISE_RED > 0.0 ? 0.8 + 0.06 + SUNRISE_RED : 0.0);
-const float f_SUNRISE_GREEN = (0.6 + 0.16 + SUNRISE_GREEN > 0.0 ? 0.6 + 0.16 + SUNRISE_GREEN : 0.0);
-const float f_SUNRISE_BLUE = (0.4 + 0.35 + SUNRISE_BLUE > 0.0 ? 0.4 + 0.35 + SUNRISE_BLUE : 0.0);
-const float f_SUNSET_RED = (0.8 + 0.14 + SUNSET_RED > 0.0 ? 0.8 + 0.14 + SUNSET_RED : 0.0);
-const float f_SUNSET_GREEN = (0.5 + 0.32 + SUNSET_GREEN > 0.0 ? 0.5 + 0.32 + SUNSET_GREEN : 0.0);
-const float f_SUNSET_BLUE = (0.2 + 0.73 + SUNSET_BLUE > 0.0 ? 0.2 + 0.73 + SUNSET_BLUE : 0.0);
-const float f_MOON_RED = (0.4 - 0.22 + MOON_RED > 0.0 ? 0.4 - 0.22 + MOON_RED : 0.0);
-const float f_MOON_GREEN = (0.4 - 0.22 + MOON_GREEN > 0.0 ? 0.4 - 0.22 + MOON_GREEN : 0.0);
-const float f_MOON_BLUE = (0.5 - 0.14 + MOON_BLUE > 0.0 ? 0.5 - 0.14 + MOON_BLUE : 0.0);
-const float f_NOON_SKY_T_R = (0.17 + 0.06 + NOON_SKY_T_R > 0.0 ? 0.17 + 0.06 + NOON_SKY_T_R : 0.0);
-const float f_NOON_SKY_T_G = (0.35 + 0.11 + NOON_SKY_T_G > 0.0 ? 0.35 + 0.11 + NOON_SKY_T_G : 0.0);
-const float f_NOON_SKY_T_B = (0.7 + 0.05 + NOON_SKY_T_B > 0.0 ? 0.7 + 0.05 + NOON_SKY_T_B : 0.0);
-const float f_SUNRISE_SKY_T_R = (0.0 + 0.2 + SUNRISE_SKY_T_R > 0.0 ? 0.0 + 0.2 + SUNRISE_SKY_T_R : 0.0);
-const float f_SUNRISE_SKY_T_G = (0.3 + 0.09 + SUNRISE_SKY_T_G > 0.0 ? 0.3 + 0.09 + SUNRISE_SKY_T_G : 0.0);
-const float f_SUNRISE_SKY_T_B = (0.5 + 0.16 + SUNRISE_SKY_T_B > 0.0 ? 0.5 + 0.16 + SUNRISE_SKY_T_B : 0.0);
-const float f_SUNSET_SKY_T_R = (0.00 + 0.2 + SUNSET_SKY_T_R > 0.0 ? 0.00 + 0.2 + SUNSET_SKY_T_R : 0.0);
-const float f_SUNSET_SKY_T_G = (0.15 + 0.27 + SUNSET_SKY_T_G > 0.0 ? 0.15 + 0.27 + SUNSET_SKY_T_G : 0.0);
-const float f_SUNSET_SKY_T_B = (0.25 + 0.48 + SUNSET_SKY_T_B > 0.0 ? 0.25 + 0.48 + SUNSET_SKY_T_B : 0.0);
-const float f_NIGHT_SKY_T_R = (0.0 - 0.06 + NIGHT_SKY_T_R > 0.0 ? 0.0 - 0.06 + NIGHT_SKY_T_R : 0.0);
-const float f_NIGHT_SKY_T_G = (0.025 - 0.09 + NIGHT_SKY_T_G > 0.0 ? 0.025 - 0.09 + NIGHT_SKY_T_G : 0.0);
-const float f_NIGHT_SKY_T_B = (0.075 - 0.06 + NIGHT_SKY_T_B > 0.0 ? 0.075 - 0.06 + NIGHT_SKY_T_B : 0.0);
-const float f_END_SKY_T_R = (0.15 + 0.04 + END_SKY_T_R > 0.0 ? 0.15 + 0.04 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 - 0.04 + END_SKY_T_G > 0.0 ? 0.1 - 0.04 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.2 + 0.04 + END_SKY_T_B > 0.0 ? 0.2 + 0.04 + END_SKY_T_B : 0.0);
-const float f_NOON_SKY_G_R = (0.6 + NOON_SKY_G_R > 0.0 ? 0.6 + NOON_SKY_G_R : 0.0);
-const float f_NOON_SKY_G_G = (0.63 + NOON_SKY_G_G > 0.0 ? 0.63 + NOON_SKY_G_G : 0.0);
-const float f_NOON_SKY_G_B = (0.7 + NOON_SKY_G_B > 0.0 ? 0.7 + NOON_SKY_G_B : 0.0);
-const float f_SUNRISE_SKY_G_R = (0.5 + 0.04 + SUNRISE_SKY_G_R > 0.0 ? 0.5 + 0.04 + SUNRISE_SKY_G_R : 0.0);
-const float f_SUNRISE_SKY_G_G = (0.4 + 0.2 + SUNRISE_SKY_G_G > 0.0 ? 0.4 + 0.2 + SUNRISE_SKY_G_G : 0.0);
-const float f_SUNRISE_SKY_G_B = (0.38 + 0.25 + SUNRISE_SKY_G_B > 0.0 ? 0.38 + 0.25 + SUNRISE_SKY_G_B : 0.0);
-const float f_SUNSET_SKY_G_R = (0.3 + 0.2 + SUNSET_SKY_G_R > 0.0 ? 0.3 + 0.2 + SUNSET_SKY_G_R : 0.0);
-const float f_SUNSET_SKY_G_G = (0.25 + 0.25 + SUNSET_SKY_G_G > 0.0 ? 0.25 + 0.25 + SUNSET_SKY_G_G : 0.0);
-const float f_SUNSET_SKY_G_B = (0.25 + 0.3 + SUNSET_SKY_G_B > 0.0 ? 0.25 + 0.3 + SUNSET_SKY_G_B : 0.0);
-const float f_NIGHT_SKY_G_R = (0.15 - 0.06 + NIGHT_SKY_G_R > 0.0 ? 0.15 - 0.06 + NIGHT_SKY_G_R : 0.0);
-const float f_NIGHT_SKY_G_G = (0.2 - 0.09 + NIGHT_SKY_G_G > 0.0 ? 0.2 - 0.09 + NIGHT_SKY_G_G : 0.0);
-const float f_NIGHT_SKY_G_B = (0.25 - 0.06 + NIGHT_SKY_G_B > 0.0 ? 0.25 - 0.06 + NIGHT_SKY_G_B : 0.0);
-const float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_NETHER_AMBIENT_R = (0.48 + 0.2 + NETHER_AMBIENT_R > 0.0 ? 0.48 + 0.2 + NETHER_AMBIENT_R : 0.0);
-const float f_NETHER_AMBIENT_G = (0.24 + 0.4 + NETHER_AMBIENT_G > 0.0 ? 0.24 + 0.4 + NETHER_AMBIENT_G : 0.0);
-const float f_NETHER_AMBIENT_B = (0.18 + 0.6 + NETHER_AMBIENT_B > 0.0 ? 0.18 + 0.6 + NETHER_AMBIENT_B : 0.0);
-const float f_END_AMBIENT_R = (0.2 + 0.32 + END_AMBIENT_R > 0.0 ? 0.2 + 0.32 + END_AMBIENT_R : 0.0);
-const float f_END_AMBIENT_G = (0.17 + 0.14 + END_AMBIENT_G > 0.0 ? 0.17 + 0.14 + END_AMBIENT_G : 0.0);
-const float f_END_AMBIENT_B = (0.25 + 0.45 + END_AMBIENT_B > 0.0 ? 0.25 + 0.45 + END_AMBIENT_B : 0.0);
-const float f_END_DIRECT_R = (0.3 + END_DIRECT_R > 0.0 ? 0.3 + END_DIRECT_R : 0.0);
-const float f_END_DIRECT_G = (0.23 + END_DIRECT_G > 0.0 ? 0.23 + END_DIRECT_G : 0.0);
-const float f_END_DIRECT_B = (0.45 + END_DIRECT_B > 0.0 ? 0.45 + END_DIRECT_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + 0.4 + END_AURORA1_R > 0.0 ? 0.0 + 0.4 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 - 0.11 + END_AURORA1_G > 0.0 ? 0.45 - 0.11 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + 0.3 + END_AURORA1_B > 0.0 ? 0.25 + 0.3 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + 0.2 + END_AURORA2_R > 0.0 ? 0.45 + 0.2 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 - 0.09 + END_AURORA2_G > 0.0 ? 0.3 - 0.09 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + 0.6 + END_AURORA2_B > 0.0 ? 0.1 + 0.6 + END_AURORA2_B : 0.0);
-const float f_SUNRISE_AMBIENT = (0.4 + 0.3 + SUNRISE_AMBIENT > 0.0 ? 0.4 + 0.3 + SUNRISE_AMBIENT : 0.0);
-const float f_NOON_AMBIENT = (0.55 + 0.2 + NOON_AMBIENT > 0.0 ? 0.55 + 0.2 + NOON_AMBIENT : 0.0);
-const float f_SUNSET_AMBIENT = (0.45 + 0.3 + SUNSET_AMBIENT > 0.0 ? 0.45 + 0.3 + SUNSET_AMBIENT : 0.0);
-const float f_NIGHT_AMBIENT = (0.2 - 0.1 + NIGHT_AMBIENT > 0.0 ? 0.2 - 0.1 + NIGHT_AMBIENT : 0.0);
-const float f_WATER_RED = (0.0 + 0.2 + WATER_RED > 0.0 ? 0.0 + 0.2 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.35 - 0.1 + WATER_GREEN > 0.0 ? 0.35 - 0.1 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.25 - 0.15 + WATER_BLUE > 0.0 ? 0.25 - 0.15 + WATER_BLUE : 0.0);
-const float f_WATER_ALPHA = (0.4 + 0.3 + WATER_ALPHA > 0.0 ? 0.4 + 0.3 + WATER_ALPHA : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
-const float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
+const_not_rt float f_LM_RED = (1.0 - 0.2 + LM_RED > 0.0 ? 1.0 - 0.2 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.75 - 0.05 + LM_GREEN > 0.0 ? 0.75 - 0.05 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.5 + 0.1 + LM_BLUE > 0.0 ? 0.5 + 0.1 + LM_BLUE : 0.0);
+const_not_rt float f_NOON_RED = (1.2 - 0.23 + NOON_RED > 0.0 ? 1.2 - 0.23 + NOON_RED : 0.0);
+const_not_rt float f_NOON_GREEN = (1.1 - 0.28 + NOON_GREEN > 0.0 ? 1.1 - 0.28 + NOON_GREEN : 0.0);
+const_not_rt float f_NOON_BLUE = (1.0 - 0.23 + NOON_BLUE > 0.0 ? 1.0 - 0.23 + NOON_BLUE : 0.0);
+const_not_rt float f_SUNRISE_RED = (0.8 + 0.06 + SUNRISE_RED > 0.0 ? 0.8 + 0.06 + SUNRISE_RED : 0.0);
+const_not_rt float f_SUNRISE_GREEN = (0.6 + 0.16 + SUNRISE_GREEN > 0.0 ? 0.6 + 0.16 + SUNRISE_GREEN : 0.0);
+const_not_rt float f_SUNRISE_BLUE = (0.4 + 0.35 + SUNRISE_BLUE > 0.0 ? 0.4 + 0.35 + SUNRISE_BLUE : 0.0);
+const_not_rt float f_SUNSET_RED = (0.8 + 0.14 + SUNSET_RED > 0.0 ? 0.8 + 0.14 + SUNSET_RED : 0.0);
+const_not_rt float f_SUNSET_GREEN = (0.5 + 0.32 + SUNSET_GREEN > 0.0 ? 0.5 + 0.32 + SUNSET_GREEN : 0.0);
+const_not_rt float f_SUNSET_BLUE = (0.2 + 0.73 + SUNSET_BLUE > 0.0 ? 0.2 + 0.73 + SUNSET_BLUE : 0.0);
+const_not_rt float f_MOON_RED = (0.4 - 0.22 + MOON_RED > 0.0 ? 0.4 - 0.22 + MOON_RED : 0.0);
+const_not_rt float f_MOON_GREEN = (0.4 - 0.22 + MOON_GREEN > 0.0 ? 0.4 - 0.22 + MOON_GREEN : 0.0);
+const_not_rt float f_MOON_BLUE = (0.5 - 0.14 + MOON_BLUE > 0.0 ? 0.5 - 0.14 + MOON_BLUE : 0.0);
+const_not_rt float f_NOON_SKY_T_R = (0.17 + 0.06 + NOON_SKY_T_R > 0.0 ? 0.17 + 0.06 + NOON_SKY_T_R : 0.0);
+const_not_rt float f_NOON_SKY_T_G = (0.35 + 0.11 + NOON_SKY_T_G > 0.0 ? 0.35 + 0.11 + NOON_SKY_T_G : 0.0);
+const_not_rt float f_NOON_SKY_T_B = (0.7 + 0.05 + NOON_SKY_T_B > 0.0 ? 0.7 + 0.05 + NOON_SKY_T_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_R = (0.0 + 0.2 + SUNRISE_SKY_T_R > 0.0 ? 0.0 + 0.2 + SUNRISE_SKY_T_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_G = (0.3 + 0.09 + SUNRISE_SKY_T_G > 0.0 ? 0.3 + 0.09 + SUNRISE_SKY_T_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_B = (0.5 + 0.16 + SUNRISE_SKY_T_B > 0.0 ? 0.5 + 0.16 + SUNRISE_SKY_T_B : 0.0);
+const_not_rt float f_SUNSET_SKY_T_R = (0.00 + 0.2 + SUNSET_SKY_T_R > 0.0 ? 0.00 + 0.2 + SUNSET_SKY_T_R : 0.0);
+const_not_rt float f_SUNSET_SKY_T_G = (0.15 + 0.27 + SUNSET_SKY_T_G > 0.0 ? 0.15 + 0.27 + SUNSET_SKY_T_G : 0.0);
+const_not_rt float f_SUNSET_SKY_T_B = (0.25 + 0.48 + SUNSET_SKY_T_B > 0.0 ? 0.25 + 0.48 + SUNSET_SKY_T_B : 0.0);
+const_not_rt float f_NIGHT_SKY_T_R = (0.0 - 0.06 + NIGHT_SKY_T_R > 0.0 ? 0.0 - 0.06 + NIGHT_SKY_T_R : 0.0);
+const_not_rt float f_NIGHT_SKY_T_G = (0.025 - 0.09 + NIGHT_SKY_T_G > 0.0 ? 0.025 - 0.09 + NIGHT_SKY_T_G : 0.0);
+const_not_rt float f_NIGHT_SKY_T_B = (0.075 - 0.06 + NIGHT_SKY_T_B > 0.0 ? 0.075 - 0.06 + NIGHT_SKY_T_B : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.15 + 0.04 + END_SKY_T_R > 0.0 ? 0.15 + 0.04 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 - 0.04 + END_SKY_T_G > 0.0 ? 0.1 - 0.04 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.2 + 0.04 + END_SKY_T_B > 0.0 ? 0.2 + 0.04 + END_SKY_T_B : 0.0);
+const_not_rt float f_NOON_SKY_G_R = (0.6 + NOON_SKY_G_R > 0.0 ? 0.6 + NOON_SKY_G_R : 0.0);
+const_not_rt float f_NOON_SKY_G_G = (0.63 + NOON_SKY_G_G > 0.0 ? 0.63 + NOON_SKY_G_G : 0.0);
+const_not_rt float f_NOON_SKY_G_B = (0.7 + NOON_SKY_G_B > 0.0 ? 0.7 + NOON_SKY_G_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_R = (0.5 + 0.04 + SUNRISE_SKY_G_R > 0.0 ? 0.5 + 0.04 + SUNRISE_SKY_G_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_G = (0.4 + 0.2 + SUNRISE_SKY_G_G > 0.0 ? 0.4 + 0.2 + SUNRISE_SKY_G_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_B = (0.38 + 0.25 + SUNRISE_SKY_G_B > 0.0 ? 0.38 + 0.25 + SUNRISE_SKY_G_B : 0.0);
+const_not_rt float f_SUNSET_SKY_G_R = (0.3 + 0.2 + SUNSET_SKY_G_R > 0.0 ? 0.3 + 0.2 + SUNSET_SKY_G_R : 0.0);
+const_not_rt float f_SUNSET_SKY_G_G = (0.25 + 0.25 + SUNSET_SKY_G_G > 0.0 ? 0.25 + 0.25 + SUNSET_SKY_G_G : 0.0);
+const_not_rt float f_SUNSET_SKY_G_B = (0.25 + 0.3 + SUNSET_SKY_G_B > 0.0 ? 0.25 + 0.3 + SUNSET_SKY_G_B : 0.0);
+const_not_rt float f_NIGHT_SKY_G_R = (0.15 - 0.06 + NIGHT_SKY_G_R > 0.0 ? 0.15 - 0.06 + NIGHT_SKY_G_R : 0.0);
+const_not_rt float f_NIGHT_SKY_G_G = (0.2 - 0.09 + NIGHT_SKY_G_G > 0.0 ? 0.2 - 0.09 + NIGHT_SKY_G_G : 0.0);
+const_not_rt float f_NIGHT_SKY_G_B = (0.25 - 0.06 + NIGHT_SKY_G_B > 0.0 ? 0.25 - 0.06 + NIGHT_SKY_G_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_NETHER_AMBIENT_R = (0.48 + 0.2 + NETHER_AMBIENT_R > 0.0 ? 0.48 + 0.2 + NETHER_AMBIENT_R : 0.0);
+const_not_rt float f_NETHER_AMBIENT_G = (0.24 + 0.4 + NETHER_AMBIENT_G > 0.0 ? 0.24 + 0.4 + NETHER_AMBIENT_G : 0.0);
+const_not_rt float f_NETHER_AMBIENT_B = (0.18 + 0.6 + NETHER_AMBIENT_B > 0.0 ? 0.18 + 0.6 + NETHER_AMBIENT_B : 0.0);
+const_not_rt float f_END_AMBIENT_R = (0.2 + 0.32 + END_AMBIENT_R > 0.0 ? 0.2 + 0.32 + END_AMBIENT_R : 0.0);
+const_not_rt float f_END_AMBIENT_G = (0.17 + 0.14 + END_AMBIENT_G > 0.0 ? 0.17 + 0.14 + END_AMBIENT_G : 0.0);
+const_not_rt float f_END_AMBIENT_B = (0.25 + 0.45 + END_AMBIENT_B > 0.0 ? 0.25 + 0.45 + END_AMBIENT_B : 0.0);
+const_not_rt float f_END_DIRECT_R = (0.3 + END_DIRECT_R > 0.0 ? 0.3 + END_DIRECT_R : 0.0);
+const_not_rt float f_END_DIRECT_G = (0.23 + END_DIRECT_G > 0.0 ? 0.23 + END_DIRECT_G : 0.0);
+const_not_rt float f_END_DIRECT_B = (0.45 + END_DIRECT_B > 0.0 ? 0.45 + END_DIRECT_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + 0.4 + END_AURORA1_R > 0.0 ? 0.0 + 0.4 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 - 0.11 + END_AURORA1_G > 0.0 ? 0.45 - 0.11 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + 0.3 + END_AURORA1_B > 0.0 ? 0.25 + 0.3 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + 0.2 + END_AURORA2_R > 0.0 ? 0.45 + 0.2 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 - 0.09 + END_AURORA2_G > 0.0 ? 0.3 - 0.09 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + 0.6 + END_AURORA2_B > 0.0 ? 0.1 + 0.6 + END_AURORA2_B : 0.0);
+const_not_rt float f_SUNRISE_AMBIENT = (0.4 + 0.3 + SUNRISE_AMBIENT > 0.0 ? 0.4 + 0.3 + SUNRISE_AMBIENT : 0.0);
+const_not_rt float f_NOON_AMBIENT = (0.55 + 0.2 + NOON_AMBIENT > 0.0 ? 0.55 + 0.2 + NOON_AMBIENT : 0.0);
+const_not_rt float f_SUNSET_AMBIENT = (0.45 + 0.3 + SUNSET_AMBIENT > 0.0 ? 0.45 + 0.3 + SUNSET_AMBIENT : 0.0);
+const_not_rt float f_NIGHT_AMBIENT = (0.2 - 0.1 + NIGHT_AMBIENT > 0.0 ? 0.2 - 0.1 + NIGHT_AMBIENT : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + 0.2 + WATER_RED > 0.0 ? 0.0 + 0.2 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.35 - 0.1 + WATER_GREEN > 0.0 ? 0.35 - 0.1 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.25 - 0.15 + WATER_BLUE > 0.0 ? 0.25 - 0.15 + WATER_BLUE : 0.0);
+const_not_rt float f_WATER_ALPHA = (0.4 + 0.3 + WATER_ALPHA > 0.0 ? 0.4 + 0.3 + WATER_ALPHA : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
 #elif COLOR_SCHEME == 5
-const float f_LM_RED = (1.3 + LM_RED > 0.0 ? 1.3 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.93 + LM_GREEN > 0.0 ? 0.93 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.55 + LM_BLUE > 0.0 ? 0.55 + LM_BLUE : 0.0);
-const float f_NOON_RED = (1.0 + NOON_RED > 0.0 ? 1.0 + NOON_RED : 0.0);
-const float f_NOON_GREEN = (0.95 + NOON_GREEN > 0.0 ? 0.95 + NOON_GREEN : 0.0);
-const float f_NOON_BLUE = (1.0 + NOON_BLUE > 0.0 ? 1.0 + NOON_BLUE : 0.0);
-const float f_SUNRISE_RED = (0.7 + SUNRISE_RED > 0.0 ? 0.7 + SUNRISE_RED : 0.0);
-const float f_SUNRISE_GREEN = (0.67 + SUNRISE_GREEN > 0.0 ? 0.67 + SUNRISE_GREEN : 0.0);
-const float f_SUNRISE_BLUE = (0.6 + SUNRISE_BLUE > 0.0 ? 0.6 + SUNRISE_BLUE : 0.0);
-const float f_SUNSET_RED = (0.7 + SUNSET_RED > 0.0 ? 0.7 + SUNSET_RED : 0.0);
-const float f_SUNSET_GREEN = (0.67 + SUNSET_GREEN > 0.0 ? 0.67 + SUNSET_GREEN : 0.0);
-const float f_SUNSET_BLUE = (0.6 + SUNSET_BLUE > 0.0 ? 0.6 + SUNSET_BLUE : 0.0);
-const float f_MOON_RED = (0.4 + MOON_RED > 0.0 ? 0.4 + MOON_RED : 0.0);
-const float f_MOON_GREEN = (0.45 + MOON_GREEN > 0.0 ? 0.45 + MOON_GREEN : 0.0);
-const float f_MOON_BLUE = (0.65 + MOON_BLUE > 0.0 ? 0.65 + MOON_BLUE : 0.0);
-const float f_NOON_SKY_T_R = (0.11 + NOON_SKY_T_R > 0.0 ? 0.11 + NOON_SKY_T_R : 0.0);
-const float f_NOON_SKY_T_G = (0.32 + NOON_SKY_T_G > 0.0 ? 0.32 + NOON_SKY_T_G : 0.0);
-const float f_NOON_SKY_T_B = (0.6 + NOON_SKY_T_B > 0.0 ? 0.6 + NOON_SKY_T_B : 0.0);
-const float f_SUNRISE_SKY_T_R = (0.05 + SUNRISE_SKY_T_R > 0.0 ? 0.05 + SUNRISE_SKY_T_R : 0.0);
-const float f_SUNRISE_SKY_T_G = (0.25 + SUNRISE_SKY_T_G > 0.0 ? 0.25 + SUNRISE_SKY_T_G : 0.0);
-const float f_SUNRISE_SKY_T_B = (0.6 + SUNRISE_SKY_T_B > 0.0 ? 0.6 + SUNRISE_SKY_T_B : 0.0);
-const float f_SUNSET_SKY_T_R = (0.05 + SUNSET_SKY_T_R > 0.0 ? 0.05 + SUNSET_SKY_T_R : 0.0);
-const float f_SUNSET_SKY_T_G = (0.25 + SUNSET_SKY_T_G > 0.0 ? 0.25 + SUNSET_SKY_T_G : 0.0);
-const float f_SUNSET_SKY_T_B = (0.6 + SUNSET_SKY_T_B > 0.0 ? 0.6 + SUNSET_SKY_T_B : 0.0);
-const float f_NIGHT_SKY_T_R = (0.0 + NIGHT_SKY_T_R > 0.0 ? 0.0 + NIGHT_SKY_T_R : 0.0);
-const float f_NIGHT_SKY_T_G = (0.06 + NIGHT_SKY_T_G > 0.0 ? 0.06 + NIGHT_SKY_T_G : 0.0);
-const float f_NIGHT_SKY_T_B = (0.17 + NIGHT_SKY_T_B > 0.0 ? 0.17 + NIGHT_SKY_T_B : 0.0);
-const float f_END_SKY_T_R = (0.0 + END_SKY_T_R > 0.0 ? 0.0 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
-const float f_NOON_SKY_G_R = (0.56 + NOON_SKY_G_R > 0.0 ? 0.56 + NOON_SKY_G_R : 0.0);
-const float f_NOON_SKY_G_G = (0.6 + NOON_SKY_G_G > 0.0 ? 0.6 + NOON_SKY_G_G : 0.0);
-const float f_NOON_SKY_G_B = (0.85 + NOON_SKY_G_B > 0.0 ? 0.85 + NOON_SKY_G_B : 0.0);
-const float f_SUNRISE_SKY_G_R = (0.5 + SUNRISE_SKY_G_R > 0.0 ? 0.5 + SUNRISE_SKY_G_R : 0.0);
-const float f_SUNRISE_SKY_G_G = (0.53 + SUNRISE_SKY_G_G > 0.0 ? 0.53 + SUNRISE_SKY_G_G : 0.0);
-const float f_SUNRISE_SKY_G_B = (0.57 + SUNRISE_SKY_G_B > 0.0 ? 0.57 + SUNRISE_SKY_G_B : 0.0);
-const float f_SUNSET_SKY_G_R = (0.5 + SUNSET_SKY_G_R > 0.0 ? 0.5 + SUNSET_SKY_G_R : 0.0);
-const float f_SUNSET_SKY_G_G = (0.53 + SUNSET_SKY_G_G > 0.0 ? 0.53 + SUNSET_SKY_G_G : 0.0);
-const float f_SUNSET_SKY_G_B = (0.57 + SUNSET_SKY_G_B > 0.0 ? 0.57 + SUNSET_SKY_G_B : 0.0);
-const float f_NIGHT_SKY_G_R = (0.22 + NIGHT_SKY_G_R > 0.0 ? 0.22 + NIGHT_SKY_G_R : 0.0);
-const float f_NIGHT_SKY_G_G = (0.33 + NIGHT_SKY_G_G > 0.0 ? 0.33 + NIGHT_SKY_G_G : 0.0);
-const float f_NIGHT_SKY_G_B = (0.45 + NIGHT_SKY_G_B > 0.0 ? 0.45 + NIGHT_SKY_G_B : 0.0);
-const float f_SUN_GLARE_R = (0.6 + SUN_GLARE_R > 0.0 ? 0.6 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_NETHER_AMBIENT_R = (0.48 + NETHER_AMBIENT_R > 0.0 ? 0.48 + NETHER_AMBIENT_R : 0.0);
-const float f_NETHER_AMBIENT_G = (0.24 + NETHER_AMBIENT_G > 0.0 ? 0.24 + NETHER_AMBIENT_G : 0.0);
-const float f_NETHER_AMBIENT_B = (0.18 + NETHER_AMBIENT_B > 0.0 ? 0.18 + NETHER_AMBIENT_B : 0.0);
-const float f_END_AMBIENT_R = (0.17 + END_AMBIENT_R > 0.0 ? 0.17 + END_AMBIENT_R : 0.0);
-const float f_END_AMBIENT_G = (0.2 + END_AMBIENT_G > 0.0 ? 0.2 + END_AMBIENT_G : 0.0);
-const float f_END_AMBIENT_B = (0.23 + END_AMBIENT_B > 0.0 ? 0.23 + END_AMBIENT_B : 0.0);
-const float f_END_DIRECT_R = (0.23 + END_DIRECT_R > 0.0 ? 0.23 + END_DIRECT_R : 0.0);
-const float f_END_DIRECT_G = (0.25 + END_DIRECT_G > 0.0 ? 0.25 + END_DIRECT_G : 0.0);
-const float f_END_DIRECT_B = (0.45 + END_DIRECT_B > 0.0 ? 0.45 + END_DIRECT_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.55 + END_AURORA1_G > 0.0 ? 0.55 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.35 + END_AURORA1_B > 0.0 ? 0.35 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.6 + END_AURORA2_R > 0.0 ? 0.6 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.45 + END_AURORA2_G > 0.0 ? 0.45 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.15 + END_AURORA2_B > 0.0 ? 0.15 + END_AURORA2_B : 0.0);
-const float f_SUNRISE_AMBIENT = (0.4 + SUNRISE_AMBIENT > 0.0 ? 0.4 + SUNRISE_AMBIENT : 0.0);
-const float f_NOON_AMBIENT = (0.4 + NOON_AMBIENT > 0.0 ? 0.4 + NOON_AMBIENT : 0.0);
-const float f_SUNSET_AMBIENT = (0.4 + SUNSET_AMBIENT > 0.0 ? 0.4 + SUNSET_AMBIENT : 0.0);
-const float f_NIGHT_AMBIENT = (0.2 + NIGHT_AMBIENT > 0.0 ? 0.2 + NIGHT_AMBIENT : 0.0);
-const float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.25 + WATER_GREEN > 0.0 ? 0.25 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.05 + WATER_BLUE > 0.0 ? 0.05 + WATER_BLUE : 0.0);
-const float f_WATER_ALPHA = (0.7 + WATER_ALPHA > 0.0 ? 0.7 + WATER_ALPHA : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
-const float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
+const_not_rt float f_LM_RED = (1.3 + LM_RED > 0.0 ? 1.3 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.93 + LM_GREEN > 0.0 ? 0.93 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.55 + LM_BLUE > 0.0 ? 0.55 + LM_BLUE : 0.0);
+const_not_rt float f_NOON_RED = (1.0 + NOON_RED > 0.0 ? 1.0 + NOON_RED : 0.0);
+const_not_rt float f_NOON_GREEN = (0.95 + NOON_GREEN > 0.0 ? 0.95 + NOON_GREEN : 0.0);
+const_not_rt float f_NOON_BLUE = (1.0 + NOON_BLUE > 0.0 ? 1.0 + NOON_BLUE : 0.0);
+const_not_rt float f_SUNRISE_RED = (0.7 + SUNRISE_RED > 0.0 ? 0.7 + SUNRISE_RED : 0.0);
+const_not_rt float f_SUNRISE_GREEN = (0.67 + SUNRISE_GREEN > 0.0 ? 0.67 + SUNRISE_GREEN : 0.0);
+const_not_rt float f_SUNRISE_BLUE = (0.6 + SUNRISE_BLUE > 0.0 ? 0.6 + SUNRISE_BLUE : 0.0);
+const_not_rt float f_SUNSET_RED = (0.7 + SUNSET_RED > 0.0 ? 0.7 + SUNSET_RED : 0.0);
+const_not_rt float f_SUNSET_GREEN = (0.67 + SUNSET_GREEN > 0.0 ? 0.67 + SUNSET_GREEN : 0.0);
+const_not_rt float f_SUNSET_BLUE = (0.6 + SUNSET_BLUE > 0.0 ? 0.6 + SUNSET_BLUE : 0.0);
+const_not_rt float f_MOON_RED = (0.4 + MOON_RED > 0.0 ? 0.4 + MOON_RED : 0.0);
+const_not_rt float f_MOON_GREEN = (0.45 + MOON_GREEN > 0.0 ? 0.45 + MOON_GREEN : 0.0);
+const_not_rt float f_MOON_BLUE = (0.65 + MOON_BLUE > 0.0 ? 0.65 + MOON_BLUE : 0.0);
+const_not_rt float f_NOON_SKY_T_R = (0.11 + NOON_SKY_T_R > 0.0 ? 0.11 + NOON_SKY_T_R : 0.0);
+const_not_rt float f_NOON_SKY_T_G = (0.32 + NOON_SKY_T_G > 0.0 ? 0.32 + NOON_SKY_T_G : 0.0);
+const_not_rt float f_NOON_SKY_T_B = (0.6 + NOON_SKY_T_B > 0.0 ? 0.6 + NOON_SKY_T_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_R = (0.05 + SUNRISE_SKY_T_R > 0.0 ? 0.05 + SUNRISE_SKY_T_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_G = (0.25 + SUNRISE_SKY_T_G > 0.0 ? 0.25 + SUNRISE_SKY_T_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_B = (0.6 + SUNRISE_SKY_T_B > 0.0 ? 0.6 + SUNRISE_SKY_T_B : 0.0);
+const_not_rt float f_SUNSET_SKY_T_R = (0.05 + SUNSET_SKY_T_R > 0.0 ? 0.05 + SUNSET_SKY_T_R : 0.0);
+const_not_rt float f_SUNSET_SKY_T_G = (0.25 + SUNSET_SKY_T_G > 0.0 ? 0.25 + SUNSET_SKY_T_G : 0.0);
+const_not_rt float f_SUNSET_SKY_T_B = (0.6 + SUNSET_SKY_T_B > 0.0 ? 0.6 + SUNSET_SKY_T_B : 0.0);
+const_not_rt float f_NIGHT_SKY_T_R = (0.0 + NIGHT_SKY_T_R > 0.0 ? 0.0 + NIGHT_SKY_T_R : 0.0);
+const_not_rt float f_NIGHT_SKY_T_G = (0.06 + NIGHT_SKY_T_G > 0.0 ? 0.06 + NIGHT_SKY_T_G : 0.0);
+const_not_rt float f_NIGHT_SKY_T_B = (0.17 + NIGHT_SKY_T_B > 0.0 ? 0.17 + NIGHT_SKY_T_B : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.0 + END_SKY_T_R > 0.0 ? 0.0 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
+const_not_rt float f_NOON_SKY_G_R = (0.56 + NOON_SKY_G_R > 0.0 ? 0.56 + NOON_SKY_G_R : 0.0);
+const_not_rt float f_NOON_SKY_G_G = (0.6 + NOON_SKY_G_G > 0.0 ? 0.6 + NOON_SKY_G_G : 0.0);
+const_not_rt float f_NOON_SKY_G_B = (0.85 + NOON_SKY_G_B > 0.0 ? 0.85 + NOON_SKY_G_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_R = (0.5 + SUNRISE_SKY_G_R > 0.0 ? 0.5 + SUNRISE_SKY_G_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_G = (0.53 + SUNRISE_SKY_G_G > 0.0 ? 0.53 + SUNRISE_SKY_G_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_B = (0.57 + SUNRISE_SKY_G_B > 0.0 ? 0.57 + SUNRISE_SKY_G_B : 0.0);
+const_not_rt float f_SUNSET_SKY_G_R = (0.5 + SUNSET_SKY_G_R > 0.0 ? 0.5 + SUNSET_SKY_G_R : 0.0);
+const_not_rt float f_SUNSET_SKY_G_G = (0.53 + SUNSET_SKY_G_G > 0.0 ? 0.53 + SUNSET_SKY_G_G : 0.0);
+const_not_rt float f_SUNSET_SKY_G_B = (0.57 + SUNSET_SKY_G_B > 0.0 ? 0.57 + SUNSET_SKY_G_B : 0.0);
+const_not_rt float f_NIGHT_SKY_G_R = (0.22 + NIGHT_SKY_G_R > 0.0 ? 0.22 + NIGHT_SKY_G_R : 0.0);
+const_not_rt float f_NIGHT_SKY_G_G = (0.33 + NIGHT_SKY_G_G > 0.0 ? 0.33 + NIGHT_SKY_G_G : 0.0);
+const_not_rt float f_NIGHT_SKY_G_B = (0.45 + NIGHT_SKY_G_B > 0.0 ? 0.45 + NIGHT_SKY_G_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.6 + SUN_GLARE_R > 0.0 ? 0.6 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_NETHER_AMBIENT_R = (0.48 + NETHER_AMBIENT_R > 0.0 ? 0.48 + NETHER_AMBIENT_R : 0.0);
+const_not_rt float f_NETHER_AMBIENT_G = (0.24 + NETHER_AMBIENT_G > 0.0 ? 0.24 + NETHER_AMBIENT_G : 0.0);
+const_not_rt float f_NETHER_AMBIENT_B = (0.18 + NETHER_AMBIENT_B > 0.0 ? 0.18 + NETHER_AMBIENT_B : 0.0);
+const_not_rt float f_END_AMBIENT_R = (0.17 + END_AMBIENT_R > 0.0 ? 0.17 + END_AMBIENT_R : 0.0);
+const_not_rt float f_END_AMBIENT_G = (0.2 + END_AMBIENT_G > 0.0 ? 0.2 + END_AMBIENT_G : 0.0);
+const_not_rt float f_END_AMBIENT_B = (0.23 + END_AMBIENT_B > 0.0 ? 0.23 + END_AMBIENT_B : 0.0);
+const_not_rt float f_END_DIRECT_R = (0.23 + END_DIRECT_R > 0.0 ? 0.23 + END_DIRECT_R : 0.0);
+const_not_rt float f_END_DIRECT_G = (0.25 + END_DIRECT_G > 0.0 ? 0.25 + END_DIRECT_G : 0.0);
+const_not_rt float f_END_DIRECT_B = (0.45 + END_DIRECT_B > 0.0 ? 0.45 + END_DIRECT_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.55 + END_AURORA1_G > 0.0 ? 0.55 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.35 + END_AURORA1_B > 0.0 ? 0.35 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.6 + END_AURORA2_R > 0.0 ? 0.6 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.45 + END_AURORA2_G > 0.0 ? 0.45 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.15 + END_AURORA2_B > 0.0 ? 0.15 + END_AURORA2_B : 0.0);
+const_not_rt float f_SUNRISE_AMBIENT = (0.4 + SUNRISE_AMBIENT > 0.0 ? 0.4 + SUNRISE_AMBIENT : 0.0);
+const_not_rt float f_NOON_AMBIENT = (0.4 + NOON_AMBIENT > 0.0 ? 0.4 + NOON_AMBIENT : 0.0);
+const_not_rt float f_SUNSET_AMBIENT = (0.4 + SUNSET_AMBIENT > 0.0 ? 0.4 + SUNSET_AMBIENT : 0.0);
+const_not_rt float f_NIGHT_AMBIENT = (0.2 + NIGHT_AMBIENT > 0.0 ? 0.2 + NIGHT_AMBIENT : 0.0);
+const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.25 + WATER_GREEN > 0.0 ? 0.25 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.05 + WATER_BLUE > 0.0 ? 0.05 + WATER_BLUE : 0.0);
+const_not_rt float f_WATER_ALPHA = (0.7 + WATER_ALPHA > 0.0 ? 0.7 + WATER_ALPHA : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
 #elif COLOR_SCHEME == 6
-const float f_LM_RED = (1.0 + 0.15 + LM_RED > 0.0 ? 1.0 + 0.15 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.75 + 0.02 + LM_GREEN > 0.0 ? 0.75 + 0.02 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.5 + LM_BLUE > 0.0 ? 0.5 + LM_BLUE : 0.0);
-const float f_NOON_RED = (1.2 - 0.35 + NOON_RED > 0.0 ? 1.2 - 0.35 + NOON_RED : 0.0);
-const float f_NOON_GREEN = (1.1 - 0.3 + NOON_GREEN > 0.0 ? 1.1 - 0.3 + NOON_GREEN : 0.0);
-const float f_NOON_BLUE = (1.0 - 0.27 + NOON_BLUE > 0.0 ? 1.0 - 0.27 + NOON_BLUE : 0.0);
-const float f_SUNRISE_RED = (0.8 + 0.3 + SUNRISE_RED > 0.0 ? 0.8 + 0.3 + SUNRISE_RED : 0.0);
-const float f_SUNRISE_GREEN = (0.6 + 0.3 + SUNRISE_GREEN > 0.0 ? 0.6 + 0.3 + SUNRISE_GREEN : 0.0);
-const float f_SUNRISE_BLUE = (0.4 + 0.3 + SUNRISE_BLUE > 0.0 ? 0.4 + 0.3 + SUNRISE_BLUE : 0.0);
-const float f_SUNSET_RED = (0.8 + 0.17 + SUNSET_RED > 0.0 ? 0.8 + 0.17 + SUNSET_RED : 0.0);
-const float f_SUNSET_GREEN = (0.5 + 0.32 + SUNSET_GREEN > 0.0 ? 0.5 + 0.32 + SUNSET_GREEN : 0.0);
-const float f_SUNSET_BLUE = (0.2 + 0.45 + SUNSET_BLUE > 0.0 ? 0.2 + 0.45 + SUNSET_BLUE : 0.0);
-const float f_MOON_RED = (0.4 - 0.27 + MOON_RED > 0.0 ? 0.4 - 0.27 + MOON_RED : 0.0);
-const float f_MOON_GREEN = (0.4 - 0.25 + MOON_GREEN > 0.0 ? 0.4 - 0.25 + MOON_GREEN : 0.0);
-const float f_MOON_BLUE = (0.5 - 0.32 + MOON_BLUE > 0.0 ? 0.5 - 0.32 + MOON_BLUE : 0.0);
-const float f_NOON_SKY_T_R = (0.17 - 0.2 + NOON_SKY_T_R > 0.0 ? 0.17 - 0.2 + NOON_SKY_T_R : 0.0);
-const float f_NOON_SKY_T_G = (0.35 - 0.02 + NOON_SKY_T_G > 0.0 ? 0.35 - 0.02 + NOON_SKY_T_G : 0.0);
-const float f_NOON_SKY_T_B = (0.7 - 0.45 + NOON_SKY_T_B > 0.0 ? 0.7 - 0.45 + NOON_SKY_T_B : 0.0);
-const float f_SUNRISE_SKY_T_R = (0.0 + 0.16 + SUNRISE_SKY_T_R > 0.0 ? 0.0 + 0.16 + SUNRISE_SKY_T_R : 0.0);
-const float f_SUNRISE_SKY_T_G = (0.3 + 0.02 + SUNRISE_SKY_T_G > 0.0 ? 0.3 + 0.02 + SUNRISE_SKY_T_G : 0.0);
-const float f_SUNRISE_SKY_T_B = (0.5 - 0.45 + SUNRISE_SKY_T_B > 0.0 ? 0.5 - 0.45 + SUNRISE_SKY_T_B : 0.0);
-const float f_SUNSET_SKY_T_R = (0.00 - 0.2 + SUNSET_SKY_T_R > 0.0 ? 0.00 - 0.2 + SUNSET_SKY_T_R : 0.0);
-const float f_SUNSET_SKY_T_G = (0.15 + 0.14 + SUNSET_SKY_T_G > 0.0 ? 0.15 + 0.14 + SUNSET_SKY_T_G : 0.0);
-const float f_SUNSET_SKY_T_B = (0.25 - 0.12 + SUNSET_SKY_T_B > 0.0 ? 0.25 - 0.12 + SUNSET_SKY_T_B : 0.0);
-const float f_NIGHT_SKY_T_R = (0.0 + 0.02 + NIGHT_SKY_T_R > 0.0 ? 0.0 + 0.02 + NIGHT_SKY_T_R : 0.0);
-const float f_NIGHT_SKY_T_G = (0.025 + 0.07 + NIGHT_SKY_T_G > 0.0 ? 0.025 + 0.07 + NIGHT_SKY_T_G : 0.0);
-const float f_NIGHT_SKY_T_B = (0.075 + 0.04 + NIGHT_SKY_T_B > 0.0 ? 0.075 + 0.04 + NIGHT_SKY_T_B : 0.0);
-const float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
-const float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
-const float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
-const float f_NOON_SKY_G_R = (0.5 - 0.07 + NOON_SKY_G_R > 0.0 ? 0.5 - 0.07 + NOON_SKY_G_R : 0.0);
-const float f_NOON_SKY_G_G = (0.55 - 0.07 + NOON_SKY_G_G > 0.0 ? 0.55 - 0.07 + NOON_SKY_G_G : 0.0);
-const float f_NOON_SKY_G_B = (0.6 - 0.02 + NOON_SKY_G_B > 0.0 ? 0.6 - 0.02 + NOON_SKY_G_B : 0.0);
-const float f_SUNRISE_SKY_G_R = (0.5 - 0.02 + SUNRISE_SKY_G_R > 0.0 ? 0.5 - 0.02 + SUNRISE_SKY_G_R : 0.0);
-const float f_SUNRISE_SKY_G_G = (0.4 + 0.07 + SUNRISE_SKY_G_G > 0.0 ? 0.4 + 0.07 + SUNRISE_SKY_G_G : 0.0);
-const float f_SUNRISE_SKY_G_B = (0.38 + 0.04 + SUNRISE_SKY_G_B > 0.0 ? 0.38 + 0.04 + SUNRISE_SKY_G_B : 0.0);
-const float f_SUNSET_SKY_G_R = (0.3 + 0.2 + SUNSET_SKY_G_R > 0.0 ? 0.3 + 0.2 + SUNSET_SKY_G_R : 0.0);
-const float f_SUNSET_SKY_G_G = (0.25 + 0.25 + SUNSET_SKY_G_G > 0.0 ? 0.25 + 0.25 + SUNSET_SKY_G_G : 0.0);
-const float f_SUNSET_SKY_G_B = (0.25 + 0.22 + SUNSET_SKY_G_B > 0.0 ? 0.25 + 0.22 + SUNSET_SKY_G_B : 0.0);
-const float f_NIGHT_SKY_G_R = (0.15 - 0.04 + NIGHT_SKY_G_R > 0.0 ? 0.15 - 0.04 + NIGHT_SKY_G_R : 0.0);
-const float f_NIGHT_SKY_G_G = (0.2 - 0.04 + NIGHT_SKY_G_G > 0.0 ? 0.2 - 0.04 + NIGHT_SKY_G_G : 0.0);
-const float f_NIGHT_SKY_G_B = (0.25 - 0.04 + NIGHT_SKY_G_B > 0.0 ? 0.25 - 0.04 + NIGHT_SKY_G_B : 0.0);
-const float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const float f_NETHER_AMBIENT_R = (0.48 + NETHER_AMBIENT_R > 0.0 ? 0.48 + NETHER_AMBIENT_R : 0.0);
-const float f_NETHER_AMBIENT_G = (0.24 + NETHER_AMBIENT_G > 0.0 ? 0.24 + NETHER_AMBIENT_G : 0.0);
-const float f_NETHER_AMBIENT_B = (0.18 + NETHER_AMBIENT_B > 0.0 ? 0.18 + NETHER_AMBIENT_B : 0.0);
-const float f_END_AMBIENT_R = (0.2 + END_AMBIENT_R > 0.0 ? 0.2 + END_AMBIENT_R : 0.0);
-const float f_END_AMBIENT_G = (0.17 + END_AMBIENT_G > 0.0 ? 0.17 + END_AMBIENT_G : 0.0);
-const float f_END_AMBIENT_B = (0.25 + END_AMBIENT_B > 0.0 ? 0.25 + END_AMBIENT_B : 0.0);
-const float f_END_DIRECT_R = (0.3 + END_DIRECT_R > 0.0 ? 0.3 + END_DIRECT_R : 0.0);
-const float f_END_DIRECT_G = (0.23 + END_DIRECT_G > 0.0 ? 0.23 + END_DIRECT_G : 0.0);
-const float f_END_DIRECT_B = (0.45 + END_DIRECT_B > 0.0 ? 0.45 + END_DIRECT_B : 0.0);
-const float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
-const float f_SUNRISE_AMBIENT = (0.4 + SUNRISE_AMBIENT > 0.0 ? 0.4 + SUNRISE_AMBIENT : 0.0);
-const float f_NOON_AMBIENT = (0.55 + 0.1 + NOON_AMBIENT > 0.0 ? 0.55 + 0.1 + NOON_AMBIENT : 0.0);
-const float f_SUNSET_AMBIENT = (0.45 + 0.1 + SUNSET_AMBIENT > 0.0 ? 0.45 + 0.1 + SUNSET_AMBIENT : 0.0);
-const float f_NIGHT_AMBIENT = (0.2 + NIGHT_AMBIENT > 0.0 ? 0.2 + NIGHT_AMBIENT : 0.0);
-const float f_WATER_RED = (0.0 - 0.3 + WATER_RED > 0.0 ? 0.0 - 0.3 + WATER_RED : 0.0);
-const float f_WATER_GREEN = (0.35 - 0.03 + WATER_GREEN > 0.0 ? 0.35 - 0.03 + WATER_GREEN : 0.0);
-const float f_WATER_BLUE = (0.25 - 0.25 + WATER_BLUE > 0.0 ? 0.25 - 0.25 + WATER_BLUE : 0.0);
-const float f_WATER_ALPHA = (0.4 + 0.3 + WATER_ALPHA > 0.0 ? 0.4 + 0.3 + WATER_ALPHA : 0.0);
-const float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
-const float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
+const_not_rt float f_LM_RED = (1.0 + 0.15 + LM_RED > 0.0 ? 1.0 + 0.15 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.75 + 0.02 + LM_GREEN > 0.0 ? 0.75 + 0.02 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.5 + LM_BLUE > 0.0 ? 0.5 + LM_BLUE : 0.0);
+const_not_rt float f_NOON_RED = (1.2 - 0.35 + NOON_RED > 0.0 ? 1.2 - 0.35 + NOON_RED : 0.0);
+const_not_rt float f_NOON_GREEN = (1.1 - 0.3 + NOON_GREEN > 0.0 ? 1.1 - 0.3 + NOON_GREEN : 0.0);
+const_not_rt float f_NOON_BLUE = (1.0 - 0.27 + NOON_BLUE > 0.0 ? 1.0 - 0.27 + NOON_BLUE : 0.0);
+const_not_rt float f_SUNRISE_RED = (0.8 + 0.3 + SUNRISE_RED > 0.0 ? 0.8 + 0.3 + SUNRISE_RED : 0.0);
+const_not_rt float f_SUNRISE_GREEN = (0.6 + 0.3 + SUNRISE_GREEN > 0.0 ? 0.6 + 0.3 + SUNRISE_GREEN : 0.0);
+const_not_rt float f_SUNRISE_BLUE = (0.4 + 0.3 + SUNRISE_BLUE > 0.0 ? 0.4 + 0.3 + SUNRISE_BLUE : 0.0);
+const_not_rt float f_SUNSET_RED = (0.8 + 0.17 + SUNSET_RED > 0.0 ? 0.8 + 0.17 + SUNSET_RED : 0.0);
+const_not_rt float f_SUNSET_GREEN = (0.5 + 0.32 + SUNSET_GREEN > 0.0 ? 0.5 + 0.32 + SUNSET_GREEN : 0.0);
+const_not_rt float f_SUNSET_BLUE = (0.2 + 0.45 + SUNSET_BLUE > 0.0 ? 0.2 + 0.45 + SUNSET_BLUE : 0.0);
+const_not_rt float f_MOON_RED = (0.4 - 0.27 + MOON_RED > 0.0 ? 0.4 - 0.27 + MOON_RED : 0.0);
+const_not_rt float f_MOON_GREEN = (0.4 - 0.25 + MOON_GREEN > 0.0 ? 0.4 - 0.25 + MOON_GREEN : 0.0);
+const_not_rt float f_MOON_BLUE = (0.5 - 0.32 + MOON_BLUE > 0.0 ? 0.5 - 0.32 + MOON_BLUE : 0.0);
+const_not_rt float f_NOON_SKY_T_R = (0.17 - 0.2 + NOON_SKY_T_R > 0.0 ? 0.17 - 0.2 + NOON_SKY_T_R : 0.0);
+const_not_rt float f_NOON_SKY_T_G = (0.35 - 0.02 + NOON_SKY_T_G > 0.0 ? 0.35 - 0.02 + NOON_SKY_T_G : 0.0);
+const_not_rt float f_NOON_SKY_T_B = (0.7 - 0.45 + NOON_SKY_T_B > 0.0 ? 0.7 - 0.45 + NOON_SKY_T_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_R = (0.0 + 0.16 + SUNRISE_SKY_T_R > 0.0 ? 0.0 + 0.16 + SUNRISE_SKY_T_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_G = (0.3 + 0.02 + SUNRISE_SKY_T_G > 0.0 ? 0.3 + 0.02 + SUNRISE_SKY_T_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_T_B = (0.5 - 0.45 + SUNRISE_SKY_T_B > 0.0 ? 0.5 - 0.45 + SUNRISE_SKY_T_B : 0.0);
+const_not_rt float f_SUNSET_SKY_T_R = (0.00 - 0.2 + SUNSET_SKY_T_R > 0.0 ? 0.00 - 0.2 + SUNSET_SKY_T_R : 0.0);
+const_not_rt float f_SUNSET_SKY_T_G = (0.15 + 0.14 + SUNSET_SKY_T_G > 0.0 ? 0.15 + 0.14 + SUNSET_SKY_T_G : 0.0);
+const_not_rt float f_SUNSET_SKY_T_B = (0.25 - 0.12 + SUNSET_SKY_T_B > 0.0 ? 0.25 - 0.12 + SUNSET_SKY_T_B : 0.0);
+const_not_rt float f_NIGHT_SKY_T_R = (0.0 + 0.02 + NIGHT_SKY_T_R > 0.0 ? 0.0 + 0.02 + NIGHT_SKY_T_R : 0.0);
+const_not_rt float f_NIGHT_SKY_T_G = (0.025 + 0.07 + NIGHT_SKY_T_G > 0.0 ? 0.025 + 0.07 + NIGHT_SKY_T_G : 0.0);
+const_not_rt float f_NIGHT_SKY_T_B = (0.075 + 0.04 + NIGHT_SKY_T_B > 0.0 ? 0.075 + 0.04 + NIGHT_SKY_T_B : 0.0);
+const_not_rt float f_END_SKY_T_R = (0.15 + END_SKY_T_R > 0.0 ? 0.15 + END_SKY_T_R : 0.0);
+const_not_rt float f_END_SKY_T_G = (0.1 + END_SKY_T_G > 0.0 ? 0.1 + END_SKY_T_G : 0.0);
+const_not_rt float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B : 0.0);
+const_not_rt float f_NOON_SKY_G_R = (0.5 - 0.07 + NOON_SKY_G_R > 0.0 ? 0.5 - 0.07 + NOON_SKY_G_R : 0.0);
+const_not_rt float f_NOON_SKY_G_G = (0.55 - 0.07 + NOON_SKY_G_G > 0.0 ? 0.55 - 0.07 + NOON_SKY_G_G : 0.0);
+const_not_rt float f_NOON_SKY_G_B = (0.6 - 0.02 + NOON_SKY_G_B > 0.0 ? 0.6 - 0.02 + NOON_SKY_G_B : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_R = (0.5 - 0.02 + SUNRISE_SKY_G_R > 0.0 ? 0.5 - 0.02 + SUNRISE_SKY_G_R : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_G = (0.4 + 0.07 + SUNRISE_SKY_G_G > 0.0 ? 0.4 + 0.07 + SUNRISE_SKY_G_G : 0.0);
+const_not_rt float f_SUNRISE_SKY_G_B = (0.38 + 0.04 + SUNRISE_SKY_G_B > 0.0 ? 0.38 + 0.04 + SUNRISE_SKY_G_B : 0.0);
+const_not_rt float f_SUNSET_SKY_G_R = (0.3 + 0.2 + SUNSET_SKY_G_R > 0.0 ? 0.3 + 0.2 + SUNSET_SKY_G_R : 0.0);
+const_not_rt float f_SUNSET_SKY_G_G = (0.25 + 0.25 + SUNSET_SKY_G_G > 0.0 ? 0.25 + 0.25 + SUNSET_SKY_G_G : 0.0);
+const_not_rt float f_SUNSET_SKY_G_B = (0.25 + 0.22 + SUNSET_SKY_G_B > 0.0 ? 0.25 + 0.22 + SUNSET_SKY_G_B : 0.0);
+const_not_rt float f_NIGHT_SKY_G_R = (0.15 - 0.04 + NIGHT_SKY_G_R > 0.0 ? 0.15 - 0.04 + NIGHT_SKY_G_R : 0.0);
+const_not_rt float f_NIGHT_SKY_G_G = (0.2 - 0.04 + NIGHT_SKY_G_G > 0.0 ? 0.2 - 0.04 + NIGHT_SKY_G_G : 0.0);
+const_not_rt float f_NIGHT_SKY_G_B = (0.25 - 0.04 + NIGHT_SKY_G_B > 0.0 ? 0.25 - 0.04 + NIGHT_SKY_G_B : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_NETHER_AMBIENT_R = (0.48 + NETHER_AMBIENT_R > 0.0 ? 0.48 + NETHER_AMBIENT_R : 0.0);
+const_not_rt float f_NETHER_AMBIENT_G = (0.24 + NETHER_AMBIENT_G > 0.0 ? 0.24 + NETHER_AMBIENT_G : 0.0);
+const_not_rt float f_NETHER_AMBIENT_B = (0.18 + NETHER_AMBIENT_B > 0.0 ? 0.18 + NETHER_AMBIENT_B : 0.0);
+const_not_rt float f_END_AMBIENT_R = (0.2 + END_AMBIENT_R > 0.0 ? 0.2 + END_AMBIENT_R : 0.0);
+const_not_rt float f_END_AMBIENT_G = (0.17 + END_AMBIENT_G > 0.0 ? 0.17 + END_AMBIENT_G : 0.0);
+const_not_rt float f_END_AMBIENT_B = (0.25 + END_AMBIENT_B > 0.0 ? 0.25 + END_AMBIENT_B : 0.0);
+const_not_rt float f_END_DIRECT_R = (0.3 + END_DIRECT_R > 0.0 ? 0.3 + END_DIRECT_R : 0.0);
+const_not_rt float f_END_DIRECT_G = (0.23 + END_DIRECT_G > 0.0 ? 0.23 + END_DIRECT_G : 0.0);
+const_not_rt float f_END_DIRECT_B = (0.45 + END_DIRECT_B > 0.0 ? 0.45 + END_DIRECT_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
+const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
+const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
+const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
+const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
+const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_SUNRISE_AMBIENT = (0.4 + SUNRISE_AMBIENT > 0.0 ? 0.4 + SUNRISE_AMBIENT : 0.0);
+const_not_rt float f_NOON_AMBIENT = (0.55 + 0.1 + NOON_AMBIENT > 0.0 ? 0.55 + 0.1 + NOON_AMBIENT : 0.0);
+const_not_rt float f_SUNSET_AMBIENT = (0.45 + 0.1 + SUNSET_AMBIENT > 0.0 ? 0.45 + 0.1 + SUNSET_AMBIENT : 0.0);
+const_not_rt float f_NIGHT_AMBIENT = (0.2 + NIGHT_AMBIENT > 0.0 ? 0.2 + NIGHT_AMBIENT : 0.0);
+const_not_rt float f_WATER_RED = (0.0 - 0.3 + WATER_RED > 0.0 ? 0.0 - 0.3 + WATER_RED : 0.0);
+const_not_rt float f_WATER_GREEN = (0.35 - 0.03 + WATER_GREEN > 0.0 ? 0.35 - 0.03 + WATER_GREEN : 0.0);
+const_not_rt float f_WATER_BLUE = (0.25 - 0.25 + WATER_BLUE > 0.0 ? 0.25 - 0.25 + WATER_BLUE : 0.0);
+const_not_rt float f_WATER_ALPHA = (0.4 + 0.3 + WATER_ALPHA > 0.0 ? 0.4 + 0.3 + WATER_ALPHA : 0.0);
+const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION > 0.0 ? 0.5 + BIOME_WATER_CONTRIBUTION : 0.0);
+const_not_rt float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3 + BIOME_SKY_CONTRIBUTION : 0.0);
 #endif
 #if COLORED_LIGHTS % 2 == 1
     #extension GL_ARB_shader_image_load_store : require
@@ -792,6 +800,7 @@ const float f_BIOME_SKY_CONTRIBUTION = (0.3 + BIOME_SKY_CONTRIBUTION > 0.0 ? 0.3
     uniform float isOutdoorsSmooth;
     uniform float fogAmount;
     uniform vec3 slpPlayerN;
+    uniform float heightSmooth;
     uniform sampler2D vxDepthTexTrans;
     uniform sampler2D vxDepthTexOpaque;
     uniform mat4 vxProjInv;
@@ -827,8 +836,8 @@ const int noiseTextureResolution = 256;
 const float PI = 3.1415926535897;
 const float TAU = 2 * PI;
 #if COLORED_LIGHTS % 2 == 1
-    layout(rgba8) uniform restrict image3D voxelImg_a;
-    layout(rgba8) uniform restrict image3D voxelImg_b;
+    layout(rgba8) uniform writeonly image3D voxelImg_a;
+    layout(rgba8) uniform writeonly image3D voxelImg_b;
 #endif
 float linearize_depth(float D) {
     return near / (1 - D);
@@ -1097,11 +1106,11 @@ float noise(vec2 Coords) {
 	float Detail = texture(noisetex, (Coords)/noiseTextureResolution*5).x * 0.1;
     return max(color - Detail,0);
 }
-vec2 noise_water(vec2 Coords) {
-    vec2 color = (texture(noisetex, (Coords - frameTimeCounter * 0.2) / 12).yz * 2 - 1) * 0.1;
-    Coords.y += sin(Coords.x / 10) * 4;
-    color += (texture(gaux4 , (Coords + frameTimeCounter * 0.6) / 48).yz * 2 - 1) * 0.7;
-    return color;
+vec2 noise_water(vec2 Coords, float Dist) {
+    float Attenuation = 1 - linstep(24, 96, Dist) * 0.75;
+    vec2 color = (texture(noisetex, (Coords - frameTimeCounter * 0.4) / vec2(12, 12)).yz * 2 - 1) * 0.05;
+    color += (texture(gaux4, (Coords + frameTimeCounter * 1.0) / vec2(96, 48)).yz * 2 - 1) * 0.8;
+    return color * Attenuation;
 
 }
 float fbm_fast(vec2 x, int detail) {
@@ -1268,12 +1277,12 @@ vec3 get_min_light() {
     flat in vec3 SKY_GROUND;
     
 #else
-    float material;
-    vec2 LightmapCoords;
-    vec2 texcoord;
-    vec4 glcolor;
-    vec3 ViewPos;
-    mat3 TBN;
+    float material = 0.0;
+    vec2 LightmapCoords = vec2(0);
+    vec2 texcoord = vec2(0);
+    vec4 glcolor = vec4(0);
+    vec3 ViewPos = vec3(0);
+    mat3 TBN = mat3(0);
 #ifndef VOXY_TERRAIN
     flat out vec3 SUN_DIRECT;
     out vec3 SUN_AMBIENT;
@@ -1286,15 +1295,15 @@ vec3 get_min_light() {
     vec3 SKY_GROUND;
 #endif
 void get_sky_color() {
-    const vec3 SKY_TOP_NOON = ( vec3(f_NOON_SKY_T_R, f_NOON_SKY_T_G, f_NOON_SKY_T_B) * (vec3(f_NOON_SKY_T_R, f_NOON_SKY_T_G, f_NOON_SKY_T_B) * (vec3(f_NOON_SKY_T_R, f_NOON_SKY_T_G, f_NOON_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SKY_TOP_SUNRISE = ( vec3(f_SUNRISE_SKY_T_R, f_SUNRISE_SKY_T_G, f_SUNRISE_SKY_T_B) * (vec3(f_SUNRISE_SKY_T_R, f_SUNRISE_SKY_T_G, f_SUNRISE_SKY_T_B) * (vec3(f_SUNRISE_SKY_T_R, f_SUNRISE_SKY_T_G, f_SUNRISE_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SKY_TOP_SUNSET = ( vec3(f_SUNSET_SKY_T_R, f_SUNSET_SKY_T_G, f_SUNSET_SKY_T_B) * (vec3(f_SUNSET_SKY_T_R, f_SUNSET_SKY_T_G, f_SUNSET_SKY_T_B) * (vec3(f_SUNSET_SKY_T_R, f_SUNSET_SKY_T_G, f_SUNSET_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SKY_TOP_NIGHT = ( vec3(f_NIGHT_SKY_T_R, f_NIGHT_SKY_T_G, f_NIGHT_SKY_T_B) * (vec3(f_NIGHT_SKY_T_R, f_NIGHT_SKY_T_G, f_NIGHT_SKY_T_B) * (vec3(f_NIGHT_SKY_T_R, f_NIGHT_SKY_T_G, f_NIGHT_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SKY_TOP_NOON = ( vec3(f_NOON_SKY_T_R, f_NOON_SKY_T_G, f_NOON_SKY_T_B) * (vec3(f_NOON_SKY_T_R, f_NOON_SKY_T_G, f_NOON_SKY_T_B) * (vec3(f_NOON_SKY_T_R, f_NOON_SKY_T_G, f_NOON_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SKY_TOP_SUNRISE = ( vec3(f_SUNRISE_SKY_T_R, f_SUNRISE_SKY_T_G, f_SUNRISE_SKY_T_B) * (vec3(f_SUNRISE_SKY_T_R, f_SUNRISE_SKY_T_G, f_SUNRISE_SKY_T_B) * (vec3(f_SUNRISE_SKY_T_R, f_SUNRISE_SKY_T_G, f_SUNRISE_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SKY_TOP_SUNSET = ( vec3(f_SUNSET_SKY_T_R, f_SUNSET_SKY_T_G, f_SUNSET_SKY_T_B) * (vec3(f_SUNSET_SKY_T_R, f_SUNSET_SKY_T_G, f_SUNSET_SKY_T_B) * (vec3(f_SUNSET_SKY_T_R, f_SUNSET_SKY_T_G, f_SUNSET_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SKY_TOP_NIGHT = ( vec3(f_NIGHT_SKY_T_R, f_NIGHT_SKY_T_G, f_NIGHT_SKY_T_B) * (vec3(f_NIGHT_SKY_T_R, f_NIGHT_SKY_T_G, f_NIGHT_SKY_T_B) * (vec3(f_NIGHT_SKY_T_R, f_NIGHT_SKY_T_G, f_NIGHT_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
 
-    const vec3 SKY_GROUND_NOON = ( vec3(f_NOON_SKY_G_R, f_NOON_SKY_G_G, f_NOON_SKY_G_B) * (vec3(f_NOON_SKY_G_R, f_NOON_SKY_G_G, f_NOON_SKY_G_B) * (vec3(f_NOON_SKY_G_R, f_NOON_SKY_G_G, f_NOON_SKY_G_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SKY_GROUND_SUNRISE = ( vec3(f_SUNRISE_SKY_G_R, f_SUNRISE_SKY_G_G, f_SUNRISE_SKY_G_B) * (vec3(f_SUNRISE_SKY_G_R, f_SUNRISE_SKY_G_G, f_SUNRISE_SKY_G_B) * (vec3(f_SUNRISE_SKY_G_R, f_SUNRISE_SKY_G_G, f_SUNRISE_SKY_G_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SKY_GROUND_SUNSET = ( vec3(f_SUNSET_SKY_G_R, f_SUNSET_SKY_G_G, f_SUNSET_SKY_G_B) * (vec3(f_SUNSET_SKY_G_R, f_SUNSET_SKY_G_G, f_SUNSET_SKY_G_B) * (vec3(f_SUNSET_SKY_G_R, f_SUNSET_SKY_G_G, f_SUNSET_SKY_G_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SKY_GROUND_NIGHT = ( vec3(f_NIGHT_SKY_G_R, f_NIGHT_SKY_G_G, f_NIGHT_SKY_G_B) * (vec3(f_NIGHT_SKY_G_R, f_NIGHT_SKY_G_G, f_NIGHT_SKY_G_B) * (vec3(f_NIGHT_SKY_G_R, f_NIGHT_SKY_G_G, f_NIGHT_SKY_G_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SKY_GROUND_NOON = ( vec3(f_NOON_SKY_G_R, f_NOON_SKY_G_G, f_NOON_SKY_G_B) * (vec3(f_NOON_SKY_G_R, f_NOON_SKY_G_G, f_NOON_SKY_G_B) * (vec3(f_NOON_SKY_G_R, f_NOON_SKY_G_G, f_NOON_SKY_G_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SKY_GROUND_SUNRISE = ( vec3(f_SUNRISE_SKY_G_R, f_SUNRISE_SKY_G_G, f_SUNRISE_SKY_G_B) * (vec3(f_SUNRISE_SKY_G_R, f_SUNRISE_SKY_G_G, f_SUNRISE_SKY_G_B) * (vec3(f_SUNRISE_SKY_G_R, f_SUNRISE_SKY_G_G, f_SUNRISE_SKY_G_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SKY_GROUND_SUNSET = ( vec3(f_SUNSET_SKY_G_R, f_SUNSET_SKY_G_G, f_SUNSET_SKY_G_B) * (vec3(f_SUNSET_SKY_G_R, f_SUNSET_SKY_G_G, f_SUNSET_SKY_G_B) * (vec3(f_SUNSET_SKY_G_R, f_SUNSET_SKY_G_G, f_SUNSET_SKY_G_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SKY_GROUND_NIGHT = ( vec3(f_NIGHT_SKY_G_R, f_NIGHT_SKY_G_G, f_NIGHT_SKY_G_B) * (vec3(f_NIGHT_SKY_G_R, f_NIGHT_SKY_G_G, f_NIGHT_SKY_G_B) * (vec3(f_NIGHT_SKY_G_R, f_NIGHT_SKY_G_G, f_NIGHT_SKY_G_B) * 0.305306011 + 0.682171111) + 0.012522878) );
 
     SKY_TOP = SKY_TOP_SUNRISE * sunriseStrength + SKY_TOP_NOON * dayStrength + SKY_TOP_SUNSET * sunsetStrength + SKY_TOP_NIGHT * nightStrength;
     SKY_GROUND = SKY_GROUND_SUNRISE * sunriseStrength + SKY_GROUND_NOON * dayStrength + SKY_GROUND_SUNSET * sunsetStrength + SKY_GROUND_NIGHT * nightStrength;
@@ -1334,16 +1343,16 @@ void get_sun_color() {
     float LHeight = sin(sunAngleAtHome * PI * 2);
 
     if (LHeight > 0) {
-        const vec3 SUNRISE_SUN = ( vec3(f_SUNRISE_RED, f_SUNRISE_GREEN, f_SUNRISE_BLUE) * (vec3(f_SUNRISE_RED, f_SUNRISE_GREEN, f_SUNRISE_BLUE) * (vec3(f_SUNRISE_RED, f_SUNRISE_GREEN, f_SUNRISE_BLUE) * 0.305306011 + 0.682171111) + 0.012522878) );
-        const vec3 NOON_SUN = ( vec3(f_NOON_RED, f_NOON_GREEN, f_NOON_BLUE) * (vec3(f_NOON_RED, f_NOON_GREEN, f_NOON_BLUE) * (vec3(f_NOON_RED, f_NOON_GREEN, f_NOON_BLUE) * 0.305306011 + 0.682171111) + 0.012522878) );
-        const vec3 SUNSET_SUN = ( vec3(f_SUNSET_RED, f_SUNSET_GREEN, f_SUNSET_BLUE) * (vec3(f_SUNSET_RED, f_SUNSET_GREEN, f_SUNSET_BLUE) * (vec3(f_SUNSET_RED, f_SUNSET_GREEN, f_SUNSET_BLUE) * 0.305306011 + 0.682171111) + 0.012522878) );
+        const_not_rt vec3 SUNRISE_SUN = ( vec3(f_SUNRISE_RED, f_SUNRISE_GREEN, f_SUNRISE_BLUE) * (vec3(f_SUNRISE_RED, f_SUNRISE_GREEN, f_SUNRISE_BLUE) * (vec3(f_SUNRISE_RED, f_SUNRISE_GREEN, f_SUNRISE_BLUE) * 0.305306011 + 0.682171111) + 0.012522878) );
+        const_not_rt vec3 NOON_SUN = ( vec3(f_NOON_RED, f_NOON_GREEN, f_NOON_BLUE) * (vec3(f_NOON_RED, f_NOON_GREEN, f_NOON_BLUE) * (vec3(f_NOON_RED, f_NOON_GREEN, f_NOON_BLUE) * 0.305306011 + 0.682171111) + 0.012522878) );
+        const_not_rt vec3 SUNSET_SUN = ( vec3(f_SUNSET_RED, f_SUNSET_GREEN, f_SUNSET_BLUE) * (vec3(f_SUNSET_RED, f_SUNSET_GREEN, f_SUNSET_BLUE) * (vec3(f_SUNSET_RED, f_SUNSET_GREEN, f_SUNSET_BLUE) * 0.305306011 + 0.682171111) + 0.012522878) );
 
         SUN_DIRECT = SUNRISE_SUN * sunriseStrength + NOON_SUN * dayStrength + SUNSET_SUN * sunsetStrength;
     }
     else {
         SUN_DIRECT = ( vec3(f_MOON_RED, f_MOON_GREEN, f_MOON_BLUE) * (vec3(f_MOON_RED, f_MOON_GREEN, f_MOON_BLUE) * (vec3(f_MOON_RED, f_MOON_GREEN, f_MOON_BLUE) * 0.305306011 + 0.682171111) + 0.012522878) );
 
-        const float MPI_DIV2 = MOON_PHASE_INFLUENCE / 2;
+        const_not_rt float MPI_DIV2 = MOON_PHASE_INFLUENCE / 2;
         float MoonPhaseFactor = cos(float(worldDay % 8) / 8.0 * TAU) * MPI_DIV2 + (1 - MPI_DIV2);
         SUN_DIRECT *= MoonPhaseFactor;
     }
@@ -1374,7 +1383,7 @@ void init_colors() {
                         uint((param.face >> 1) == 0),
                         uint((param.face >> 1) == 1)
                     ) *
-            (float(int(param.face) & 1) * 2.0 - 1.0);
+            (float(uint(param.face) & 1u) * 2.0 - 1.0);
         if(material >= 10003 && material <= 10006) {
             normal = vxModelView[1].xyz;
         }
@@ -1385,10 +1394,10 @@ vec2 dCoordx = dFdx(texcoord), dCoordy = dFdy(texcoord);
 float fogify(float x, float w) {
     return w / (x * x + w);
 }
+const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
+const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
 vec3 round_sun(float Dist, vec3 ViewPosN) {
     Dist = Dist * 0.5 + 0.5;
-    const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
-    const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
     
     vec3 Color = SUN_COLOR * (1 - smoothstep(0., 0.0015, 1 - Dist));
     Color += MOON_COLOR * (smoothstep(0.9995, 1., 1 - Dist));
@@ -1402,9 +1411,6 @@ vec3 round_sun(float Dist, vec3 ViewPosN) {
     return Color;
 }
 vec3 square_sun(vec3 PlayerPosN, vec3 ViewPosN) {
-    const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
-    const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
-
     float LHeight = sin(sunAngle * PI * 2);
     float IsPastNoon = 1 - step(0.25, sunAngle) * step(sunAngle, 0.75) * 2;
     vec3 SunPos = vec3(sqrt(1 - pow2(LHeight)) * IsPastNoon, LHeight, 0);
@@ -1428,7 +1434,7 @@ vec3 square_sun(vec3 PlayerPosN, vec3 ViewPosN) {
     return Color;
 }
 vec3 get_sun_glare(float Dist) {
-    const vec3 SUN_GLARE = ( vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SUN_GLARE = ( vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * 0.305306011 + 0.682171111) + 0.012522878) );
 
     float DarkenFactor = 1 - rainStrength * RAIN_SKY_DARKENING;
     #ifdef IS_IRIS
@@ -1441,17 +1447,28 @@ vec3 get_sun_glare(float Dist) {
 
     return SunGlare * pow2(Dist * 0.5 + 0.5) * Visibility;
 }
+float get_sky_darkening(vec3 ViewPosN) {
+    float upDot = dot(ViewPosN, gbufferModelView[1].xyz);
+    return 1 - 
+        smoothstep(-1, -1+clamp(heightSmooth * 0.02, 1e-8, 0.7), -upDot) * 
+        (1 - isOutdoorsSmooth) * 
+        (1-linstep(45.0, 55.0, cameraPosition.y));
+}
 vec3 get_sky(vec3 ViewPosN, vec3 SunGlare) {
     float upDot = dot(ViewPosN, gbufferModelView[1].xyz) + 0.1; //not much, what's up with you?
 
     vec3 MixedColor = mix(SKY_TOP, SKY_GROUND + SunGlare, fogify(max(upDot, 0.0), 0.03));
+
+    #ifdef UNDERGROUND_SKY_DARKENING
+        MixedColor *= get_sky_darkening(ViewPosN);
+    #endif
     
     return MixedColor;
 }
 vec3 get_end_sky(vec3 ViewPosN, vec3 PlayerPosN) {
-    const vec3 SkyT = ( vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * (vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * (vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SkyG1 = ( vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * (vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * (vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * 0.305306011 + 0.682171111) + 0.012522878) );
-    const vec3 SkyG2 = ( vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * (vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * (vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SkyT = ( vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * (vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * (vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SkyG1 = ( vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * (vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * (vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SkyG2 = ( vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * (vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * (vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B) * 0.305306011 + 0.682171111) + 0.012522878) );
 
     float upDot = dot(ViewPosN, gbufferModelView[1].xyz); //not much, what's up with you?
 
@@ -1591,7 +1608,7 @@ vec3 pcf(float PenumbraSize, vec3 ShadowPosUndistorted, float Dither) {
     const int SAMPLE_COUNT = 8;
     
     Dither = Dither * TAU;
-    vec2 Offset = vec2(cos(Dither), sin(Dither)) / SHADOW_MAP_RESOLUTION;
+    vec2 Offset = vec2(cos(Dither), sin(Dither)) / SHADOW_MAP_RESOLUTION * PenumbraSize;
     mat2 RotationOffset = mat2(
             Offset.x, Offset.y,
             -Offset.y, Offset.x
@@ -1599,7 +1616,7 @@ vec3 pcf(float PenumbraSize, vec3 ShadowPosUndistorted, float Dither) {
 
     vec3 ShadowColorFinal = vec3(0);
     for (int i = 0; i < SAMPLE_COUNT; i++) {
-        vec2 OffsetP = RotationOffset * vogel_disk[i] * PenumbraSize;
+        vec2 OffsetP = RotationOffset * vogel_disk[i];
         vec3 ShadowPosD = ShadowPosUndistorted + vec3(OffsetP, 0);
         ShadowPosD = distort(ShadowPosD);
 
@@ -1656,7 +1673,7 @@ vec3 blend_vl(vec3 OldColor, vec4 NewColor) {
 vec4 get_clouds_flat(vec3 ViewPosN, vec3 PlayerPos, vec3 PlayerPosN, vec3 SunGlare) {
     vec2 CloudPos = PlayerPos.xz / (PlayerPos.y + length(PlayerPos.xz) / 6);
 
-    const float ACTUAL_CLOUD_SPEED = 0;//CLOUD_SPEED / 100.;
+    const_not_rt float ACTUAL_CLOUD_SPEED = CLOUD_SPEED / 250.;
     float Animation = float(frameTimeCounter) * ACTUAL_CLOUD_SPEED;
     CloudPos += cameraPosition.xz / 512;
     CloudPos = (CloudPos + Animation) * 32;
@@ -1887,11 +1904,11 @@ float water_fog(vec3 ScreenPos) {
     float ScreenDepth = linearize_depth(ScreenPos.z);
     return smoothstep(0, 48, TerrainDepth - ScreenDepth) * WATER_FOG_STRENGTH;
 }
-vec3 get_water_normal(vec2 Coords, vec3 WorldNormal) {
+vec3 get_water_normal(vec2 Coords, vec3 WorldNormal, float Dist) {
     if (abs(WorldNormal.y) < 0.99) {
         Coords -= frameTimeCounter * normalize(WorldNormal.xz) * 3;
     }
-    vec2 N = noise_water(Coords);
+    vec2 N = noise_water(Coords, Dist);
     return vec3(N.x, N.y, sqrt(1 - (N.x * N.x + N.y * N.y)));
 }
 vec3 sky_reflection(vec3 ReflectedVec, float WNy, float Fresnel, float Dither, float Dist, float Skylight, const bool ReflectSun) {
@@ -2021,7 +2038,7 @@ vec4 get_fancy_water(vec3 ScreenPos, vec3 ViewPos, vec3 ViewPosN, vec3 PlayerPos
     #if REFLECTIONS != 0
         vec3 WorldNormal = view_player(TBN[2], IsDH);
         #ifdef WATER_NORMALS
-            vec3 NormalMap = get_water_normal(PlayerPos.xz + cameraPosition.xz, WorldNormal);
+            vec3 NormalMap = get_water_normal(PlayerPos.xz + cameraPosition.xz, WorldNormal, -ViewPos.z);
             vec3 WaterNormal = TBN * NormalMap;
         #else
             vec3 WaterNormal = TBN[2];
@@ -2052,7 +2069,6 @@ vec3 get_voxel_pos(vec3 PlayerPos) {
     return PlayerPos + voxelDistance + cameraPositionFract;
 }
 vec3 hardcoded_light_colors(float Id, vec3 FallbackColor) {
-    FallbackColor = rgb_to_hsv(FallbackColor);
     vec3 Color;
     switch(uint(Id)) {
         case 10021:
@@ -2077,6 +2093,7 @@ vec3 hardcoded_light_colors(float Id, vec3 FallbackColor) {
             Color = vec3(0.75, 0.5, 1);
             break;
         default:
+            FallbackColor = rgb_to_hsv(FallbackColor);
             Color = vec3(FallbackColor.r, min(1, FallbackColor.g + 0.3), 1);
     }
 
@@ -2140,13 +2157,13 @@ vec3 sample_floodfill(vec3 PlayerPos, vec3 ScreenPos, vec3 Normal, vec3 Color, f
 
         vec2 SsclSamplePos = ScreenPos.xy;
         vec3 Sscl = sqrt(texture(colortex9, SsclSamplePos).rgb);
-        float SsclL = length(Sscl);
-        Color = mix_preserve_c1lum(Color, Sscl, pow(SsclL, 0.01) * Fade);
+        float SsclL2 = len2(Sscl);
+        Color = mix_preserve_c1lum(Color, Sscl, pow(SsclL2, 0.005) * Fade);
     #endif
     
     return Color;
 }
-vec2 tweak_lightmap_vertex(vec2 LightmapCoords, inout vec3 SunAmbient, inout vec3 SunDirect, vec3 ViewPosN, vec3 Normal, vec3 PlayerPos) {
+vec2 tweak_lightmap_vertex(vec2 LightmapCoords, inout vec3 SunAmbient, inout vec3 SunDirect, vec3 Normal, vec3 PlayerPos) {
     LightmapCoords = max(LightmapCoords * 1.06667 - 0.0625, 0);
 
     LightmapCoords.x = pow(LightmapCoords.x, 4.0001 - LM_FALLOFF_CURVE);
@@ -2201,7 +2218,7 @@ vec2 tweak_lightmap_vertex(vec2 LightmapCoords, inout vec3 SunAmbient, inout vec
 vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {
     vec3 LightColorFinal = SUN_AMBIENT;
     #ifdef VOXY_TERRAIN
-        LightmapCoords = tweak_lightmap_vertex(LightmapCoords, LightColorFinal, SUN_DIRECT, normalize(ViewPos), TBN[2], PlayerPos);
+        LightmapCoords = tweak_lightmap_vertex(LightmapCoords, LightColorFinal, SUN_DIRECT, TBN[2], PlayerPos);
     #endif
     #ifdef PBR_NORMAL
         vec3 PackNormal; float PackAo;
@@ -2242,7 +2259,7 @@ vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texco
                     SSSStrength = max(SSSStrength, PackSSS);
                 #endif
                 bool DoSSS = SSSStrength > 0;
-                if(NdotLflat > -1e-6 || DoSSS) {
+                if(NdotLflat > -1e-6 || DoSSS && LightmapCoords.y > 1e-3) {
                     vec3 ShadowS = vec3(1), ShadowD = vec3(1);
                     float Fade = shadow_fade(PlayerPos, shadowDistance);
 
@@ -2270,9 +2287,10 @@ vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texco
     #endif
 
     vec3 TorchColor = ( vec3(f_LM_RED, f_LM_GREEN, f_LM_BLUE) * (vec3(f_LM_RED, f_LM_GREEN, f_LM_BLUE) * (vec3(f_LM_RED, f_LM_GREEN, f_LM_BLUE) * 0.305306011 + 0.682171111) + 0.012522878) );
-    TorchColor = sample_floodfill(PlayerPos, ScreenPos, TBN[2], TorchColor, LightmapCoords.x);
-    float TorchPow = LightmapCoords.x;
-    LightColorFinal = TorchColor * TorchPow + mix(get_min_light(), LightColorFinal, LightmapCoords.y);
+    if(LightmapCoords.x > 1e-3) {
+        TorchColor = sample_floodfill(PlayerPos, ScreenPos, TBN[2], TorchColor, LightmapCoords.x);
+    }
+    LightColorFinal = TorchColor * LightmapCoords.x + mix(get_min_light(), LightColorFinal, LightmapCoords.y);
     #ifdef PBR_SPECULAR
         LightColorFinal += Emissiveness;
     #endif
@@ -2507,7 +2525,7 @@ void voxy_emitFragment(VoxyFragmentParameters param) {
 	if(material == 10001) {
         #if WATER_TEXTURE_MODE == 1 || WATER_TEXTURE_MODE == 2
         if(material == 10001) {
-            const vec4 BaseColor = vec4(f_WATER_RED, f_WATER_GREEN, f_WATER_BLUE, f_WATER_ALPHA);
+            const_not_rt vec4 BaseColor = vec4(f_WATER_RED, f_WATER_GREEN, f_WATER_BLUE, f_WATER_ALPHA);
             glcolor.rgb = mix_preserve_c1lum(BaseColor.rgb, glcolor.rgb, f_BIOME_WATER_CONTRIBUTION);
             glcolor.rgb = ( glcolor.rgb * (glcolor.rgb * (glcolor.rgb * 0.305306011 + 0.682171111) + 0.012522878) );
             glcolor.a = BaseColor.a;

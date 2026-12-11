@@ -6,11 +6,11 @@ float water_fog(vec3 ScreenPos) {
     return smoothstep(0, 48, TerrainDepth - ScreenDepth) * WATER_FOG_STRENGTH;
 }
 
-vec3 get_water_normal(vec2 Coords, vec3 WorldNormal) {
+vec3 get_water_normal(vec2 Coords, vec3 WorldNormal, float Dist) {
     if (abs(WorldNormal.y) < 0.99) {
         Coords -= frameTimeCounter * normalize(WorldNormal.xz) * 3;
     }
-    vec2 N = noise_water(Coords);
+    vec2 N = noise_water(Coords, Dist);
     return vec3(N.x, N.y, sqrt(1 - (N.x * N.x + N.y * N.y)));
 }
 
@@ -145,7 +145,7 @@ vec4 get_fancy_water(vec3 ScreenPos, vec3 ViewPos, vec3 ViewPosN, vec3 PlayerPos
     #if REFLECTIONS != 0
         vec3 WorldNormal = view_player(TBN[2], IsDH);
         #ifdef WATER_NORMALS
-            vec3 NormalMap = get_water_normal(PlayerPos.xz + cameraPosition.xz, WorldNormal);
+            vec3 NormalMap = get_water_normal(PlayerPos.xz + cameraPosition.xz, WorldNormal, -ViewPos.z);
             vec3 WaterNormal = TBN * NormalMap;
         #else
             vec3 WaterNormal = TBN[2];
@@ -172,7 +172,7 @@ vec4 get_puddles(vec3 ScreenPos, vec3 ViewPos, vec3 ViewPosN, vec3 PlayerPos, fl
     vec4 Color = vec4(0, 0, 0, f_WATER_ALPHA);
     #if REFLECTIONS != 0
         #ifdef WATER_NORMALS
-            vec3 NormalMap = get_water_normal((PlayerPos.xz + cameraPosition.xz) * 6, vec3(0, 1, 0));
+            vec3 NormalMap = get_water_normal((PlayerPos.xz + cameraPosition.xz) * 6, vec3(0, 1, 0), -ViewPos.z);
             vec3 WaterNormal = player_view(NormalMap.xzy, IsDH); // We can do water puddles without TBN for better performance
         #else
             vec3 WaterNormal = TBN[2];

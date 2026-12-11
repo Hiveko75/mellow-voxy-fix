@@ -5,7 +5,7 @@ vec3 blend_vl(vec3 OldColor, vec4 NewColor) {
 vec4 get_clouds_flat(vec3 ViewPosN, vec3 PlayerPos, vec3 PlayerPosN, vec3 SunGlare) {
     vec2 CloudPos = PlayerPos.xz / (PlayerPos.y + length(PlayerPos.xz) / 6);
 
-    const float ACTUAL_CLOUD_SPEED = 0;//CLOUD_SPEED / 100.;
+    const_not_rt float ACTUAL_CLOUD_SPEED = CLOUD_SPEED / 250.;
     float Animation = float(frameTimeCounter) * ACTUAL_CLOUD_SPEED;
     CloudPos += cameraPosition.xz / 512;
     CloudPos = (CloudPos + Animation) * 32;

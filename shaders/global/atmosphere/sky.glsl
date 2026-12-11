@@ -17,10 +17,10 @@ vec3 hsv2rgb(vec3 c) {
     return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
 }
 
+const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
+const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
 vec3 round_sun(float Dist, vec3 ViewPosN) {
     Dist = Dist * 0.5 + 0.5;
-    const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
-    const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
     
     vec3 Color = SUN_COLOR * (1 - smoothstep(0., 0.0015, 1 - Dist));
     Color += MOON_COLOR * (smoothstep(0.9995, 1., 1 - Dist));
@@ -35,9 +35,6 @@ vec3 round_sun(float Dist, vec3 ViewPosN) {
 }
 
 vec3 square_sun(vec3 PlayerPosN, vec3 ViewPosN) {
-    const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
-    const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
-
     float LHeight = sin(sunAngle * PI * 2);
     float IsPastNoon = 1 - step(0.25, sunAngle) * step(sunAngle, 0.75) * 2;
     vec3 SunPos = vec3(sqrt(1 - pow2(LHeight)) * IsPastNoon, LHeight, 0);
@@ -62,7 +59,7 @@ vec3 square_sun(vec3 PlayerPosN, vec3 ViewPosN) {
 }
 
 vec3 get_sun_glare(float Dist) {
-    const vec3 SUN_GLARE = to_linear(vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B));
+    const_not_rt vec3 SUN_GLARE = to_linear(vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B));
 
     float DarkenFactor = 1 - rainStrength * RAIN_SKY_DARKENING;
     #ifdef IS_IRIS
@@ -76,17 +73,29 @@ vec3 get_sun_glare(float Dist) {
     return SunGlare * pow2(Dist * 0.5 + 0.5) * Visibility;
 }
 
+float get_sky_darkening(vec3 ViewPosN) {
+    float upDot = dot(ViewPosN, gbufferModelView[1].xyz);
+    return 1 - 
+        smoothstep(-1, -1+clamp(heightSmooth * 0.02, 1e-8, 0.7), -upDot) * 
+        (1 - isOutdoorsSmooth) * 
+        (1-linstep(45.0, 55.0, cameraPosition.y));
+}
+
 vec3 get_sky(vec3 ViewPosN, vec3 SunGlare) {
     float upDot = dot(ViewPosN, gbufferModelView[1].xyz) + 0.1; //not much, what's up with you?
 
     vec3 MixedColor = mix(SKY_TOP, SKY_GROUND + SunGlare, fogify(max(upDot, 0.0), 0.03));
+
+    #ifdef UNDERGROUND_SKY_DARKENING
+        MixedColor *= get_sky_darkening(ViewPosN);
+    #endif
     
     return MixedColor;
 }
 
 vec3 get_stars(vec3 PlayerPosN) {
     vec3 StarCoord = PlayerPosN / (PlayerPosN.y + length(PlayerPosN.xz)) + vec3(frameTimeCounter * 1e-3, 0, 0);
-    const float ACTUAL_STAR_SIZE = STAR_SIZE * 512;
+    const_not_rt float ACTUAL_STAR_SIZE = STAR_SIZE * 512;
     vec3 StarCoordFloor = floor(StarCoord * ACTUAL_STAR_SIZE) / ACTUAL_STAR_SIZE;
 
     float Visibility = smoothstep(0.0, 0.1, StarCoord.y); // Smoothly fade out stars near the bottom of the sky
@@ -119,7 +128,7 @@ vec3 get_aurora(vec3 PlayerPosN, float Dither) {
     const vec3 COLOR_BOTTOM = pow(vec3(122, 255, 28) / 255.0, vec3(2.2));
 
     // Calculate intersection with aurora plane
-    const float PLANE_TOP = 10.0 + AURORA_HEIGHT;
+    const_not_rt float PLANE_TOP = 10.0 + AURORA_HEIGHT;
     const float PLANE_BOTTOM = 10.0;
 
     vec3 StartPos = PLANE_BOTTOM / PlayerPosN.y * PlayerPosN; 
@@ -148,9 +157,9 @@ vec3 get_aurora(vec3 PlayerPosN, float Dither) {
 }
 
 vec3 get_end_sky(vec3 ViewPosN, vec3 PlayerPosN) {
-    const vec3 SkyT = to_linear(vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B));
-    const vec3 SkyG1 = to_linear(vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B));
-    const vec3 SkyG2 = to_linear(vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B));
+    const_not_rt vec3 SkyT = to_linear(vec3(f_END_SKY_T_R, f_END_SKY_T_G, f_END_SKY_T_B));
+    const_not_rt vec3 SkyG1 = to_linear(vec3(f_END_AURORA1_R, f_END_AURORA1_G, f_END_AURORA1_B));
+    const_not_rt vec3 SkyG2 = to_linear(vec3(f_END_AURORA2_R, f_END_AURORA2_G, f_END_AURORA2_B));
 
     float upDot = dot(ViewPosN, gbufferModelView[1].xyz); //not much, what's up with you?
 

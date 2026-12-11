@@ -31,7 +31,7 @@ vec3 pcf(float PenumbraSize, vec3 ShadowPosUndistorted, float Dither) {
     const int SAMPLE_COUNT = 8;
     
     Dither = Dither * TAU;
-    vec2 Offset = vec2(cos(Dither), sin(Dither)) / SHADOW_MAP_RESOLUTION;
+    vec2 Offset = vec2(cos(Dither), sin(Dither)) / SHADOW_MAP_RESOLUTION * PenumbraSize;
     mat2 RotationOffset = mat2(
             Offset.x, Offset.y,
             -Offset.y, Offset.x
@@ -39,7 +39,7 @@ vec3 pcf(float PenumbraSize, vec3 ShadowPosUndistorted, float Dither) {
 
     vec3 ShadowColorFinal = vec3(0);
     for (int i = 0; i < SAMPLE_COUNT; i++) {
-        vec2 OffsetP = RotationOffset * vogel_disk[i] * PenumbraSize;
+        vec2 OffsetP = RotationOffset * vogel_disk[i];
         vec3 ShadowPosD = ShadowPosUndistorted + vec3(OffsetP, 0);
         ShadowPosD = distort(ShadowPosD);
 

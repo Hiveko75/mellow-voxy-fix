@@ -4,11 +4,11 @@ float noise(vec2 Coords) {
     return max(color - Detail,0);
 }
 
-vec2 noise_water(vec2 Coords) {
-    vec2 color = (texture(noisetex, (Coords - frameTimeCounter * 0.2) / 12).yz * 2 - 1) * 0.1;
-    Coords.y += sin(Coords.x / 10) * 4;
-    color += (texture(gaux4 , (Coords + frameTimeCounter * 0.6) / 48).yz * 2 - 1) * 0.7;
-    return color;
+vec2 noise_water(vec2 Coords, float Dist) {
+    float Attenuation = 1 - linstep(24, 96, Dist) * 0.75;
+    vec2 color = (texture(noisetex, (Coords - frameTimeCounter * 0.4) / vec2(12, 12)).yz * 2 - 1) * 0.05;
+    color += (texture(gaux4, (Coords + frameTimeCounter * 1.0) / vec2(96, 48)).yz * 2 - 1) * 0.8;
+    return color * Attenuation;
 
 }
 

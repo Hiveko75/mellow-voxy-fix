@@ -127,7 +127,6 @@
 #define CLOUD_AMOUNT 22 // [12 13 14 15 16 17 18 19 20 21 22 23 24 25 26]
 #define CLOUD_OPACITY 0.24 // [0.0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.32 0.34 0.36 0.38 0.4]
 #define CLOUD_SPEED 2 // [0 1 2 3 4 5 6]
-#define CLOUD_QUALITY 2 // [2 3 4 5 6 7 9]
 #define CLOUD_STYLE 1 // [0 1 2 3]
 #define AURORA_BOREALIS
 #define AURORA_STRENGTH 0.2 // [0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5]
@@ -248,6 +247,7 @@ const float entityShadowDistanceMul = 0.125; // [0.125 0.25 0.375 0.5 0.625 0.75
 #define COLORED_LIGHTS 0 // [0 1 2 3]
 #define VOXEL_DISTANCE 64 // [64 96 128 192 256]
 const float voxelDistance = VOXEL_DISTANCE;
+#define UNDERGROUND_SKY_DARKENING
 // #define USE_LQ_DEPTH
 #define FAST_TEXCOORD 1 // [0 1]
 #define FAST_LIGHTMAP 1 // [0 1]
@@ -259,6 +259,7 @@ const float voxelDistance = VOXEL_DISTANCE;
 #define DEBUG_SHOW_BUFFER 0 // [0 1 2 3 4 8 9]
 // #define DEBUG_DISABLE_NAN_PREVENTION
 // #define DEBUG_DISPLAY_NEUTRAL_LUT
+// #define DEBUG_FORCE_REALTIME_SETTINGS
 #ifdef CLOUD_STYLE
 #endif
 #ifdef PROFILE
@@ -295,6 +296,13 @@ const float voxelDistance = VOXEL_DISTANCE;
 #endif
 #ifdef DH_NOISE
 #endif
+#ifdef DEBUG_FORCE_REALTIME_SETTINGS
+#endif
+#if IRIS_VERSION >= 11200 || (defined DEBUG_FORCE_REALTIME_SETTINGS) || (defined IS_IRIS_ADDITIONS)
+    #define const_not_rt 
+#else
+    #define const_not_rt const
+#endif
 #if COLOR_SCHEME == 1
 #elif COLOR_SCHEME == 2
 #elif COLOR_SCHEME == 3
@@ -323,8 +331,8 @@ const float voxelDistance = VOXEL_DISTANCE;
 #else
 #endif
 #if COLORED_LIGHTS % 2 == 1
-    layout(rgba8) uniform restrict image3D voxelImg_a;
-    layout(rgba8) uniform restrict image3D voxelImg_b;
+    layout(rgba8) uniform writeonly image3D voxelImg_a;
+    layout(rgba8) uniform writeonly image3D voxelImg_b;
 #endif
 // https://graphicrants.blogspot.com/2009/04/rgbm-color-encoding.html
 vec4 RGBMEncode( vec3 color ) {
@@ -356,25 +364,26 @@ const ivec3 workGroups = ivec3(48, 48, 48);
 const ivec3 workGroups = ivec3(64, 64, 64);
 #endif
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 8) in;
+vec3 sample_buf(sampler3D Sampler, ivec3 PrevPos) {
+    vec3 Light = vec3(0);
+    Light += RGBMDecode(texelFetchOffset(Sampler, PrevPos, 0, ivec3( 0, -1,  0)));
+    Light += RGBMDecode(texelFetchOffset(Sampler, PrevPos, 0, ivec3( 0,  1,  0)));
+    Light += RGBMDecode(texelFetchOffset(Sampler, PrevPos, 0, ivec3(-1,  0,  0)));
+    Light += RGBMDecode(texelFetchOffset(Sampler, PrevPos, 0, ivec3( 1,  0,  0)));
+    Light += RGBMDecode(texelFetchOffset(Sampler, PrevPos, 0, ivec3( 0,  0, -1)));
+    Light += RGBMDecode(texelFetchOffset(Sampler, PrevPos, 0, ivec3( 0,  0,  1)));
+
+    return Light;
+}
 void main() {
     ivec3 Pos = ivec3(gl_GlobalInvocationID.xyz);
-    ivec3 PrevPos = Pos - ivec3(previousCameraPosition) + ivec3(cameraPosition);
+    ivec3 PrevPos = ivec3(gl_GlobalInvocationID.xyz - floor(previousCameraPosition) + floor(cameraPosition));
 
     vec3 Light = vec3(0);
     if(frameCounter % 2 == 0) {
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_a, PrevPos, 0, ivec3(0, -1, 0)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_a, PrevPos, 0, ivec3(0, 1, 0)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_a, PrevPos, 0, ivec3(-1, 0, 0)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_a, PrevPos, 0, ivec3(1, 0, 0)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_a, PrevPos, 0, ivec3(0, 0, -1)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_a, PrevPos, 0, ivec3(0, 0, 1)));
+        Light = sample_buf(voxelImgSampler_a, PrevPos);
     } else {
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_b, PrevPos, 0, ivec3(0, -1, 0)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_b, PrevPos, 0, ivec3(0, 1, 0)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_b, PrevPos, 0, ivec3(-1, 0, 0)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_b, PrevPos, 0, ivec3(1, 0, 0)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_b, PrevPos, 0, ivec3(0, 0, -1)));
-        Light += RGBMDecode(texelFetchOffset(voxelImgSampler_b, PrevPos, 0, ivec3(0, 0, 1)));
+        Light = sample_buf(voxelImgSampler_b, PrevPos);
     }
 
     Light = max(vec3(0), Light / 6.25);

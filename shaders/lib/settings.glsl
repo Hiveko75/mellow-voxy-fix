@@ -167,7 +167,6 @@
 #define CLOUD_AMOUNT 22 // [12 13 14 15 16 17 18 19 20 21 22 23 24 25 26]
 #define CLOUD_OPACITY 0.24 // [0.0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.32 0.34 0.36 0.38 0.4]
 #define CLOUD_SPEED 2 // [0 1 2 3 4 5 6]
-#define CLOUD_QUALITY 2 // [2 3 4 5 6 7 9]
 
 #define CLOUD_STYLE 1 // [0 1 2 3]
 
@@ -329,6 +328,8 @@ const float entityShadowDistanceMul = 0.125; // [0.125 0.25 0.375 0.5 0.625 0.75
 const float voxelDistance = VOXEL_DISTANCE;
 // DONTOPTIMIZE-END
 
+#define UNDERGROUND_SKY_DARKENING
+
 // #define USE_LQ_DEPTH
 #define FAST_TEXCOORD 1 // [0 1]
 #define FAST_LIGHTMAP 1 // [0 1]
@@ -344,6 +345,8 @@ const float voxelDistance = VOXEL_DISTANCE;
 #define DEBUG_SHOW_BUFFER 0 // [0 1 2 3 4 8 9]
 // #define DEBUG_DISABLE_NAN_PREVENTION
 // #define DEBUG_DISPLAY_NEUTRAL_LUT
+// #define DEBUG_FORCE_REALTIME_SETTINGS
+
 
 // I love this so much
 #ifdef CLOUD_STYLE
@@ -398,4 +401,7 @@ const float voxelDistance = VOXEL_DISTANCE;
 #endif
 
 #ifdef DH_NOISE
+#endif
+
+#ifdef DEBUG_FORCE_REALTIME_SETTINGS
 #endif

@@ -15,14 +15,14 @@
     flat in vec3 SKY_GROUND;
     
 #else
-    float material;
-    vec2 LightmapCoords;
-    vec2 texcoord;
-    vec4 glcolor;
-    vec3 ViewPos;
-    mat3 TBN;
-    vec2 AtlasOffset;
-    vec2 AtlasScale;
+    float material = 0.0;
+    vec2 LightmapCoords = vec2(0);
+    vec2 texcoord = vec2(0);
+    vec4 glcolor = vec4(0);
+    vec3 ViewPos = vec3(0);
+    mat3 TBN = mat3(0);
+    vec2 AtlasOffset = vec2(0);
+    vec2 AtlasScale = vec2(0);
     #include "/global/lighting/light_colors.vsh"
 
     void map_voxy_param_to_varying(VoxyFragmentParameters param) {
@@ -37,7 +37,7 @@
                         uint((param.face >> 1) == 0),
                         uint((param.face >> 1) == 1)
                     ) *
-            (float(int(param.face) & 1) * 2.0 - 1.0);
+            (float(uint(param.face) & 1u) * 2.0 - 1.0);
         if(material >= 10003 && material <= 10006) {
             normal = vxModelView[1].xyz;
         }

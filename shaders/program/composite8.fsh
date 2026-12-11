@@ -127,7 +127,6 @@
 #define CLOUD_AMOUNT 22 // [12 13 14 15 16 17 18 19 20 21 22 23 24 25 26]
 #define CLOUD_OPACITY 0.24 // [0.0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.32 0.34 0.36 0.38 0.4]
 #define CLOUD_SPEED 2 // [0 1 2 3 4 5 6]
-#define CLOUD_QUALITY 2 // [2 3 4 5 6 7 9]
 #define CLOUD_STYLE 1 // [0 1 2 3]
 #define AURORA_BOREALIS
 #define AURORA_STRENGTH 0.2 // [0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5]
@@ -248,6 +247,7 @@ const float entityShadowDistanceMul = 0.125; // [0.125 0.25 0.375 0.5 0.625 0.75
 #define COLORED_LIGHTS 0 // [0 1 2 3]
 #define VOXEL_DISTANCE 64 // [64 96 128 192 256]
 const float voxelDistance = VOXEL_DISTANCE;
+#define UNDERGROUND_SKY_DARKENING
 // #define USE_LQ_DEPTH
 #define FAST_TEXCOORD 1 // [0 1]
 #define FAST_LIGHTMAP 1 // [0 1]
@@ -259,6 +259,7 @@ const float voxelDistance = VOXEL_DISTANCE;
 #define DEBUG_SHOW_BUFFER 0 // [0 1 2 3 4 8 9]
 // #define DEBUG_DISABLE_NAN_PREVENTION
 // #define DEBUG_DISPLAY_NEUTRAL_LUT
+// #define DEBUG_FORCE_REALTIME_SETTINGS
 #ifdef CLOUD_STYLE
 #endif
 #ifdef PROFILE
@@ -294,6 +295,13 @@ const float voxelDistance = VOXEL_DISTANCE;
 #ifdef DOUBLE_CLOUD_LAYERS
 #endif
 #ifdef DH_NOISE
+#endif
+#ifdef DEBUG_FORCE_REALTIME_SETTINGS
+#endif
+#if IRIS_VERSION >= 11200 || (defined DEBUG_FORCE_REALTIME_SETTINGS) || (defined IS_IRIS_ADDITIONS)
+    #define const_not_rt 
+#else
+    #define const_not_rt const
 #endif
 #if COLOR_SCHEME == 1
 #elif COLOR_SCHEME == 2
@@ -351,8 +359,8 @@ const float voxelDistance = VOXEL_DISTANCE;
 #endif
 const int noiseTextureResolution = 256;
 #if COLORED_LIGHTS % 2 == 1
-    layout(rgba8) uniform restrict image3D voxelImg_a;
-    layout(rgba8) uniform restrict image3D voxelImg_b;
+    layout(rgba8) uniform writeonly image3D voxelImg_a;
+    layout(rgba8) uniform writeonly image3D voxelImg_b;
 #endif
 float get_luminance(vec3 Color) {
     return 0.299 * Color.r + 0.587 * Color.g + 0.114 * Color.b;
@@ -438,6 +446,176 @@ float get_depth_solid(vec2 ScreenPos, out bool IsDH) {
 #ifdef DISTANT_HORIZONS
 #else
 #endif
+vec3 rgb_to_xyz(vec3 rgb) {
+    const mat3 XYZ_MATRIX = mat3(
+            0.5149, 0.3654, 0.0248,
+            0.3244, 0.6704, 0.1248,
+            0.1607, 0.0642, 0.8504
+        );
+    return XYZ_MATRIX * rgb;
+}
+vec3 purkinje_effect(vec3 Color) {
+    vec3 ColorXYZ = rgb_to_xyz(Color);
+    float ScotopicLuminance = ColorXYZ.y * (1.33 * (1.0 + (ColorXYZ.y + ColorXYZ.z) / (ColorXYZ.x + 0.0001)) - 1.68);
+    vec3 NightColor = ScotopicLuminance * vec3(0.6, 0.7, 1.1);
+
+    float MaxLum = 0.05 + 0.05 * nightStrength * isOutdoorsSmooth + 0.05 * (1 - isOutdoorsSmooth);
+    float BlendFactor = 1 - smoothstep(0.0, MaxLum, ScotopicLuminance);
+    // if(BlendFactor > 0.001) return vec3(1,0,0);
+    vec3 FinalColor = mix(Color, NightColor, PURKINJE_STRENGTH * BlendFactor);
+    return FinalColor;
+}
+vec3 decode_lut(vec3 Color, vec2 FragCoord) {
+    float TexSize = textureSize(gaux4, 0).x;
+    float CellNr = pow(TexSize, 1/3.0);
+
+    Color.rgb = pow(Color.rgb, vec3(1/2.2));
+    Color += (ign(FragCoord.xy, false) - 0.5) / pow2(CellNr); 
+    Color = clamp(Color, 0, 0.999);
+
+    float OffsetInCell = fract(Color.b * CellNr);
+    vec2 CellOffset = vec2(floor(OffsetInCell * CellNr), floor(Color.b * CellNr));
+    vec2 Offset = Color.rg / CellNr;
+
+    vec3 LutColor = ( texture(gaux4, clamp(Offset + CellOffset / CellNr, 0.5 / TexSize, 1 - 0.5 / TexSize)).rgb * (texture(gaux4, clamp(Offset + CellOffset / CellNr, 0.5 / TexSize, 1 - 0.5 / TexSize)).rgb * (texture(gaux4, clamp(Offset + CellOffset / CellNr, 0.5 / TexSize, 1 - 0.5 / TexSize)).rgb * 0.305306011 + 0.682171111) + 0.012522878) );
+
+    return LutColor;
+}
+noperspective in vec2 texcoord;
+// https://discord.com/channels/237199950235041794/525510804494221312/955458285367066654
+vec3 clipAABB(vec3 prevColor, vec3 minColor, vec3 maxColor) {
+    vec3 pClip = 0.5 * (maxColor + minColor); // Center
+    vec3 eClip = 0.5 * (maxColor - minColor); // Size
+
+    vec3 vClip = prevColor - pClip;
+    vec3 aUnit = abs(vClip / eClip);
+    float denom = max(aUnit.x, max(aUnit.y, aUnit.z));
+
+    return denom > 1.0 ? pClip + vClip / denom : prevColor;
+}
+// From filmic SMAA presentation: https://research.activision.com/publications/archives/filmic-smaasharp-morphological-and-temporal-antialiasing
+vec3 texture_catmullrom_fast(sampler2D colorTex, vec2 texcoord) {
+    vec2 position = resolution * texcoord;
+    vec2 centerPosition = floor(position - 0.5) + 0.5;
+    vec2 f = position - centerPosition;
+    vec2 f2 = f * f;
+    vec2 f3 = f * f2;
+
+    float c = 0.65;
+    vec2 w0 = -c * f3 + 2.0 * c * f2 - c * f;
+    vec2 w1 = (2.0 - c) * f3 - (3.0 - c) * f2 + 1.0;
+    vec2 w2 = -(2.0 - c) * f3 + (3.0 - 2.0 * c) * f2 + c * f;
+    vec2 w3 = c * f3 - c * f2;
+
+    vec2 w12 = w1 + w2;
+    vec2 tc12 = (centerPosition + w2 / w12) * resolutionInv;
+    vec3 centerColor = texture(colorTex, vec2(tc12.x, tc12.y)).rgb;
+
+    vec2 tc0 = (centerPosition - 1.0) * resolutionInv;
+    vec2 tc3 = (centerPosition + 2.0) * resolutionInv;
+    vec4 color = vec4(texture(colorTex, vec2(tc12.x, tc0.y)).rgb, 1.0) * (w12.x * w0.y) +
+            vec4(texture(colorTex, vec2(tc0.x, tc12.y)).rgb, 1.0) * (w0.x * w12.y) +
+            vec4(centerColor, 1.0) * (w12.x * w12.y) +
+            vec4(texture(colorTex, vec2(tc3.x, tc12.y)).rgb, 1.0) * (w3.x * w12.y) +
+            vec4(texture(colorTex, vec2(tc12.x, tc3.y)).rgb, 1.0) * (w12.x * w3.y);
+    return color.rgb / color.a;
+}
+vec3 get_closest_depth(ivec2 FragCoord, float Depth) {
+    vec3 MinDepth = vec3(FragCoord, Depth);
+    for (int i = -2; i <= 2; i += 4) {
+        for (int j = -2; j <= 2; j += 4) {
+            ivec2 OffsetCoords = FragCoord + ivec2(i, j);
+            float NewDepth = texelFetch(depthtex1, OffsetCoords, 0).x;
+            if (NewDepth < MinDepth.z) MinDepth = vec3(OffsetCoords, NewDepth);
+        }
+    }
+    MinDepth.xy /= resolution;
+    return vec3(MinDepth);
+}
+vec3 neighbourhoodClipping(sampler2D currTex, vec3 CurrentColor, vec3 prevColor, out vec3 maxColor) {
+    vec3 minColor = CurrentColor;
+    maxColor = CurrentColor;
+
+    for (int x = -1; x <= 1; x++) {
+        for (int y = -1; y <= 1; y++) {
+            if (abs(x) == -abs(y)) continue;
+            vec3 color = texelFetch(currTex, ivec2(gl_FragCoord.xy + vec2(x, y)), 0).rgb;
+            minColor = min(minColor, color);
+            maxColor = max(maxColor, color);
+        }
+    }
+    return clipAABB(prevColor, minColor, maxColor);
+}
+// From "Filmic SMAA - Sharp Morphological and Temporal Antialiasing"
+vec4 textureNicest(sampler2D sam, vec2 uv) {
+    uv = uv * resolution + 0.5;
+    vec2 iuv = floor(uv);
+    vec2 fuv = fract(uv);
+    fuv = max(min((fuv - 0.2) / (1 - 0.4), 1), 0);
+    uv = iuv + fuv * fuv * (3.0 - 2.0 * fuv);
+    uv = (uv - 0.5) / resolution;
+    return texture(sam, uv);
+}
+vec3 TAA(inout vec3 Color, vec3 CurrentPos, vec2 PrevCoordCenter, bool IsDH) {
+    #if TAA_MODE == 3
+        vec3 ClosestSample = get_closest_depth(ivec2(gl_FragCoord.xy), CurrentPos.z);
+        vec2 PrevCoord = CurrentPos.xy + toPrevScreenPos(ClosestSample.xy, ClosestSample.z, IsDH).xy - ClosestSample.xy;
+    #else
+        vec2 PrevCoord = PrevCoordCenter;
+    #endif
+
+    if (clamp(PrevCoord + resolutionInv, 0, 1) != PrevCoord + resolutionInv)
+        return Color;
+
+    #if TAA_MODE == 4
+        vec3 PrevColor = textureNicest(gaux1, PrevCoord).rgb;
+    #elif TAA_MODE == 3
+        vec3 PrevColor = texture_catmullrom_fast(gaux1, PrevCoord).rgb;
+    #else
+        vec3 PrevColor = texture(gaux1, PrevCoord).rgb;
+    #endif
+
+    #ifndef DEBUG_DISABLE_NAN_PREVENTION
+    if(any(isnan(PrevColor)) || any(isnan(Color))) {
+        return vec3(0);
+    }
+    #endif
+
+    if (PrevColor == vec3(0)) {
+        return Color;
+    }
+
+    vec3 ClippingMaxColor;
+    vec3 ClampedColor = neighbourhoodClipping(colortex0, Color, PrevColor, ClippingMaxColor);
+
+    vec2 velocity = (texcoord - PrevCoord.xy) * resolution;
+    #if TAA_MODE == 1
+        float blendFactor = exp(-len2(velocity)) * 0.2 + 0.5;
+    #elif TAA_MODE == 4
+        float blendFactor = 0.5 * exp(-len2(velocity));
+    #else
+        float blendFactor = TAA_BLEND_FACTOR;
+    #endif
+
+    // Jessie's offcenter rejection (reduce ghosting)
+    #if TAA_MODE != 4
+        vec2 pixelOffset = 1.0 - abs(2.0 * fract(PrevCoord * resolution) - 1.0);
+        float OffcenterRejection = sqrt(pixelOffset.x * pixelOffset.y) * TAA_OFFCENTER_REJECTION + (1 - TAA_OFFCENTER_REJECTION);
+        blendFactor *= OffcenterRejection;
+    #endif
+
+    // Flicker reduction
+    #if TAA_MODE == 2 || TAA_MODE == 3
+        blendFactor = clamp(blendFactor + pow2(get_luminance((PrevColor - Color) / ClippingMaxColor)) * 0.15, 0, 1);
+    #endif
+
+    #if TAA_MODE == 4
+        Color = mix(Color, PrevColor, blendFactor);
+    #else
+        Color = mix(Color, ClampedColor, blendFactor);
+    #endif
+    return Color;
+}
 vec3 ACESFilm(vec3 x) {
     x *= 0.6;
 
@@ -669,176 +847,6 @@ vec3 apply_tonemap(vec3 X) {
     #elif TONEMAP_OPERATOR == 8
     return PBRNeutralToneMapping(X);
     #endif
-}
-vec3 rgb_to_xyz(vec3 rgb) {
-    const mat3 XYZ_MATRIX = mat3(
-            0.5149, 0.3654, 0.0248,
-            0.3244, 0.6704, 0.1248,
-            0.1607, 0.0642, 0.8504
-        );
-    return XYZ_MATRIX * rgb;
-}
-vec3 purkinje_effect(vec3 Color) {
-    vec3 ColorXYZ = rgb_to_xyz(Color);
-    float ScotopicLuminance = ColorXYZ.y * (1.33 * (1.0 + (ColorXYZ.y + ColorXYZ.z) / (ColorXYZ.x + 0.0001)) - 1.68);
-    vec3 NightColor = ScotopicLuminance * vec3(0.6, 0.7, 1.1);
-
-    float MaxLum = 0.05 + 0.05 * nightStrength * isOutdoorsSmooth + 0.05 * (1 - isOutdoorsSmooth);
-    float BlendFactor = 1 - smoothstep(0.0, MaxLum, ScotopicLuminance);
-    // if(BlendFactor > 0.001) return vec3(1,0,0);
-    vec3 FinalColor = mix(Color, NightColor, PURKINJE_STRENGTH * BlendFactor);
-    return FinalColor;
-}
-vec3 decode_lut(vec3 Color, vec2 FragCoord) {
-    float TexSize = textureSize(gaux4, 0).x;
-    float CellNr = pow(TexSize, 1/3.0);
-
-    Color.rgb = pow(Color.rgb, vec3(1/2.2));
-    Color += (ign(FragCoord.xy, false) - 0.5) / pow2(CellNr); 
-    Color = clamp(Color, 0, 0.999);
-
-    float OffsetInCell = fract(Color.b * CellNr);
-    vec2 CellOffset = vec2(floor(OffsetInCell * CellNr), floor(Color.b * CellNr));
-    vec2 Offset = Color.rg / CellNr;
-
-    vec3 LutColor = ( texture(gaux4, clamp(Offset + CellOffset / CellNr, 0.5 / TexSize, 1 - 0.5 / TexSize)).rgb * (texture(gaux4, clamp(Offset + CellOffset / CellNr, 0.5 / TexSize, 1 - 0.5 / TexSize)).rgb * (texture(gaux4, clamp(Offset + CellOffset / CellNr, 0.5 / TexSize, 1 - 0.5 / TexSize)).rgb * 0.305306011 + 0.682171111) + 0.012522878) );
-
-    return LutColor;
-}
-noperspective in vec2 texcoord;
-// https://discord.com/channels/237199950235041794/525510804494221312/955458285367066654
-vec3 clipAABB(vec3 prevColor, vec3 minColor, vec3 maxColor) {
-    vec3 pClip = 0.5 * (maxColor + minColor); // Center
-    vec3 eClip = 0.5 * (maxColor - minColor); // Size
-
-    vec3 vClip = prevColor - pClip;
-    vec3 aUnit = abs(vClip / eClip);
-    float denom = max(aUnit.x, max(aUnit.y, aUnit.z));
-
-    return denom > 1.0 ? pClip + vClip / denom : prevColor;
-}
-// From filmic SMAA presentation: https://research.activision.com/publications/archives/filmic-smaasharp-morphological-and-temporal-antialiasing
-vec3 texture_catmullrom_fast(sampler2D colorTex, vec2 texcoord) {
-    vec2 position = resolution * texcoord;
-    vec2 centerPosition = floor(position - 0.5) + 0.5;
-    vec2 f = position - centerPosition;
-    vec2 f2 = f * f;
-    vec2 f3 = f * f2;
-
-    float c = 0.65;
-    vec2 w0 = -c * f3 + 2.0 * c * f2 - c * f;
-    vec2 w1 = (2.0 - c) * f3 - (3.0 - c) * f2 + 1.0;
-    vec2 w2 = -(2.0 - c) * f3 + (3.0 - 2.0 * c) * f2 + c * f;
-    vec2 w3 = c * f3 - c * f2;
-
-    vec2 w12 = w1 + w2;
-    vec2 tc12 = (centerPosition + w2 / w12) * resolutionInv;
-    vec3 centerColor = texture(colorTex, vec2(tc12.x, tc12.y)).rgb;
-
-    vec2 tc0 = (centerPosition - 1.0) * resolutionInv;
-    vec2 tc3 = (centerPosition + 2.0) * resolutionInv;
-    vec4 color = vec4(texture(colorTex, vec2(tc12.x, tc0.y)).rgb, 1.0) * (w12.x * w0.y) +
-            vec4(texture(colorTex, vec2(tc0.x, tc12.y)).rgb, 1.0) * (w0.x * w12.y) +
-            vec4(centerColor, 1.0) * (w12.x * w12.y) +
-            vec4(texture(colorTex, vec2(tc3.x, tc12.y)).rgb, 1.0) * (w3.x * w12.y) +
-            vec4(texture(colorTex, vec2(tc12.x, tc3.y)).rgb, 1.0) * (w12.x * w3.y);
-    return color.rgb / color.a;
-}
-vec3 get_closest_depth(ivec2 FragCoord, float Depth) {
-    vec3 MinDepth = vec3(FragCoord, Depth);
-    for (int i = -2; i <= 2; i += 4) {
-        for (int j = -2; j <= 2; j += 4) {
-            ivec2 OffsetCoords = FragCoord + ivec2(i, j);
-            float NewDepth = texelFetch(depthtex1, OffsetCoords, 0).x;
-            if (NewDepth < MinDepth.z) MinDepth = vec3(OffsetCoords, NewDepth);
-        }
-    }
-    MinDepth.xy /= resolution;
-    return vec3(MinDepth);
-}
-vec3 neighbourhoodClipping(sampler2D currTex, vec3 CurrentColor, vec3 prevColor, out vec3 maxColor) {
-    vec3 minColor = CurrentColor;
-    maxColor = CurrentColor;
-
-    for (int x = -1; x <= 1; x++) {
-        for (int y = -1; y <= 1; y++) {
-            if (abs(x) == -abs(y)) continue;
-            vec3 color = texelFetch(currTex, ivec2(gl_FragCoord.xy + vec2(x, y)), 0).rgb;
-            minColor = min(minColor, color);
-            maxColor = max(maxColor, color);
-        }
-    }
-    return clipAABB(prevColor, minColor, maxColor);
-}
-// From "Filmic SMAA - Sharp Morphological and Temporal Antialiasing"
-vec4 textureNicest(sampler2D sam, vec2 uv) {
-    uv = uv * resolution + 0.5;
-    vec2 iuv = floor(uv);
-    vec2 fuv = fract(uv);
-    fuv = max(min((fuv - 0.2) / (1 - 0.4), 1), 0);
-    uv = iuv + fuv * fuv * (3.0 - 2.0 * fuv);
-    uv = (uv - 0.5) / resolution;
-    return texture(sam, uv);
-}
-vec3 TAA(inout vec3 Color, vec3 CurrentPos, vec2 PrevCoordCenter, bool IsDH) {
-    #if TAA_MODE == 3
-        vec3 ClosestSample = get_closest_depth(ivec2(gl_FragCoord.xy), CurrentPos.z);
-        vec2 PrevCoord = CurrentPos.xy + toPrevScreenPos(ClosestSample.xy, ClosestSample.z, IsDH).xy - ClosestSample.xy;
-    #else
-        vec2 PrevCoord = PrevCoordCenter;
-    #endif
-
-    if (clamp(PrevCoord + resolutionInv, 0, 1) != PrevCoord + resolutionInv)
-        return Color;
-
-    #if TAA_MODE == 4
-        vec3 PrevColor = textureNicest(gaux1, PrevCoord).rgb;
-    #elif TAA_MODE == 3
-        vec3 PrevColor = texture_catmullrom_fast(gaux1, PrevCoord).rgb;
-    #else
-        vec3 PrevColor = texture(gaux1, PrevCoord).rgb;
-    #endif
-
-    #ifndef DEBUG_DISABLE_NAN_PREVENTION
-    if(any(isnan(PrevColor)) || any(isnan(Color))) {
-        return vec3(0);
-    }
-    #endif
-
-    if (PrevColor == vec3(0)) {
-        return Color;
-    }
-
-    vec3 ClippingMaxColor;
-    vec3 ClampedColor = neighbourhoodClipping(colortex0, Color, PrevColor, ClippingMaxColor);
-
-    vec2 velocity = (texcoord - PrevCoord.xy) * resolution;
-    #if TAA_MODE == 1
-        float blendFactor = exp(-len2(velocity)) * 0.2 + 0.5;
-    #elif TAA_MODE == 4
-        float blendFactor = 0.5 * exp(-len2(velocity));
-    #else
-        float blendFactor = TAA_BLEND_FACTOR;
-    #endif
-
-    // Jessie's offcenter rejection (reduce ghosting)
-    #if TAA_MODE != 4
-        vec2 pixelOffset = 1.0 - abs(2.0 * fract(PrevCoord * resolution) - 1.0);
-        float OffcenterRejection = sqrt(pixelOffset.x * pixelOffset.y) * TAA_OFFCENTER_REJECTION + (1 - TAA_OFFCENTER_REJECTION);
-        blendFactor *= OffcenterRejection;
-    #endif
-
-    // Flicker reduction
-    #if TAA_MODE == 2 || TAA_MODE == 3
-        blendFactor = clamp(blendFactor + pow2(get_luminance((PrevColor - Color) / ClippingMaxColor)) * 0.15, 0, 1);
-    #endif
-
-    #if TAA_MODE == 4
-        Color = mix(Color, PrevColor, blendFactor);
-    #else
-        Color = mix(Color, ClampedColor, blendFactor);
-    #endif
-    return Color;
 }
 #if TAA_MODE != 0 || REFLECTIONS >= 2
 /* DRAWBUFFERS:04 */

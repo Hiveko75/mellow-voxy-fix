@@ -127,7 +127,6 @@
 #define CLOUD_AMOUNT 22 // [12 13 14 15 16 17 18 19 20 21 22 23 24 25 26]
 #define CLOUD_OPACITY 0.24 // [0.0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.32 0.34 0.36 0.38 0.4]
 #define CLOUD_SPEED 2 // [0 1 2 3 4 5 6]
-#define CLOUD_QUALITY 2 // [2 3 4 5 6 7 9]
 #define CLOUD_STYLE 1 // [0 1 2 3]
 #define AURORA_BOREALIS
 #define AURORA_STRENGTH 0.2 // [0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5]
@@ -248,6 +247,7 @@ const float entityShadowDistanceMul = 0.125; // [0.125 0.25 0.375 0.5 0.625 0.75
 #define COLORED_LIGHTS 0 // [0 1 2 3]
 #define VOXEL_DISTANCE 64 // [64 96 128 192 256]
 const float voxelDistance = VOXEL_DISTANCE;
+#define UNDERGROUND_SKY_DARKENING
 // #define USE_LQ_DEPTH
 #define FAST_TEXCOORD 1 // [0 1]
 #define FAST_LIGHTMAP 1 // [0 1]
@@ -259,6 +259,7 @@ const float voxelDistance = VOXEL_DISTANCE;
 #define DEBUG_SHOW_BUFFER 0 // [0 1 2 3 4 8 9]
 // #define DEBUG_DISABLE_NAN_PREVENTION
 // #define DEBUG_DISPLAY_NEUTRAL_LUT
+// #define DEBUG_FORCE_REALTIME_SETTINGS
 #ifdef CLOUD_STYLE
 #endif
 #ifdef PROFILE
@@ -295,48 +296,55 @@ const float voxelDistance = VOXEL_DISTANCE;
 #endif
 #ifdef DH_NOISE
 #endif
+#ifdef DEBUG_FORCE_REALTIME_SETTINGS
+#endif
+#if IRIS_VERSION >= 11200 || (defined DEBUG_FORCE_REALTIME_SETTINGS) || (defined IS_IRIS_ADDITIONS)
+    #define const_not_rt 
+#else
+    #define const_not_rt const
+#endif
 #if COLOR_SCHEME == 1
-const float f_LM_RED = (1.0 + LM_RED > 0.0 ? 1.0 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.75 + LM_GREEN > 0.0 ? 0.75 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.5 + LM_BLUE > 0.0 ? 0.5 + LM_BLUE : 0.0);
-const float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_LM_RED = (1.0 + LM_RED > 0.0 ? 1.0 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.75 + LM_GREEN > 0.0 ? 0.75 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.5 + LM_BLUE > 0.0 ? 0.5 + LM_BLUE : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
 #elif COLOR_SCHEME == 2
-const float f_LM_RED = (1.1 + LM_RED > 0.0 ? 1.1 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.9 + LM_GREEN > 0.0 ? 0.9 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.7 + LM_BLUE > 0.0 ? 0.7 + LM_BLUE : 0.0);
-const float f_SUN_GLARE_R = (0.75 + SUN_GLARE_R > 0.0 ? 0.75 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_LM_RED = (1.1 + LM_RED > 0.0 ? 1.1 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.9 + LM_GREEN > 0.0 ? 0.9 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.7 + LM_BLUE > 0.0 ? 0.7 + LM_BLUE : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.75 + SUN_GLARE_R > 0.0 ? 0.75 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
 #elif COLOR_SCHEME == 3
-const float f_LM_RED = (1.3 + LM_RED > 0.0 ? 1.3 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.9 + LM_GREEN > 0.0 ? 0.9 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.55 + LM_BLUE > 0.0 ? 0.55 + LM_BLUE : 0.0);
-const float f_SUN_GLARE_R = (0.7 + SUN_GLARE_R > 0.0 ? 0.7 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_LM_RED = (1.3 + LM_RED > 0.0 ? 1.3 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.9 + LM_GREEN > 0.0 ? 0.9 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.55 + LM_BLUE > 0.0 ? 0.55 + LM_BLUE : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.7 + SUN_GLARE_R > 0.0 ? 0.7 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
 #elif COLOR_SCHEME == 4
-const float f_LM_RED = (1.0 - 0.2 + LM_RED > 0.0 ? 1.0 - 0.2 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.75 - 0.05 + LM_GREEN > 0.0 ? 0.75 - 0.05 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.5 + 0.1 + LM_BLUE > 0.0 ? 0.5 + 0.1 + LM_BLUE : 0.0);
-const float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_LM_RED = (1.0 - 0.2 + LM_RED > 0.0 ? 1.0 - 0.2 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.75 - 0.05 + LM_GREEN > 0.0 ? 0.75 - 0.05 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.5 + 0.1 + LM_BLUE > 0.0 ? 0.5 + 0.1 + LM_BLUE : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
 #elif COLOR_SCHEME == 5
-const float f_LM_RED = (1.3 + LM_RED > 0.0 ? 1.3 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.93 + LM_GREEN > 0.0 ? 0.93 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.55 + LM_BLUE > 0.0 ? 0.55 + LM_BLUE : 0.0);
-const float f_SUN_GLARE_R = (0.6 + SUN_GLARE_R > 0.0 ? 0.6 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_LM_RED = (1.3 + LM_RED > 0.0 ? 1.3 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.93 + LM_GREEN > 0.0 ? 0.93 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.55 + LM_BLUE > 0.0 ? 0.55 + LM_BLUE : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.6 + SUN_GLARE_R > 0.0 ? 0.6 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
 #elif COLOR_SCHEME == 6
-const float f_LM_RED = (1.0 + 0.15 + LM_RED > 0.0 ? 1.0 + 0.15 + LM_RED : 0.0);
-const float f_LM_GREEN = (0.75 + 0.02 + LM_GREEN > 0.0 ? 0.75 + 0.02 + LM_GREEN : 0.0);
-const float f_LM_BLUE = (0.5 + LM_BLUE > 0.0 ? 0.5 + LM_BLUE : 0.0);
-const float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
-const float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
-const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
+const_not_rt float f_LM_RED = (1.0 + 0.15 + LM_RED > 0.0 ? 1.0 + 0.15 + LM_RED : 0.0);
+const_not_rt float f_LM_GREEN = (0.75 + 0.02 + LM_GREEN > 0.0 ? 0.75 + 0.02 + LM_GREEN : 0.0);
+const_not_rt float f_LM_BLUE = (0.5 + LM_BLUE > 0.0 ? 0.5 + LM_BLUE : 0.0);
+const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
+const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
+const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
 #endif
 #if COLORED_LIGHTS % 2 == 1
     #extension GL_ARB_shader_image_load_store : require
@@ -395,6 +403,7 @@ const float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
     uniform vec3 sunPosN;
     uniform float isOutdoorsSmooth;
     uniform vec3 slpPlayerN;
+    uniform float heightSmooth;
     uniform sampler2D vxDepthTexOpaque;
     uniform mat4 vxProjInv;
     uniform mat4 vxProj;
@@ -427,8 +436,8 @@ const int noiseTextureResolution = 256;
 const float PI = 3.1415926535897;
 const float TAU = 2 * PI;
 #if COLORED_LIGHTS % 2 == 1
-    layout(rgba8) uniform restrict image3D voxelImg_a;
-    layout(rgba8) uniform restrict image3D voxelImg_b;
+    layout(rgba8) uniform writeonly image3D voxelImg_a;
+    layout(rgba8) uniform writeonly image3D voxelImg_b;
 #endif
 float get_luminance(vec3 Color) {
     return 0.299 * Color.r + 0.587 * Color.g + 0.114 * Color.b;
@@ -789,12 +798,12 @@ vec3 get_min_light() {
     flat in vec3 SKY_GROUND;
     
 #else
-    float material;
-    vec2 LightmapCoords;
-    vec2 texcoord;
-    vec4 glcolor;
-    vec3 ViewPos;
-    mat3 TBN;
+    float material = 0.0;
+    vec2 LightmapCoords = vec2(0);
+    vec2 texcoord = vec2(0);
+    vec4 glcolor = vec4(0);
+    vec3 ViewPos = vec3(0);
+    mat3 TBN = mat3(0);
 #ifndef VOXY_TERRAIN
     flat out vec3 SUN_DIRECT;
     out vec3 SUN_AMBIENT;
@@ -811,10 +820,10 @@ vec2 dCoordx = dFdx(texcoord), dCoordy = dFdy(texcoord);
 float fogify(float x, float w) {
     return w / (x * x + w);
 }
+const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
+const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
 vec3 round_sun(float Dist, vec3 ViewPosN) {
     Dist = Dist * 0.5 + 0.5;
-    const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
-    const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
     
     vec3 Color = SUN_COLOR * (1 - smoothstep(0., 0.0015, 1 - Dist));
     Color += MOON_COLOR * (smoothstep(0.9995, 1., 1 - Dist));
@@ -828,9 +837,6 @@ vec3 round_sun(float Dist, vec3 ViewPosN) {
     return Color;
 }
 vec3 square_sun(vec3 PlayerPosN, vec3 ViewPosN) {
-    const vec3 SUN_COLOR = vec3(5, 3.5, 0.8);
-    const vec3 MOON_COLOR = vec3(1, 1.5, 2.5);
-
     float LHeight = sin(sunAngle * PI * 2);
     float IsPastNoon = 1 - step(0.25, sunAngle) * step(sunAngle, 0.75) * 2;
     vec3 SunPos = vec3(sqrt(1 - pow2(LHeight)) * IsPastNoon, LHeight, 0);
@@ -854,7 +860,7 @@ vec3 square_sun(vec3 PlayerPosN, vec3 ViewPosN) {
     return Color;
 }
 vec3 get_sun_glare(float Dist) {
-    const vec3 SUN_GLARE = ( vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * 0.305306011 + 0.682171111) + 0.012522878) );
+    const_not_rt vec3 SUN_GLARE = ( vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * (vec3(f_SUN_GLARE_R, f_SUN_GLARE_G, f_SUN_GLARE_B) * 0.305306011 + 0.682171111) + 0.012522878) );
 
     float DarkenFactor = 1 - rainStrength * RAIN_SKY_DARKENING;
     #ifdef IS_IRIS
@@ -867,10 +873,21 @@ vec3 get_sun_glare(float Dist) {
 
     return SunGlare * pow2(Dist * 0.5 + 0.5) * Visibility;
 }
+float get_sky_darkening(vec3 ViewPosN) {
+    float upDot = dot(ViewPosN, gbufferModelView[1].xyz);
+    return 1 - 
+        smoothstep(-1, -1+clamp(heightSmooth * 0.02, 1e-8, 0.7), -upDot) * 
+        (1 - isOutdoorsSmooth) * 
+        (1-linstep(45.0, 55.0, cameraPosition.y));
+}
 vec3 get_sky(vec3 ViewPosN, vec3 SunGlare) {
     float upDot = dot(ViewPosN, gbufferModelView[1].xyz) + 0.1; //not much, what's up with you?
 
     vec3 MixedColor = mix(SKY_TOP, SKY_GROUND + SunGlare, fogify(max(upDot, 0.0), 0.03));
+
+    #ifdef UNDERGROUND_SKY_DARKENING
+        MixedColor *= get_sky_darkening(ViewPosN);
+    #endif
     
     return MixedColor;
 }
@@ -974,7 +991,7 @@ vec3 pcf(float PenumbraSize, vec3 ShadowPosUndistorted, float Dither) {
     const int SAMPLE_COUNT = 8;
     
     Dither = Dither * TAU;
-    vec2 Offset = vec2(cos(Dither), sin(Dither)) / SHADOW_MAP_RESOLUTION;
+    vec2 Offset = vec2(cos(Dither), sin(Dither)) / SHADOW_MAP_RESOLUTION * PenumbraSize;
     mat2 RotationOffset = mat2(
             Offset.x, Offset.y,
             -Offset.y, Offset.x
@@ -982,7 +999,7 @@ vec3 pcf(float PenumbraSize, vec3 ShadowPosUndistorted, float Dither) {
 
     vec3 ShadowColorFinal = vec3(0);
     for (int i = 0; i < SAMPLE_COUNT; i++) {
-        vec2 OffsetP = RotationOffset * vogel_disk[i] * PenumbraSize;
+        vec2 OffsetP = RotationOffset * vogel_disk[i];
         vec3 ShadowPosD = ShadowPosUndistorted + vec3(OffsetP, 0);
         ShadowPosD = distort(ShadowPosD);
 
@@ -1039,7 +1056,7 @@ vec3 blend_vl(vec3 OldColor, vec4 NewColor) {
 vec4 get_clouds_flat(vec3 ViewPosN, vec3 PlayerPos, vec3 PlayerPosN, vec3 SunGlare) {
     vec2 CloudPos = PlayerPos.xz / (PlayerPos.y + length(PlayerPos.xz) / 6);
 
-    const float ACTUAL_CLOUD_SPEED = 0;//CLOUD_SPEED / 100.;
+    const_not_rt float ACTUAL_CLOUD_SPEED = CLOUD_SPEED / 250.;
     float Animation = float(frameTimeCounter) * ACTUAL_CLOUD_SPEED;
     CloudPos += cameraPosition.xz / 512;
     CloudPos = (CloudPos + Animation) * 32;
@@ -1389,7 +1406,6 @@ vec3 get_voxel_pos(vec3 PlayerPos) {
     return PlayerPos + voxelDistance + cameraPositionFract;
 }
 vec3 hardcoded_light_colors(float Id, vec3 FallbackColor) {
-    FallbackColor = rgb_to_hsv(FallbackColor);
     vec3 Color;
     switch(uint(Id)) {
         case 10021:
@@ -1414,6 +1430,7 @@ vec3 hardcoded_light_colors(float Id, vec3 FallbackColor) {
             Color = vec3(0.75, 0.5, 1);
             break;
         default:
+            FallbackColor = rgb_to_hsv(FallbackColor);
             Color = vec3(FallbackColor.r, min(1, FallbackColor.g + 0.3), 1);
     }
 
@@ -1477,13 +1494,13 @@ vec3 sample_floodfill(vec3 PlayerPos, vec3 ScreenPos, vec3 Normal, vec3 Color, f
 
         vec2 SsclSamplePos = ScreenPos.xy;
         vec3 Sscl = sqrt(texture(colortex9, SsclSamplePos).rgb);
-        float SsclL = length(Sscl);
-        Color = mix_preserve_c1lum(Color, Sscl, pow(SsclL, 0.01) * Fade);
+        float SsclL2 = len2(Sscl);
+        Color = mix_preserve_c1lum(Color, Sscl, pow(SsclL2, 0.005) * Fade);
     #endif
     
     return Color;
 }
-vec2 tweak_lightmap_vertex(vec2 LightmapCoords, inout vec3 SunAmbient, inout vec3 SunDirect, vec3 ViewPosN, vec3 Normal, vec3 PlayerPos) {
+vec2 tweak_lightmap_vertex(vec2 LightmapCoords, inout vec3 SunAmbient, inout vec3 SunDirect, vec3 Normal, vec3 PlayerPos) {
     LightmapCoords = max(LightmapCoords * 1.06667 - 0.0625, 0);
 
     LightmapCoords.x = pow(LightmapCoords.x, 4.0001 - LM_FALLOFF_CURVE);
@@ -1538,7 +1555,7 @@ vec2 tweak_lightmap_vertex(vec2 LightmapCoords, inout vec3 SunAmbient, inout vec
 vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {
     vec3 LightColorFinal = SUN_AMBIENT;
     #ifdef VOXY_TERRAIN
-        LightmapCoords = tweak_lightmap_vertex(LightmapCoords, LightColorFinal, SUN_DIRECT, normalize(ViewPos), TBN[2], PlayerPos);
+        LightmapCoords = tweak_lightmap_vertex(LightmapCoords, LightColorFinal, SUN_DIRECT, TBN[2], PlayerPos);
     #endif
     #ifdef PBR_NORMAL
         vec3 PackNormal; float PackAo;
@@ -1579,7 +1596,7 @@ vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texco
                     SSSStrength = max(SSSStrength, PackSSS);
                 #endif
                 bool DoSSS = SSSStrength > 0;
-                if(NdotLflat > -1e-6 || DoSSS) {
+                if(NdotLflat > -1e-6 || DoSSS && LightmapCoords.y > 1e-3) {
                     vec3 ShadowS = vec3(1), ShadowD = vec3(1);
                     float Fade = shadow_fade(PlayerPos, shadowDistance);
 
@@ -1607,9 +1624,10 @@ vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texco
     #endif
 
     vec3 TorchColor = ( vec3(f_LM_RED, f_LM_GREEN, f_LM_BLUE) * (vec3(f_LM_RED, f_LM_GREEN, f_LM_BLUE) * (vec3(f_LM_RED, f_LM_GREEN, f_LM_BLUE) * 0.305306011 + 0.682171111) + 0.012522878) );
-    TorchColor = sample_floodfill(PlayerPos, ScreenPos, TBN[2], TorchColor, LightmapCoords.x);
-    float TorchPow = LightmapCoords.x;
-    LightColorFinal = TorchColor * TorchPow + mix(get_min_light(), LightColorFinal, LightmapCoords.y);
+    if(LightmapCoords.x > 1e-3) {
+        TorchColor = sample_floodfill(PlayerPos, ScreenPos, TBN[2], TorchColor, LightmapCoords.x);
+    }
+    LightColorFinal = TorchColor * LightmapCoords.x + mix(get_min_light(), LightColorFinal, LightmapCoords.y);
     #ifdef PBR_SPECULAR
         LightColorFinal += Emissiveness;
     #endif
@@ -1667,10 +1685,10 @@ vec4 get_seasons_color(vec4 glcolor) {
     if(glcolor.rgb != vec3(1)) {
             glcolor.rgb = rgb_to_hsv(glcolor.rgb);
 
-            const vec3 Spring = vec3(SPRING_HUE, SPRING_SAT, SPRING_VAL);
-            const vec3 Summer = vec3(SUMMER_HUE, SUMMER_SAT, SUMMER_VAL);
-            const vec3 Autumn = vec3(AUTUMN_HUE, AUTUMN_SAT, AUTUMN_VAL);
-            const vec3 Winter = vec3(WINTER_HUE, WINTER_SAT, WINTER_VAL);
+            const_not_rt vec3 Spring = vec3(SPRING_HUE, SPRING_SAT, SPRING_VAL);
+            const_not_rt vec3 Summer = vec3(SUMMER_HUE, SUMMER_SAT, SUMMER_VAL);
+            const_not_rt vec3 Autumn = vec3(AUTUMN_HUE, AUTUMN_SAT, AUTUMN_VAL);
+            const_not_rt vec3 Winter = vec3(WINTER_HUE, WINTER_SAT, WINTER_VAL);
 
             // Blend between seasons
             float TimeOfYear = worldDay % 120;

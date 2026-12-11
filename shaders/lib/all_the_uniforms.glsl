@@ -100,6 +100,7 @@
     uniform float fogAmount;
     uniform float rainbowStrength;
     uniform vec3 slpPlayerN;
+    uniform float heightSmooth;
 
     uniform sampler2D vxDepthTexTrans;
     uniform sampler2D vxDepthTexOpaque;
@@ -145,6 +146,6 @@ const float TAU = 2 * PI;
 const float gr = 1.6180339887498;
 
 #if COLORED_LIGHTS % 2 == 1
-    layout(rgba8) uniform restrict image3D voxelImg_a;
-    layout(rgba8) uniform restrict image3D voxelImg_b;
+    layout(rgba8) uniform writeonly image3D voxelImg_a;
+    layout(rgba8) uniform writeonly image3D voxelImg_b;
 #endif

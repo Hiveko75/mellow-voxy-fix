@@ -127,7 +127,6 @@
 #define CLOUD_AMOUNT 22 // [12 13 14 15 16 17 18 19 20 21 22 23 24 25 26]
 #define CLOUD_OPACITY 0.24 // [0.0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.32 0.34 0.36 0.38 0.4]
 #define CLOUD_SPEED 2 // [0 1 2 3 4 5 6]
-#define CLOUD_QUALITY 2 // [2 3 4 5 6 7 9]
 #define CLOUD_STYLE 1 // [0 1 2 3]
 #define AURORA_BOREALIS
 #define AURORA_STRENGTH 0.2 // [0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5]
@@ -248,6 +247,7 @@ const float entityShadowDistanceMul = 0.125; // [0.125 0.25 0.375 0.5 0.625 0.75
 #define COLORED_LIGHTS 0 // [0 1 2 3]
 #define VOXEL_DISTANCE 64 // [64 96 128 192 256]
 const float voxelDistance = VOXEL_DISTANCE;
+#define UNDERGROUND_SKY_DARKENING
 // #define USE_LQ_DEPTH
 #define FAST_TEXCOORD 1 // [0 1]
 #define FAST_LIGHTMAP 1 // [0 1]
@@ -259,6 +259,7 @@ const float voxelDistance = VOXEL_DISTANCE;
 #define DEBUG_SHOW_BUFFER 0 // [0 1 2 3 4 8 9]
 // #define DEBUG_DISABLE_NAN_PREVENTION
 // #define DEBUG_DISPLAY_NEUTRAL_LUT
+// #define DEBUG_FORCE_REALTIME_SETTINGS
 #ifdef CLOUD_STYLE
 #endif
 #ifdef PROFILE
@@ -295,6 +296,13 @@ const float voxelDistance = VOXEL_DISTANCE;
 #endif
 #ifdef DH_NOISE
 #endif
+#ifdef DEBUG_FORCE_REALTIME_SETTINGS
+#endif
+#if IRIS_VERSION >= 11200 || (defined DEBUG_FORCE_REALTIME_SETTINGS) || (defined IS_IRIS_ADDITIONS)
+    #define const_not_rt 
+#else
+    #define const_not_rt const
+#endif
 #if COLOR_SCHEME == 1
 #elif COLOR_SCHEME == 2
 #elif COLOR_SCHEME == 3
@@ -328,8 +336,8 @@ const float voxelDistance = VOXEL_DISTANCE;
 #else
 #endif
 #if COLORED_LIGHTS % 2 == 1
-    layout(rgba8) uniform restrict image3D voxelImg_a;
-    layout(rgba8) uniform restrict image3D voxelImg_b;
+    layout(rgba8) uniform writeonly image3D voxelImg_a;
+    layout(rgba8) uniform writeonly image3D voxelImg_b;
 #endif
 float pow2(float x) {
     return x * x;
@@ -353,7 +361,7 @@ float linstep(float l, float L, float x) {
     return clamp(rescale(l, L, x), 0, 1);
 }
 vec2 get_texcoord(mat4 TextureMat, vec4 MultiTexCoord) {
-    #if (FAST_TEXCOORD == 1) && !(defined ENCHANTMENT_GLINT) && !(defined GBUFFERS_BASIC)
+    #if (FAST_TEXCOORD == 1) && !(defined ENCHANTMENT_GLINT) && !(defined GBUFFERS_BASIC) && !(defined GBUFFERS_ENTITIES)
         return MultiTexCoord.xy;
     #else
         return (TextureMat * MultiTexCoord).xy;
@@ -434,8 +442,10 @@ bool is_in_voxel_range(vec3 PlayerPos) {
 vec3 get_voxel_pos(vec3 PlayerPos) {
     return PlayerPos + voxelDistance + cameraPositionFract;
 }
+bool voxelised_is_fallback_color(float Id) {
+    return Id < 10021 || Id > 10027;
+}
 vec3 hardcoded_light_colors(float Id, vec3 FallbackColor) {
-    FallbackColor = rgb_to_hsv(FallbackColor);
     vec3 Color;
     switch(uint(Id)) {
         case 10021:
@@ -460,6 +470,7 @@ vec3 hardcoded_light_colors(float Id, vec3 FallbackColor) {
             Color = vec3(0.75, 0.5, 1);
             break;
         default:
+            FallbackColor = rgb_to_hsv(FallbackColor);
             Color = vec3(FallbackColor.r, min(1, FallbackColor.g + 0.3), 1);
     }
 
@@ -552,11 +563,17 @@ void main() {
                 vec3 PlayerMidPos = (shadowModelViewInverse * vec4((gl_ModelViewMatrix * vec4(MidPos, 1)).xyz, 1)).xyz;
                 ivec3 PlayerPosAbs = ivec3(get_voxel_pos(PlayerMidPos));
                 if(is_in_voxel_range(PlayerPosAbs)) {
-                    vec4 Color = textureLod(gtexture, mc_midTexCoord, 4);
-                    
+                    vec4 Color = vec4(0);
+                    if(voxelised_is_fallback_color(material)) {
+                        vec4 Color = textureLod(gtexture, mc_midTexCoord, 4);
+                        if(Color.a < 0.9) { // Skip blocks that have complex models
+                            Color.rgb = vec3(0.3, 0.37, 0.35);
+                        }
+                    }
                     Color.rgb = hardcoded_light_colors(material, Color.rgb); 
                     Color.rgb *= max(0, (at_midBlock.w - 0.5) / 15);
                     Color.rgb = pow2(Color.rgb);
+
                     if(frameCounter % 2 == 1) {
                         imageStore(voxelImg_a, PlayerPosAbs, RGBMEncode(Color.rgb));
                     } else {

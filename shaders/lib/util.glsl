@@ -166,7 +166,7 @@ float linstep(float l, float L, float x) {
 }
 
 vec2 get_texcoord(mat4 TextureMat, vec4 MultiTexCoord) {
-    #if (FAST_TEXCOORD == 1) && !(defined ENCHANTMENT_GLINT) && !(defined GBUFFERS_BASIC)
+    #if (FAST_TEXCOORD == 1) && !(defined ENCHANTMENT_GLINT) && !(defined GBUFFERS_BASIC) && !(defined GBUFFERS_ENTITIES)
         return MultiTexCoord.xy;
     #else
         return (TextureMat * MultiTexCoord).xy;

@@ -251,3 +251,23 @@ vec3 PBRNeutralToneMapping( vec3 color ) {
   vec3 Final = mix(color, newPeak * vec3(1, 1, 1), g);
   return to_linear(Final);
 }
+
+vec3 apply_tonemap(vec3 X) {
+    #if TONEMAP_OPERATOR == 1
+    return ACESFilm(X);
+    #elif TONEMAP_OPERATOR == 2
+    return reinhard_jodie(X);
+    #elif TONEMAP_OPERATOR == 3
+    return ACES_slow(X);
+    #elif TONEMAP_OPERATOR == 4
+    return Hejl2015(X);
+    #elif TONEMAP_OPERATOR == 5
+    return Lottes(X);
+    #elif TONEMAP_OPERATOR == 6
+    return Uchimura(X);
+    #elif TONEMAP_OPERATOR == 7
+    return agxPunchy(X);
+    #elif TONEMAP_OPERATOR == 8
+    return PBRNeutralToneMapping(X);
+    #endif
+}
