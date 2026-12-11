@@ -356,18 +356,53 @@ vec3 screen_view(vec3 x, bool IsDH) {
 #endif
 in vec2 texcoord;
 in vec4 glcolor;
-/* DRAWBUFFERS:0 */
-layout(location = 0) out vec4 Color;
+#ifdef CUSTOM_SKYBOXES
+    // [vanilla-finest] colortex10 collects how much of the picture behind the custom sky layers stays visible, so
+    // that deferred1 can put Mellow's own sky behind them (and leave it as it is where no skybox is drawn).
+    /* RENDERTARGETS:0,10 */
+    layout(location = 0) out vec4 Color;
+    layout(location = 1) out vec4 BackgroundKept;
+    uniform ivec4 blendFunc;
+
+    // Every blend mode is  new = layer * SrcFactor + old * DstFactor.  This returns the part that multiplies "old".
+    // shaders.properties multiplies it into colortex10 (blend.gbuffers_skytextured.colortex10).
+    vec3 background_kept(vec4 Layer) {
+        vec3 Kept;
+        int DstFactor = blendFunc.y;
+        if (DstFactor == 0) Kept = vec3(0);                      // GL_ZERO; also blending off (blendFunc is 0 then)
+        else if (DstFactor == 1) Kept = vec3(1);                 // GL_ONE (add)
+        else if (DstFactor == 0x0300) Kept = Layer.rgb;          // GL_SRC_COLOR
+        else if (DstFactor == 0x0301) Kept = 1 - Layer.rgb;      // GL_ONE_MINUS_SRC_COLOR (screen, burn)
+        else if (DstFactor == 0x0302) Kept = vec3(Layer.a);      // GL_SRC_ALPHA
+        else Kept = vec3(1 - Layer.a);                           // GL_ONE_MINUS_SRC_ALPHA (alpha) and anything else
+
+        int SrcFactor = blendFunc.x;
+        if (SrcFactor == 0x0306) Kept += Layer.rgb;              // GL_DST_COLOR (multiply, overlay)
+        else if (SrcFactor == 0x0307) Kept -= Layer.rgb;         // GL_ONE_MINUS_DST_COLOR (subtract)
+        return clamp(Kept, 0.0, 1.0);
+    }
+#else
+    /* DRAWBUFFERS:0 */
+    layout(location = 0) out vec4 Color;
+#endif
 void main() {
-	#ifndef CUSTOM_SKYBOXES
-		#ifdef ROUND_SUN
-		discard; return;
+	#if MC_VERSION >= 11700
+		bool SunOrMoon = renderStage == MC_RENDER_STAGE_SUN || renderStage == MC_RENDER_STAGE_MOON;
+	#else
+		bool SunOrMoon = false;
+	#endif
+	#ifdef ROUND_SUN
+		#ifndef CUSTOM_SKYBOXES
+			discard; return;
+		#elif defined DIMENSION_OVERWORLD
+			// [vanilla-finest] the round sun and moon replace the textured ones, as with Custom Skyboxes off
+			if (SunOrMoon) { discard; return; }
 		#endif
-	#endif	
+	#endif
 	Color = texture(gtexture, texcoord) * glcolor;
 
 	#if !(defined SUN_BELOW_HORIZON) && MC_VERSION >= 11700
-		if(renderStage == MC_RENDER_STAGE_SUN || renderStage == MC_RENDER_STAGE_MOON) {
+		if(SunOrMoon) {
 			vec3 ScreenPos = vec3(gl_FragCoord.xy * resolutionInv, 1);
 			vec3 ViewPosN = normalize(screen_view(ScreenPos, false));
     		float upDot = dot(ViewPosN, gbufferModelView[1].xyz); //not much, what's up with you?
@@ -378,6 +413,13 @@ void main() {
 	Color.rgb = ( Color.rgb * (Color.rgb * (Color.rgb * 0.305306011 + 0.682171111) + 0.012522878) );
 
 	#ifdef CUSTOM_SKYBOXES
-		Color.rgb *= CUSTOM_SKYBOX_BRIGHTNESS;
+		// [vanilla-finest] The sun and the moon look the same as with Custom Skyboxes off (Skybox Brightness is for
+		// the skybox layers) and only add light, so everything behind them stays.
+		if (SunOrMoon) {
+			BackgroundKept = vec4(1);
+		} else {
+			Color.rgb *= CUSTOM_SKYBOX_BRIGHTNESS;
+			BackgroundKept = vec4(background_kept(Color), 1);
+		}
 	#endif
 }

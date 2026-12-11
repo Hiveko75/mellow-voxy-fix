@@ -311,12 +311,12 @@ const_not_rt float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B 
 const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
 const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
 const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.42 + END_AURORA1_R > 0.0 ? 0.42 + END_AURORA1_R : 0.0); // [vanilla-finest] purple End lights (was 0.0)
+const_not_rt float f_END_AURORA1_G = (0.22 + END_AURORA1_G > 0.0 ? 0.22 + END_AURORA1_G : 0.0); // [vanilla-finest] purple End lights (was 0.45)
+const_not_rt float f_END_AURORA1_B = (0.75 + END_AURORA1_B > 0.0 ? 0.75 + END_AURORA1_B : 0.0); // [vanilla-finest] purple End lights (was 0.25)
+const_not_rt float f_END_AURORA2_R = (0.38 + END_AURORA2_R > 0.0 ? 0.38 + END_AURORA2_R : 0.0); // [vanilla-finest] purple End lights (was 0.45)
+const_not_rt float f_END_AURORA2_G = (0.26 + END_AURORA2_G > 0.0 ? 0.26 + END_AURORA2_G : 0.0); // [vanilla-finest] purple End lights (was 0.3)
+const_not_rt float f_END_AURORA2_B = (0.72 + END_AURORA2_B > 0.0 ? 0.72 + END_AURORA2_B : 0.0); // [vanilla-finest] purple End lights (was 0.1)
 const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
 const_not_rt float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
 const_not_rt float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
@@ -328,12 +328,12 @@ const_not_rt float f_END_SKY_T_B = (0.15 + END_SKY_T_B > 0.0 ? 0.15 + END_SKY_T_
 const_not_rt float f_SUN_GLARE_R = (0.75 + SUN_GLARE_R > 0.0 ? 0.75 + SUN_GLARE_R : 0.0);
 const_not_rt float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
 const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.42 + END_AURORA1_R > 0.0 ? 0.42 + END_AURORA1_R : 0.0); // [vanilla-finest] purple End lights (was 0.0)
+const_not_rt float f_END_AURORA1_G = (0.22 + END_AURORA1_G > 0.0 ? 0.22 + END_AURORA1_G : 0.0); // [vanilla-finest] purple End lights (was 0.45)
+const_not_rt float f_END_AURORA1_B = (0.75 + END_AURORA1_B > 0.0 ? 0.75 + END_AURORA1_B : 0.0); // [vanilla-finest] purple End lights (was 0.25)
+const_not_rt float f_END_AURORA2_R = (0.38 + END_AURORA2_R > 0.0 ? 0.38 + END_AURORA2_R : 0.0); // [vanilla-finest] purple End lights (was 0.45)
+const_not_rt float f_END_AURORA2_G = (0.26 + END_AURORA2_G > 0.0 ? 0.26 + END_AURORA2_G : 0.0); // [vanilla-finest] purple End lights (was 0.3)
+const_not_rt float f_END_AURORA2_B = (0.72 + END_AURORA2_B > 0.0 ? 0.72 + END_AURORA2_B : 0.0); // [vanilla-finest] purple End lights (was 0.1)
 const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
 const_not_rt float f_WATER_GREEN = (0.35 + WATER_GREEN > 0.0 ? 0.35 + WATER_GREEN : 0.0);
 const_not_rt float f_WATER_BLUE = (0.25 + WATER_BLUE > 0.0 ? 0.25 + WATER_BLUE : 0.0);
@@ -345,12 +345,12 @@ const_not_rt float f_END_SKY_T_B = (0.17 + END_SKY_T_B > 0.0 ? 0.17 + END_SKY_T_
 const_not_rt float f_SUN_GLARE_R = (0.7 + SUN_GLARE_R > 0.0 ? 0.7 + SUN_GLARE_R : 0.0);
 const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
 const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.42 + END_AURORA1_R > 0.0 ? 0.42 + END_AURORA1_R : 0.0); // [vanilla-finest] purple End lights (was 0.0)
+const_not_rt float f_END_AURORA1_G = (0.22 + END_AURORA1_G > 0.0 ? 0.22 + END_AURORA1_G : 0.0); // [vanilla-finest] purple End lights (was 0.45)
+const_not_rt float f_END_AURORA1_B = (0.75 + END_AURORA1_B > 0.0 ? 0.75 + END_AURORA1_B : 0.0); // [vanilla-finest] purple End lights (was 0.25)
+const_not_rt float f_END_AURORA2_R = (0.38 + END_AURORA2_R > 0.0 ? 0.38 + END_AURORA2_R : 0.0); // [vanilla-finest] purple End lights (was 0.45)
+const_not_rt float f_END_AURORA2_G = (0.26 + END_AURORA2_G > 0.0 ? 0.26 + END_AURORA2_G : 0.0); // [vanilla-finest] purple End lights (was 0.3)
+const_not_rt float f_END_AURORA2_B = (0.72 + END_AURORA2_B > 0.0 ? 0.72 + END_AURORA2_B : 0.0); // [vanilla-finest] purple End lights (was 0.1)
 const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
 const_not_rt float f_WATER_GREEN = (0.1 + WATER_GREEN > 0.0 ? 0.1 + WATER_GREEN : 0.0);
 const_not_rt float f_WATER_BLUE = (0.2 + WATER_BLUE > 0.0 ? 0.2 + WATER_BLUE : 0.0);
@@ -379,12 +379,12 @@ const_not_rt float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B 
 const_not_rt float f_SUN_GLARE_R = (0.6 + SUN_GLARE_R > 0.0 ? 0.6 + SUN_GLARE_R : 0.0);
 const_not_rt float f_SUN_GLARE_G = (0.5 + SUN_GLARE_G > 0.0 ? 0.5 + SUN_GLARE_G : 0.0);
 const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const_not_rt float f_END_AURORA1_G = (0.55 + END_AURORA1_G > 0.0 ? 0.55 + END_AURORA1_G : 0.0);
-const_not_rt float f_END_AURORA1_B = (0.35 + END_AURORA1_B > 0.0 ? 0.35 + END_AURORA1_B : 0.0);
-const_not_rt float f_END_AURORA2_R = (0.6 + END_AURORA2_R > 0.0 ? 0.6 + END_AURORA2_R : 0.0);
-const_not_rt float f_END_AURORA2_G = (0.45 + END_AURORA2_G > 0.0 ? 0.45 + END_AURORA2_G : 0.0);
-const_not_rt float f_END_AURORA2_B = (0.15 + END_AURORA2_B > 0.0 ? 0.15 + END_AURORA2_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.42 + END_AURORA1_R > 0.0 ? 0.42 + END_AURORA1_R : 0.0); // [vanilla-finest] purple End lights (was 0.0)
+const_not_rt float f_END_AURORA1_G = (0.22 + END_AURORA1_G > 0.0 ? 0.22 + END_AURORA1_G : 0.0); // [vanilla-finest] purple End lights (was 0.55)
+const_not_rt float f_END_AURORA1_B = (0.75 + END_AURORA1_B > 0.0 ? 0.75 + END_AURORA1_B : 0.0); // [vanilla-finest] purple End lights (was 0.35)
+const_not_rt float f_END_AURORA2_R = (0.38 + END_AURORA2_R > 0.0 ? 0.38 + END_AURORA2_R : 0.0); // [vanilla-finest] purple End lights (was 0.6)
+const_not_rt float f_END_AURORA2_G = (0.26 + END_AURORA2_G > 0.0 ? 0.26 + END_AURORA2_G : 0.0); // [vanilla-finest] purple End lights (was 0.45)
+const_not_rt float f_END_AURORA2_B = (0.72 + END_AURORA2_B > 0.0 ? 0.72 + END_AURORA2_B : 0.0); // [vanilla-finest] purple End lights (was 0.15)
 const_not_rt float f_WATER_RED = (0.0 + WATER_RED > 0.0 ? 0.0 + WATER_RED : 0.0);
 const_not_rt float f_WATER_GREEN = (0.25 + WATER_GREEN > 0.0 ? 0.25 + WATER_GREEN : 0.0);
 const_not_rt float f_WATER_BLUE = (0.05 + WATER_BLUE > 0.0 ? 0.05 + WATER_BLUE : 0.0);
@@ -396,12 +396,12 @@ const_not_rt float f_END_SKY_T_B = (0.2 + END_SKY_T_B > 0.0 ? 0.2 + END_SKY_T_B 
 const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
 const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
 const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-const_not_rt float f_END_AURORA1_R = (0.0 + END_AURORA1_R > 0.0 ? 0.0 + END_AURORA1_R : 0.0);
-const_not_rt float f_END_AURORA1_G = (0.45 + END_AURORA1_G > 0.0 ? 0.45 + END_AURORA1_G : 0.0);
-const_not_rt float f_END_AURORA1_B = (0.25 + END_AURORA1_B > 0.0 ? 0.25 + END_AURORA1_B : 0.0);
-const_not_rt float f_END_AURORA2_R = (0.45 + END_AURORA2_R > 0.0 ? 0.45 + END_AURORA2_R : 0.0);
-const_not_rt float f_END_AURORA2_G = (0.3 + END_AURORA2_G > 0.0 ? 0.3 + END_AURORA2_G : 0.0);
-const_not_rt float f_END_AURORA2_B = (0.1 + END_AURORA2_B > 0.0 ? 0.1 + END_AURORA2_B : 0.0);
+const_not_rt float f_END_AURORA1_R = (0.42 + END_AURORA1_R > 0.0 ? 0.42 + END_AURORA1_R : 0.0); // [vanilla-finest] purple End lights (was 0.0)
+const_not_rt float f_END_AURORA1_G = (0.22 + END_AURORA1_G > 0.0 ? 0.22 + END_AURORA1_G : 0.0); // [vanilla-finest] purple End lights (was 0.45)
+const_not_rt float f_END_AURORA1_B = (0.75 + END_AURORA1_B > 0.0 ? 0.75 + END_AURORA1_B : 0.0); // [vanilla-finest] purple End lights (was 0.25)
+const_not_rt float f_END_AURORA2_R = (0.38 + END_AURORA2_R > 0.0 ? 0.38 + END_AURORA2_R : 0.0); // [vanilla-finest] purple End lights (was 0.45)
+const_not_rt float f_END_AURORA2_G = (0.26 + END_AURORA2_G > 0.0 ? 0.26 + END_AURORA2_G : 0.0); // [vanilla-finest] purple End lights (was 0.3)
+const_not_rt float f_END_AURORA2_B = (0.72 + END_AURORA2_B > 0.0 ? 0.72 + END_AURORA2_B : 0.0); // [vanilla-finest] purple End lights (was 0.1)
 const_not_rt float f_WATER_RED = (0.0 - 0.3 + WATER_RED > 0.0 ? 0.0 - 0.3 + WATER_RED : 0.0);
 const_not_rt float f_WATER_GREEN = (0.35 - 0.03 + WATER_GREEN > 0.0 ? 0.35 - 0.03 + WATER_GREEN : 0.0);
 const_not_rt float f_WATER_BLUE = (0.25 - 0.25 + WATER_BLUE > 0.0 ? 0.25 - 0.25 + WATER_BLUE : 0.0);
@@ -433,6 +433,9 @@ const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION 
     uniform sampler3D gaux3;
     uniform sampler2D gaux4;
     uniform sampler2D colortex8;
+    #ifdef CUSTOM_SKYBOXES
+    uniform sampler2D colortex10; // [vanilla-finest]
+    #endif
     #ifdef VOXY
     uniform sampler2D colortex16;
     #endif
@@ -779,6 +782,12 @@ const bool colortex9Clear = false;
 const bool shadowcolor0Clear = false;
 const vec4 colortex0ClearColor = vec4(0,0,0,0);
 const vec4 colortex1ClearColor = vec4(0,0,0,1);
+#ifdef CUSTOM_SKYBOXES
+    // [vanilla-finest] colortex10: how much of Mellow's own sky stays visible behind the custom sky layers
+    // (1 = no skybox drawn here). Written by gbuffers_skytextured, cleared to 1 every frame.
+    const bool colortex10Clear = true;
+    const vec4 colortex10ClearColor = vec4(1,1,1,1);
+#endif
 const float shadowDistanceRenderMul = 1.0;
 const bool shadowHardwareFiltering = true;
 /*
@@ -787,6 +796,7 @@ const int colortex1Format = R11F_G11F_B10F;
 const int colortex2Format = RGBA8;
 const int colortex8Format = R11F_G11F_B10F;
 const int colortex9Format = R11F_G11F_B10F;
+const int colortex10Format = R11F_G11F_B10F;
 const int gaux1Format = R11F_G11F_B10F;
 const int gaux2Format = RG16; 
 */
@@ -998,7 +1008,8 @@ vec3 get_end_sky(vec3 ViewPosN, vec3 PlayerPosN) {
 
     vec3 Final = SkyT + SkyG * (fogify(upDot + 0.2, 0.05)); 
 
-    Final *= 1 - fogify(max(upDot + 0.2, 0), 0.02); // Void at the bottom
+    // [vanilla-finest] no black void at the bottom: the End sky is the same purple all round (was:
+    // Final *= 1 - fogify(max(upDot + 0.2, 0), 0.02); // Void at the bottom)
 
     return Final;
 }
@@ -1296,6 +1307,16 @@ vec3 get_lava_fog(float dist, vec3 color) {
     }
     return color;
 }
+#ifdef CUSTOM_SKYBOXES
+// [vanilla-finest] How much of Mellow's own sky is visible in this direction: 1 where no custom sky layer was drawn,
+// 0 behind an opaque skybox. The sky is drawn before the terrain, so this is also known behind blocks.
+vec3 own_sky_visible_rgb() {
+    return clamp(texelFetch(colortex10, ivec2(gl_FragCoord.xy), 0).rgb, 0.0, 1.0);
+}
+float own_sky_visible() {
+    return dot(own_sky_visible_rgb(), vec3(1.0 / 3.0));
+}
+#endif
 vec3 get_border_fog(float Dist, vec3 Color, vec3 SkyColor) {
     #ifdef DIMENSION_NETHER
         const int Falloff = max(0, BORDER_FOG_FALLOFF - 2);
@@ -1321,6 +1342,7 @@ vec3 get_blindness_fog(float Dist, vec3 Color) {
     return Color * (1 - Dist);
 }
 vec3 get_end_fog(float Dist, vec3 Color, float Depth, vec3 PlayerPos) {
+    if(Depth >= 1) return Color; // [vanilla-finest] the sky (also custom skyboxes) keeps its colour below the horizon
     if(Dist >= furthest) {
         PlayerPos = normalize(PlayerPos) * furthest;
     }
@@ -1332,6 +1354,9 @@ vec3 get_end_fog(float Dist, vec3 Color, float Depth, vec3 PlayerPos) {
     float HeightFalloff = 1 - smoothstep(HeightLower, HeightLower + 10, WorldHeight);
 
     float Factor = Dist * HeightFalloff;
+    #ifdef CUSTOM_SKYBOXES
+        Factor *= own_sky_visible(); // [vanilla-finest] no fade to black where a skybox shows below the islands instead of a void
+    #endif
     return Color * (1 - Factor);
 }
 float get_shadowing(vec3 ScreenPos, vec3 LightPos, float Dither, bool IsDH) {
@@ -1420,8 +1445,13 @@ vec3 get_fog_main(vec3 ScreenPos, vec3 PlayerPos, vec3 Color, float Depth, vec3 
     float Dist = length(PlayerPos);
 
     if (Depth < 1) {
-        #if defined BORDER_FOG && !defined CUSTOM_SKYBOXES
-            Color.rgb = get_border_fog(Dist, Color.rgb, SkyColor);
+        #ifdef BORDER_FOG
+            #ifdef CUSTOM_SKYBOXES
+                // [vanilla-finest] blocks fade into Mellow's own sky only as far as that sky is visible behind them
+                Color.rgb = mix(Color.rgb, get_border_fog(Dist, Color.rgb, SkyColor), own_sky_visible());
+            #else
+                Color.rgb = get_border_fog(Dist, Color.rgb, SkyColor);
+            #endif
         #endif
     }
 
@@ -1567,6 +1597,43 @@ void main() {
                 #endif
                 Color.rgb += SkyObjColor;
             }
+        #else
+            // [vanilla-finest] Custom sky layers (drawn by gbuffers_skytextured) and Mellow's own sky together:
+            // every blend mode is "new = layer + old * kept", so the picture is "layers + own sky * kept", where
+            // "kept" (colortex10) is 1 wherever no skybox was drawn. Without a skybox this is the same sky as with
+            // Custom Skyboxes off; behind an opaque skybox nothing of Mellow's sky, stars or clouds is left.
+            vec3 OwnSkyVisible = own_sky_visible_rgb();
+            float OwnSkyVisibleAvg = dot(OwnSkyVisible, vec3(1.0 / 3.0));
+
+            // [vanilla-finest] Mellow 3.5.1 darkens stars, clouds and aurora underground in the Overworld; same here
+            float SkyObjDarkening = 1.0;
+            #if (defined UNDERGROUND_SKY_DARKENING) && (defined DIMENSION_OVERWORLD)
+                SkyObjDarkening = get_sky_darkening(ViewPosN);
+            #endif
+
+            vec3 OwnSky = SkyColor;
+            if (PlayerPos.y > 0) {
+                #ifdef SHADER_STARS
+                    #if defined DIMENSION_OVERWORLD || defined DIMENSION_END
+                        OwnSky += get_stars(PlayerPos) * SkyObjDarkening;
+                    #endif
+                #endif
+            }
+            Color.rgb += OwnSky * OwnSkyVisible;
+
+            #ifdef DIMENSION_OVERWORLD
+                #ifdef ROUND_SUN
+                    Color.rgb += round_sun(VdotL, ViewPosN); // also in front of a skybox, like the vanilla sun and moon
+                #endif
+                if (PlayerPos.y > 0 && OwnSkyVisibleAvg > 0.001) {
+                    vec3 WithClouds = get_clouds(ViewPosN, PlayerPos, PlayerPosN, SunGlare, Color.rgb, Dither);
+                    #ifdef AURORA_BOREALIS
+                        WithClouds += get_aurora(PlayerPosN, Dither);
+                    #endif
+                    WithClouds = Color.rgb + (WithClouds - Color.rgb) * SkyObjDarkening;
+                    Color.rgb = mix(Color.rgb, WithClouds, OwnSkyVisibleAvg);
+                }
+            #endif
         #endif
     }
     
@@ -1590,7 +1657,8 @@ void main() {
     }
 
     #ifdef VOXY
-        if(texture(depthtex1, texcoord).r >= 1) {
+        // [voxy-fix] tolerate rounding of the reverse-Z far plane (1 - 0) after Iris's depth inversion
+        if(texture(depthtex1, texcoord).r >= 0.99999) {
             vec4 VxData = texture(colortex16, texcoord);
             Color.rgb = mix(Color.rgb, VxData.rgb, VxData.a);
         }

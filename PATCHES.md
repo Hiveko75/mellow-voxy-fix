@@ -1,0 +1,142 @@
+# Mellow v3.5.1 Fix — Voxy fixes for Mellow 3.5.1 (MC 26.2 / 26.3)
+
+A fix proposal for [Mellow](https://modrinth.com/shader/mellow) by TheCMK, built on the
+Mellow v3.5.1 Modrinth release (11 December 2026; the fixes were first made on 3.5). It fixes the crash and rendering problems with Voxy on
+Minecraft 26.3. This is not an official Mellow release and is not affiliated with or
+endorsed by TheCMK; the original license files are kept unchanged.
+
+- The first commit is the unmodified 3.5 release; the `upstream-3.5.1` branch adds the unmodified 3.5.1
+  release on top of it, and `main` merges our changes into that. `git diff upstream-3.5.1 main` shows
+  exactly what changed.
+- Every change is marked `[voxy-fix]` in the shader files.
+- The changes were made on the Modrinth release (optimized files), not on the
+  [Codeberg source](https://codeberg.org/TheCMK/mellow-shader); upstream would need to
+  apply them there.
+
+The fixes were tested in game on Mellow 3.5 with Minecraft 26.3, Fabric, Iris 1.11.7, Sodium 0.9.3-beta.1,
+Voxy 0.2.20-beta and an NVIDIA RTX 5090 (driver 621.24): no crash, Voxy LODs render
+with shading, translucent LOD water and glass work, and no compiler output in chat.
+Change 5 was found on Minecraft 26.2 (Iris 1.11.2, Sodium 0.9.1, Voxy 0.2.19-beta) and applies on
+every version (on 26.3 the buffer is already cleared, so nothing changes there).
+An earlier 26.2 Voxy depth fix (made for Iris 1.11.4) was removed: with Iris 1.11.2, which the 26.2
+pack uses, Voxy works with the unchanged code.
+
+Moving to 3.5.1 (not yet tested in game): every change below was carried over unchanged. A comparison of
+the preprocessed programs (Overworld, Nether and End; the Voxy programs; Iris 1.11.x and 1.12.x paths) shows
+the same differences against 3.5.1 as against 3.5. Mellow 3.5.1 lists "Voxy for 26.3 and 26.2 is broken"
+as a known issue; whether that is the crash fixed here has to be checked in game.
+
+## Changes
+
+1. **Crash when enabling Mellow with Voxy** — `program/voxy.json`,
+   `voxy_terrain.glsl`, `voxy_water.glsl`.
+   `colortex8` is mapped to `minecraft:textures/environment/clouds.png` and was listed
+   in the Voxy samplers. Iris loads `minecraft:` textures lazily, so Voxy's first bind
+   uploaded it while Sodium's terrain render pass was open, which 26.3 forbids:
+   `IllegalStateException: Close the existing render pass before performing
+   additional commands` ("Uploading texture"). `colortex8` is no longer bound for Voxy,
+   and the blocky-cloud function returns no clouds in the Voxy pass. Side effect: with
+   Cloud Style = Blocky, clouds are not drawn in LOD reflections/fog.
+
+2. **Compile error with Water Texture Mode 2** — `voxy_water.glsl`.
+   The Voxy translucent shader used an undefined `TweakedLM`
+   (`error C1503: undefined variable "TweakedLM"`), so Voxy fell back to its unshaded
+   pipeline. Now matches `gbuffers_water`: plain water colour, lit once by
+   `tweak_lightmap`.
+
+3. **`"texcoord" might be used before being initialized`** — `voxy_terrain.glsl`,
+   `voxy_water.glsl`.
+   `dCoordx`/`dCoordy` were global initializers taking `dFdx(texcoord)` before Voxy
+   sets `texcoord`; NVIDIA warns and Voxy posts compiler output to chat. They are now
+   zero gradients: Voxy exits helper invocations before the patch runs, so derivatives
+   there aren't valid anyway.
+
+4. **Translucent Voxy pass depth reads** — `voxy_water.glsl`, `deferred1.fsh`.
+   - `dhDepthTex0` now maps to `vxDepthTexOpaque` instead of `vxDepthTexTrans`, which
+     is the depth attachment of the pass being drawn (a GPU feedback loop).
+   - Inside the Voxy pass, `depthtex1` is redirected to `depthtex0` and `USE_LQ_DEPTH`
+     (gaux2) is disabled: Voxy draws at the end of Sodium's cutout pass, before Iris
+     copies `depthtex1` and before `deferred` writes gaux2, so both held last frame's
+     data.
+   - The LOD-translucent overlay test in `deferred1` is relaxed from `depthtex1 >= 1`
+     to `>= 0.99999`, so the reverse-Z far plane still counts as sky after Iris inverts
+     it.
+
+5. **Flashing sky without Voxy on Minecraft 26.2** — new `prepare` program (`program/prepare.vsh`,
+   `program/prepare.fsh` and the `world*/prepare.*` includes).
+   Mellow draws its sky in `deferred1` on top of what the sky programs left in `colortex0` (the
+   vanilla sun and moon). On 26.2 with Iris 1.11.2 and Voxy switched off, `colortex0` still held the
+   previous frame's picture every other frame, although the pack asks for it to be cleared
+   (`colortex0Clear = true`). The sky, stars, sun and moon were then added twice on those frames, so
+   the whole sky flashed, most visibly at night. Found with debug views: the sky mask, the sky
+   colour and the stars on their own were steady, only `colortex0` before `deferred1` alternated
+   (the sun's glow doubled, and a moon drawn without blending showed as a darker square in the
+   bright frames). A full-screen `prepare` pass, which Iris runs after the shadow pass and before the
+   sky, now writes 0 to `colortex0`. Confirmed in game on 26.2 (Iris 1.11.2, Sodium 0.9.1, Voxy
+   0.2.19 installed but off): the flashing is gone. It costs one cheap full-screen pass and changes
+   nothing where the buffer was already cleared.
+
+## Look changes for Vanilla Finest
+
+Not fixes; marked `[vanilla-finest]` in the shader files.
+
+- **End sky without the black void below the horizon** — `global/atmosphere/sky.glsl` and its copies in
+  `deferred1.fsh`, `gbuffers_water.fsh`, `dh_water.fsh`, `voxy_water.glsl`. Mellow's End sky is a dark
+  purple (colour scheme 1: 0.15, 0.10, 0.20, about `#261A33`, from the End sky settings) with the End
+  lights above it, and darkened to black below 0.2 under the horizon ("Void at the bottom"). That
+  darkening is left out, so the lower half has the same purple as the top.
+- **End fog leaves the sky alone** — `global/atmosphere/fog.glsl` and its copies in `deferred1.fsh`,
+  `gbuffers_water.fsh`, `dh_water.fsh`, `voxy_water.glsl`. The End fog darkens everything below height 30 (+10)
+  towards the void; for the sky it took the direction below the horizon as a low height and painted the lower
+  half black, also over a custom skybox (Skyboxify's End sky with Custom Skyboxes on). Sky pixels (depth 1) now
+  keep their colour; blocks below the islands still fade into the void as before.
+- **Custom Skyboxes together with Mellow's own sky** — `gbuffers_skytextured.fsh`, `deferred1.fsh`, the water
+  programs (`gbuffers_water.fsh`, `dh_water.fsh`, `voxy_water.glsl`, `voxy.json`), `global/atmosphere/fog.glsl`,
+  `shaders.properties`, `lang/en_US.lang`. With the option on, Mellow drew no sky of its own in any dimension, so
+  the Overworld showed a flat brown sky when the resource packs only have an End skybox. A shader can't ask
+  whether a pack has a skybox, but it can see where one is drawn: every sky layer that isn't the sun or the moon
+  (render stage) also writes into a new buffer, `colortex10`, how much of the picture behind it stays visible.
+  The value comes from the layer's blend mode (`blendFunc`: alpha, add, screen, multiply… are all
+  "new = layer + old × kept") and is multiplied up over the layers (`blend.gbuffers_skytextured.colortex10`);
+  the buffer is cleared to 1. `deferred1` then draws "layers + own sky × kept": where no skybox is drawn the sky,
+  stars, clouds, aurora and border fog are the same as with the option off, behind an opaque skybox nothing of
+  them is left, and see-through or additive layers (a star layer over the sky) blend with Mellow's sky. The sun
+  and the moon keep their normal brightness (Skybox Brightness only applies to the skybox layers) and, with
+  Round Sun on, the round ones are drawn in front of the skybox too. Not in the Nether (upstream never has the
+  option there).
+- **End fog follows the skybox** — `get_end_fog` in `global/atmosphere/fog.glsl` and its copies. The fade to
+  black below the islands is scaled by the same `colortex10` value: none where a skybox shows below the islands
+  instead of a void, the normal fade where no skybox is drawn.
+- **Purple End lights** — `lib/light_colors.glsl` (since 3.5.1; it was `lib/colors.glsl`) and its copies in `deferred1.fsh`, `gbuffers_water.fsh`,
+  `dh_water.fsh`, `voxy_water.glsl`. The two moving End lights were green (0.0, 0.45, 0.25) and orange
+  (0.45, 0.3, 0.1), which mixed into rainbow-like bands. They are now two close shades of violet,
+  (0.42, 0.22, 0.75) and (0.38, 0.26, 0.72), the hue of Complementary's End beams (its beam colour is the cube
+  of its End light colour 0.68, 0.51, 1.07). Changed in colour schemes Default, Vanilla+, Choc v7, Winter and
+  Choc v9; Visually Vibrant already had its own purple and magenta and is unchanged. These are only the
+  defaults: the End colour sliders ("Aurora 1 / 2") still shift them.
+- **Underground sky darkening with Custom Skyboxes** — `deferred1.fsh`. Mellow 3.5.1 darkens the sky, stars,
+  clouds and aurora when the player is underground in the Overworld (Underground Sky Darkening). The sky colour
+  is darkened in the shared sky code, so it already worked with our Custom Skyboxes path; stars, clouds and
+  aurora are now darkened there too, the same way as without Custom Skyboxes. Skybox layers from resource
+  packs are not darkened (upstream does not darken them either).
+
+## Translations
+
+- `shaders/lang/hu_HU.lang`: Hungarian settings menu (all 326 texts of `en_US.lang`: setting
+  names, values and tooltips), made for the Vanilla Finest modpacks. Not a shader change; it can go
+  into the official Mellow as it is.
+
+## Building
+
+GitHub Actions packages the pack when the workflow is started by hand (Actions → Build
+shader pack → Run workflow; artifact **Mellow v3.5.1 Fix**, which is the shader pack itself).
+Pushing a `v*` tag also builds it and attaches it to a release.
+
+## Notes outside the pack
+
+- 26.2+ uses reverse-Z depth. Voxy 0.2.20 compiles the `voxy.json` patches itself and
+  converts them for reverse-Z; it needs exactly Iris 1.11.7 (its changelog says it
+  breaks with Iris 1.12+).
+- Better Clouds 1.15.x ships its Voxy depth support switched off
+  (`ModLoaded.VOXY = false`), so with shaders its clouds draw in front of Voxy terrain.
+  That is a Better Clouds issue, not Mellow's.

@@ -1231,7 +1231,10 @@ void init_colors() {
         TBN = tbnNormal(player_view(normal, true));
     }
 #endif
-vec2 dCoordx = dFdx(texcoord), dCoordy = dFdy(texcoord);
+// [voxy-fix] A global initializer runs before map_voxy_param_to_varying() sets texcoord, so this read
+// an uninitialized value (NVIDIA prints "texcoord might be used before being initialized" to chat).
+// The result was always a zero gradient; keep that behaviour explicitly.
+vec2 dCoordx = vec2(0.0), dCoordy = vec2(0.0);
 float fogify(float x, float w) {
     return w / (x * x + w);
 }
@@ -1583,10 +1586,20 @@ vec4 get_clouds_volumetric(vec3 ViewPosN, vec3 PlayerPosN, vec3 SunGlare, float 
 }
 #ifdef DEFERRED
     #define BLOCKY_CLOUD_TEXTURE colortex3
+#elif defined VOXY_TERRAIN
+    // [voxy-fix] colortex8 is minecraft:textures/environment/clouds.png, which Iris loads lazily.
+    // Binding it from Voxy happens inside an open render pass and crashes 26.3
+    // (Close the existing render pass before performing additional commands).
+    // Not bound for Voxy any more; blocky clouds are skipped in LOD reflections/fog.
+    #define VOXY_NO_BLOCKY_CLOUDS
+    #define BLOCKY_CLOUD_TEXTURE noisetex
 #else
     #define BLOCKY_CLOUD_TEXTURE colortex8
 #endif
 vec4 get_clouds_blocky_volumetric(vec3 ViewPosN, vec3 PlayerPosN, vec3 SunGlare, float Dither, const bool IsSecondLayer) {
+    #ifdef VOXY_NO_BLOCKY_CLOUDS
+        return vec4(0, 0, 0, 1);
+    #endif
     float PLANE_TOP = !IsSecondLayer ? 110.0 : 510;
     float PLANE_BOTTOM = !IsSecondLayer ? 100.0 : 500;
     float CLOUD_SIZE = !IsSecondLayer ? 0.00025 : 0.0001;

@@ -13,6 +13,13 @@ vec3 get_lava_fog(float dist, vec3 color) {
     return color;
 }
 
+#ifdef CUSTOM_SKYBOXES
+// [vanilla-finest] How much of Mellow's own sky is visible in this direction: 1 where no custom sky layer was drawn,
+// 0 behind an opaque skybox (colortex10, written by gbuffers_skytextured before the terrain is drawn).
+float own_sky_visible() {
+    return dot(clamp(texelFetch(colortex10, ivec2(gl_FragCoord.xy), 0).rgb, 0.0, 1.0), vec3(1.0 / 3.0));
+}
+#endif
 vec3 get_border_fog(float Dist, vec3 Color, vec3 SkyColor) {
     #ifdef DIMENSION_NETHER
         const int Falloff = max(0, BORDER_FOG_FALLOFF - 2);
@@ -40,6 +47,7 @@ vec3 get_blindness_fog(float Dist, vec3 Color) {
 }
 
 vec3 get_end_fog(float Dist, vec3 Color, float Depth, vec3 PlayerPos) {
+    if(Depth >= 1) return Color; // [vanilla-finest] the sky (also custom skyboxes) keeps its colour below the horizon
     if(Dist >= furthest) {
         PlayerPos = normalize(PlayerPos) * furthest;
     }
@@ -51,6 +59,9 @@ vec3 get_end_fog(float Dist, vec3 Color, float Depth, vec3 PlayerPos) {
     float HeightFalloff = 1 - smoothstep(HeightLower, HeightLower + 10, WorldHeight);
 
     float Factor = Dist * HeightFalloff;
+    #ifdef CUSTOM_SKYBOXES
+        Factor *= own_sky_visible(); // [vanilla-finest] no fade to black where a skybox shows below the islands instead of a void
+    #endif
     return Color * (1 - Factor);
 }
 
@@ -145,8 +156,13 @@ vec3 get_fog_main(vec3 ScreenPos, vec3 PlayerPos, vec3 Color, float Depth, vec3 
     float Dist = length(PlayerPos);
 
     if (Depth < 1) {
-        #if defined BORDER_FOG && !defined CUSTOM_SKYBOXES
-            Color.rgb = get_border_fog(Dist, Color.rgb, SkyColor);
+        #ifdef BORDER_FOG
+            #ifdef CUSTOM_SKYBOXES
+                // [vanilla-finest] blocks fade into Mellow's own sky only as far as that sky is visible behind them
+                Color.rgb = mix(Color.rgb, get_border_fog(Dist, Color.rgb, SkyColor), own_sky_visible());
+            #else
+                Color.rgb = get_border_fog(Dist, Color.rgb, SkyColor);
+            #endif
         #endif
     }
 
