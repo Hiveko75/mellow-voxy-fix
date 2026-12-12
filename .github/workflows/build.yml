@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: 'Release tag to publish from this run (v3.5.1-fix; any other release is removed); empty = build only'
+        description: 'Release tag to publish from this run (v3.5.1-fix; earlier releases are kept); empty = build only'
         required: false
         default: ''
 
@@ -53,8 +53,8 @@ jobs:
         with:
           files: "Mellow v3.5.1 Fix.zip"
 
-      # A new tag makes a new release. An existing one is updated in place (there is only one Mellow
-      # v3.5.1 Fix release): its tag moves to this commit and the zip is replaced.
+      # A new tag makes a new release. An existing one is updated in place: its tag moves to this commit
+      # and the zip is replaced. Releases of other tags are never touched.
       - name: Publish release (manual run with a release tag)
         if: inputs.release != ''
         env:
@@ -69,10 +69,4 @@ jobs:
             gh release create "$TAG" "Mellow v3.5.1 Fix.zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Mellow v3.5.1 Fix ($TAG)" --notes "Mellow 3.5.1 by TheCMK with fixes for Voxy on Minecraft 26.3 and the flashing sky on 26.2 (see PATCHES.md), and a Hungarian settings menu. Not an official Mellow release."
           fi
-          # Only one release is kept: every other release (and its tag) is removed.
-          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' | while read -r other; do
-            if [ "$other" != "$TAG" ]; then
-              echo "Removing release $other"
-              gh release delete "$other" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
-            fi
-          done
+          # Earlier releases (v3.5-fix and older) stay: released modpacks on Modrinth download their zip.
