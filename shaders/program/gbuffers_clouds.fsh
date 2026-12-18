@@ -167,6 +167,8 @@
 #define GODRAYS_QUALITY 4 // [2 3 4 5 6 7 8]
 //#define HANDHELD_LIGHTS
 #define MOON_PHASE_INFLUENCE 0.3 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
+#define VF_MOON_CLOUDS // [vanilla-finest] Vanilla cloud style: clouds lit by the moon, brightest around it
+#define VF_MOON_CLOUD_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0 3.0]
 //#define SSAO
 #define SSAO_STRENGTH 0.3 // [0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75]
 #define SSAO_SCALE 0.5 // [0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75]
@@ -405,6 +407,8 @@ vec3 view_player(vec3 x, bool IsDH) {
     in vec4 glcolor;
     in vec3 ViewPos;
     flat in vec3 SKY_GROUND;
+    flat in vec3 VfMoonLight; // [vanilla-finest]
+    uniform vec3 shadowLightPosition; // [vanilla-finest]
     
 #else
     vec2 texcoord = vec2(0);
@@ -457,7 +461,23 @@ void main() {
 			discard;
 		}
 		
-		Color.rgb = ( Color.rgb * (Color.rgb * (Color.rgb * 0.305306011 + 0.682171111) + 0.012522878) ) * SKY_GROUND * 1.5;
+		Color.rgb = ( Color.rgb * (Color.rgb * (Color.rgb * 0.305306011 + 0.682171111) + 0.012522878) );
+		#ifdef VF_MOON_CLOUDS
+			// [vanilla-finest] Forward scattering towards the moon, with the phase function and g = 0.7 that Mellow's own
+			// clouds use (clouds.glsl), but without their constant floor, so clouds away from the moon keep their colour.
+			vec3 VfMoonAdd;
+			{
+				const float VfG = 0.7;
+				const float VfG2 = VfG * VfG;
+				float VfCos = dot(normalize(ViewPos), normalize(shadowLightPosition));
+				float VfPhase = 1.5 * ((1 - VfG2) / (2 + VfG2)) * ((1 + VfCos * VfCos) / (1 + VfG2 - 2 * VfG * VfCos)) + VfG * VfCos;
+				VfPhase = max(VfPhase / (4.0 * 3.1415926535897), 0.0) * 1.5;
+				VfMoonAdd = Color.rgb * VfMoonLight * VfPhase * VF_MOON_CLOUD_STRENGTH;
+			}
+			Color.rgb = Color.rgb * SKY_GROUND * 1.5 + VfMoonAdd;
+		#else
+			Color.rgb *= SKY_GROUND * 1.5;
+		#endif
 
 		#ifdef BORDER_FOG
 			// No need to do length() here
