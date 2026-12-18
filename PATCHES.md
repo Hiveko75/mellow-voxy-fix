@@ -143,14 +143,17 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   difference. New option in the Clouds menu: Atmosphere Clouds (on by default; off gives Mellow's own vanilla
   clouds). The old options Sun and Moon on Clouds, Sunlight on Clouds and Moonlight on Clouds are gone.
 
-- **Sunrise and sunset follow the sun** — `shaders.properties` (the `dayStrength`, `sunsetStrength`, `nightStrength`
-  and `sunriseStrength` uniforms). Mellow fades between day, sunset, night and sunrise around ticks 0 and 12000,
-  where the sun is still about 12 degrees above the horizon, so its sunset colours peaked about 800 ticks before
-  the sun went down and its sunrise colours about 800 ticks after it came up. The game's sun (26.4's `day`
-  timeline, and the older curve Mellow's `sunAngleAtHome` uses, worked out to match within 3 ticks) crosses the
-  horizon at 23215 and 12785. The time used for these four values is now stretched so that those two ticks fall on
-  0 and 12000; the fades keep their shape, so sunset is now strongest when the sun is at the horizon, full night
-  comes at about 14500 instead of 14000, and full day at about 1500 instead of 2000. The sun's own position is unchanged.
+- **Sunrise and sunset follow the game's day timeline** — `shaders.properties` (the `dayStrength`, `sunsetStrength`,
+  `nightStrength` and `sunriseStrength` uniforms). Mellow fades between day, sunset, night and sunrise over 4000
+  ticks around ticks 12000 and 0, where the sun is still about 12 degrees above the horizon. The game's sky, fog and
+  cloud colours (`data/minecraft/timeline/day.json`, the same in 26.3 and 26.4) fade from day to night between ticks
+  11867 and 13670 and back between 22330 and 133, centred on the sun crossing the horizon at about 12785 and 23215.
+  In Hiveko's videos of 18 Dec (26.4, Atmospherics clouds) Mellow's sky was already warm at 11000 while the clouds
+  were still day clouds, still half sunset when the sun had set, still night at 22350 while the clouds were pink,
+  and still orange long after the clouds were blue again. The time used for these four values is now mapped piece
+  by piece (133 to 2000, 11867 to 10000, 12768 to 12000, 13670 to 14000, 22330 to 22000, 23231 to 0), so Mellow's
+  fades start, peak and end where the game's do. The sun's own position is unchanged (Mellow's `sunAngleAtHome`
+  follows the game's sun within 3 ticks).
 
 ## Translations
 
