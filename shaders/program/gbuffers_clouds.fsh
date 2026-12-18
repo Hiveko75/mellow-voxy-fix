@@ -474,7 +474,15 @@ void main() {
 				float VfCos = dot(normalize(ViewPos), normalize(shadowLightPosition));
 				float VfPhase = 1.5 * ((1 - VfG2) / (2 + VfG2)) * ((1 + VfCos * VfCos) / (1 + VfG2 - 2 * VfG * VfCos)) + VfG * VfCos;
 				VfPhase = max(VfPhase / (4.0 * 3.1415926535897), 0.0) * 1.5;
-				VfLightAdd = Color.rgb * VfCloudLight * VfPhase * mix(VF_CLOUD_SUN_STRENGTH, VF_CLOUD_MOON_STRENGTH, VfIsNight);
+				// The game's cloud colour is darkened at night (multiplied by #191926 in the day timeline), and the face shading
+				// is baked into it, so the lit colour is rebuilt from the face alone: the game's own shading (top 1.0, bottom
+				// 0.7, north/south 0.8, west/east 0.9) on its white clouds. The face is found from the slope of the position.
+				vec3 VfN = cross(dFdx(PlayerPos), dFdy(PlayerPos));
+				if(dot(VfN, PlayerPos) > 0) VfN = -VfN;
+				vec3 VfA = abs(VfN);
+				float VfShade = VfA.y > max(VfA.x, VfA.z) ? (VfN.y > 0 ? 1.0 : 0.7) : (VfA.z > VfA.x ? 0.8 : 0.9);
+				VfShade = VfShade * (VfShade * (VfShade * 0.305306011 + 0.682171111) + 0.012522878);
+				VfLightAdd = VfShade * VfCloudLight * VfPhase * mix(VF_CLOUD_SUN_STRENGTH, VF_CLOUD_MOON_STRENGTH, VfIsNight);
 			}
 			Color.rgb = Color.rgb * SKY_GROUND * 1.5 + VfLightAdd;
 		#else

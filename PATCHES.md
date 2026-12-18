@@ -125,7 +125,11 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   phase function (`xlf_phase`, g = 0.7, in `global/atmosphere/clouds.glsl`). The vanilla style now gets the same:
   the vertex shader passes on Mellow's direct light (`SUN_DIRECT`: the sun's colour by day, sunrise and sunset
   included, the moon's colour and phase at night, darkened by rain and thunder, faded near the horizon), and the
-  fragment shader adds cloud colour × that light × the phase towards `shadowLightPosition`. The constant floor of
+  fragment shader adds that light × the phase towards `shadowLightPosition` × the face's shading.
+  The game's own cloud colour can't be used for this: at night the day timeline multiplies it by `#191926`, so
+  light scaled by it stayed invisible (first test build, 18 Dec). The face is found from the slope of the position
+  (`dFdx`/`dFdy`) and gets the game's shading for it (top 1.0, bottom 0.7, north and south 0.8, west and east 0.9,
+  `core/clouds.vsh`) on white. The constant floor of
   the phase (1/π in Mellow's clouds) is left out, so clouds far from the sun or moon keep almost their old colour
   and the light gathers around them. Only in the Overworld. New options in the Clouds menu: Sun and Moon on
   Clouds (on by default), Sunlight on Clouds and Moonlight on Clouds (strength 0 to 3, default 1; 0 turns that
