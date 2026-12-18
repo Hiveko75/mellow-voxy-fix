@@ -143,6 +143,15 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   difference. New option in the Clouds menu: Atmosphere Clouds (on by default; off gives Mellow's own vanilla
   clouds). The old options Sun and Moon on Clouds, Sunlight on Clouds and Moonlight on Clouds are gone.
 
+- **Sunrise and sunset follow the sun** — `shaders.properties` (the `dayStrength`, `sunsetStrength`, `nightStrength`
+  and `sunriseStrength` uniforms). Mellow fades between day, sunset, night and sunrise around ticks 0 and 12000,
+  where the sun is still about 12 degrees above the horizon, so its sunset colours peaked about 800 ticks before
+  the sun went down and its sunrise colours about 800 ticks after it came up. The game's sun (26.4's `day`
+  timeline, and the older curve Mellow's `sunAngleAtHome` uses, worked out to match within 3 ticks) crosses the
+  horizon at 23215 and 12785. The time used for these four values is now stretched so that those two ticks fall on
+  0 and 12000; the fades keep their shape, so sunset is now strongest when the sun is at the horizon, and full night
+  comes at about 15000 instead of 14000. The sun's own position is unchanged.
+
 ## Translations
 
 - `shaders/lang/hu_HU.lang`: Hungarian settings menu (all 326 texts of `en_US.lang`: setting
