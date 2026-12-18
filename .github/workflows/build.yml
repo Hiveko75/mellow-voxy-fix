@@ -25,7 +25,7 @@ jobs:
       - name: Stage pack files
         run: |
           mkdir -p pack
-          cp -r shaders LICENSE LICENSE-APACHE "read before you edit.txt" PATCHES.md pack/
+          cp -r shaders LICENSE LICENSE-APACHE LICENSE-Fluffy-Fancy-Clouds.txt "read before you edit.txt" PATCHES.md pack/
 
       # GitHub always zips artifacts on download, so upload the unpacked folder:
       # the downloaded "Mellow v3.5.1 Fix.zip" is then the shader pack itself

@@ -680,15 +680,13 @@ vec3 get_min_light() {
 }
 #ifndef VOXY_TERRAIN
     flat out vec3 SUN_DIRECT;
-    flat out vec3 VfCloudLight; // [vanilla-finest] direct sun or moon light for the vanilla clouds
-    flat out float VfIsNight; // [vanilla-finest] 1 while the moon is the light source
+    flat out vec3 VfFaceNormal; // [vanilla-finest] the cloud face's direction, for the Atmosphere cloud look
     out vec3 SUN_AMBIENT;
     flat out vec3 SKY_TOP;
     flat out vec3 SKY_GROUND;
 #else
     vec3 SUN_DIRECT;
-    vec3 VfCloudLight; // [vanilla-finest]
-    float VfIsNight; // [vanilla-finest]
+    vec3 VfFaceNormal; // [vanilla-finest]
     vec3 SUN_AMBIENT;
     vec3 SKY_TOP;
     vec3 SKY_GROUND;
@@ -775,15 +773,9 @@ out vec4 glcolor;
 void main() {
 	gl_Position = ftransform();
 	init_colors();
-	// [vanilla-finest] SUN_DIRECT is the sun's light by day and the moon's at night (colour, moon phase, rain and
-	// thunder darkening, fade near the horizon); passed on for the vanilla clouds.
-	#ifdef DIMENSION_OVERWORLD
-		VfCloudLight = SUN_DIRECT;
-		VfIsNight = sin(sunAngleAtHome * PI * 2) < 0 ? 1.0 : 0.0;
-	#else
-		VfCloudLight = vec3(0);
-		VfIsNight = 0.0;
-	#endif
+	// [vanilla-finest] Iris draws the game's clouds from the game's own face list and hands over the face's direction
+	// as gl_Normal (bottom, top, north, south, west, east, as in the game's core/clouds.vsh).
+	VfFaceNormal = gl_Normal;
 	texcoord = get_texcoord(gl_TextureMatrix[0], gl_MultiTexCoord0);
 	glcolor = gl_Color;
 	#if TAA_MODE >= 2

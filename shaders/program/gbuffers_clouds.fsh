@@ -167,9 +167,7 @@
 #define GODRAYS_QUALITY 4 // [2 3 4 5 6 7 8]
 //#define HANDHELD_LIGHTS
 #define MOON_PHASE_INFLUENCE 0.3 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
-#define VF_CLOUD_LIGHT // [vanilla-finest] Vanilla cloud style: clouds lit by the sun and the moon, brightest around them
-#define VF_CLOUD_SUN_STRENGTH 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 3.0]
-#define VF_CLOUD_MOON_STRENGTH 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 3.0]
+#define VF_ATMOSPHERE_CLOUDS // [vanilla-finest] Vanilla cloud style: the cloud look of the Vanilla Finest Atmosphere resource pack
 //#define SSAO
 #define SSAO_STRENGTH 0.3 // [0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75]
 #define SSAO_SCALE 0.5 // [0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75]
@@ -408,14 +406,13 @@ vec3 view_player(vec3 x, bool IsDH) {
     in vec4 glcolor;
     in vec3 ViewPos;
     flat in vec3 SKY_GROUND;
-    flat in vec3 VfCloudLight; // [vanilla-finest]
-    flat in float VfIsNight; // [vanilla-finest]
-    uniform vec3 shadowLightPosition; // [vanilla-finest]
+    flat in vec3 VfFaceNormal; // [vanilla-finest]
     
 #else
     vec2 texcoord = vec2(0);
     vec4 glcolor = vec4(0);
     vec3 ViewPos = vec3(0);
+    vec3 VfFaceNormal = vec3(0); // [vanilla-finest]
 #ifndef VOXY_TERRAIN
     flat out vec3 SKY_GROUND;
 #else
@@ -434,6 +431,162 @@ float get_sky_darkening(vec3 ViewPosN) {
 #endif
 #if (defined PBR_POM) && (defined PBR_NORMAL)
 #endif
+#ifdef VF_ATMOSPHERE_CLOUDS
+// [vanilla-finest] The cloud look of the Vanilla Finest Atmosphere resource pack (its core/clouds.vsh and clouds.fsh,
+// include/fluffy_soft_edges.glsl and include/atmosphere_cloud_light.glsl, 18 Dec), for the vanilla cloud style.
+// The colour steps come from Fluffy Fancy Clouds - Thinner by Water_puddle (MIT, see LICENSE-Fluffy-Fancy-Clouds.txt).
+// The pack's shader works on the colour the game puts on the screen; Mellow works in linear light before its
+// exposure and tone mapping. So the result is turned back through those steps (see vf_display_to_mellow).
+uniform vec3 fogColor;
+uniform vec3 sunPosition;
+uniform float cloudHeight;
+uniform int worldDay;
+uniform float rainStrength;
+uniform float thunderStrength;
+
+// Soft edges (fluffy_soft_edges.glsl): side walls fade when seen almost edge-on.
+const float VF_SOFT_GRAZING = 0.8;
+const float VF_SOFT_VERTICAL = 0.0;
+const float VF_SOFT_BAND = 0.35;
+float vf_soft_edges(vec3 faceNormal, float faceY, vec3 toCloud) {
+    if (abs(faceNormal.y) > 0.5) {
+        return 1.0;
+    }
+    float facing = abs(dot(faceNormal, normalize(toCloud)));
+    float grazing = mix(1.0 - VF_SOFT_GRAZING, 1.0, smoothstep(0.0, 0.35, facing));
+    float h = clamp(faceY, 0.0, 1.0);
+    float band = smoothstep(0.0, VF_SOFT_BAND, h) * smoothstep(0.0, VF_SOFT_BAND, 1.0 - h);
+    float vertical = mix(1.0 - VF_SOFT_VERTICAL, 1.0, band);
+    return grazing * vertical;
+}
+
+// Sun and moon light (atmosphere_cloud_light.glsl), same constants. The pack gets the sun angle and the day time from
+// Polytone; here the sun comes from Iris' sunPosition and the moon phase from worldDay.
+const float VF_SUN_CORE = 0.7;
+const float VF_SUN_CORE_FOCUS = 80.0;
+const float VF_SUN_HALO = 0.18;
+const float VF_SUN_FRONT = 0.62;
+const float VF_SUN_FRONT_FOCUS = 10.0;
+const vec3 VF_SUN_FRONT_COLOUR = vec3(1.0, 0.985, 0.92);
+const float VF_SUN_FRONT_HALO = 0.6;
+const float VF_SUN_FRONT_HALO_FOCUS = 1.3;
+const float VF_SUN_DAY_ADD = 0.05;
+const float VF_SUN_INNER = 0.6;
+const float VF_SUN_INNER_SIZE = 0.07;
+const vec3 VF_SUN_INNER_COLOUR = vec3(1.0, 0.98, 0.90);
+const vec3 VF_SUN_INNER_LOW_COLOUR = vec3(1.0, 0.90, 0.76);
+const float VF_SUN_LOW_CORE = 0.9;
+const float VF_SUN_LOW_HALO = 0.39;
+const float VF_SUN_SHINE_THROUGH = 0.18;
+const float VF_SUN_CLOUD_MAX = 0.65;
+const float VF_SUN_GLOW_OPACITY = 1.0;
+const float VF_MOON_CORE = 0.55;
+const float VF_MOON_HALO = 0.14;
+const float VF_MOON_SHINE_THROUGH = 0.18;
+const float VF_NEW_MOON_NIGHT = 0.65;
+const float VF_FULL_MOON_NIGHT = 1.35;
+const float VF_FULL_MOON_LIFT = 0.035;
+const float VF_SUNSET_TINT = 0.0;
+
+// 1 at full moon, 0.5 at the quarters, 0 at new moon; the eight phases start with the full moon.
+float vf_moon_brightness() {
+    float phase = float(((worldDay % 8) + 8) % 8);
+    return abs(phase - 4.0) / 4.0;
+}
+
+vec3 vf_cloud_light(vec3 rgb, inout float alpha, vec3 toCloud, vec3 sunDir, float rainValue) {
+    vec3 view = normalize(toCloud);
+    vec3 moonDir = -sunDir;
+
+    float clear = 1.0 - clamp(rainValue * 2.0, 0.0, 1.0);
+    float sunUp = smoothstep(-0.10, 0.06, sunDir.y);
+    float moonUp = smoothstep(-0.10, 0.06, moonDir.y);
+    float night = 1.0 - smoothstep(-0.22, 0.04, sunDir.y);
+    float moon = vf_moon_brightness();
+
+    float towardsSun = max(dot(view, sunDir), 0.0);
+    vec3 sunEdgeA = vec3(0.0, 0.0, 1.0);
+    vec3 sunEdgeB = normalize(cross(sunDir, sunEdgeA));
+    float sunSquare = max(abs(dot(view, sunEdgeA)), abs(dot(view, sunEdgeB))) / max(dot(view, sunDir), 1.0e-4);
+    float towardsMoon = max(dot(view, moonDir), 0.0);
+
+    float lowSun = 1.0 - smoothstep(0.05, 0.35, abs(sunDir.y));
+    float sunLow = 1.0 - smoothstep(0.06, 0.22, abs(sunDir.y));
+    float sunGlow = (mix(VF_SUN_CORE, VF_SUN_LOW_CORE, sunLow) * pow(towardsSun, mix(VF_SUN_CORE_FOCUS, 24.0, sunLow))
+            + mix(VF_SUN_HALO, VF_SUN_LOW_HALO, sunLow) * pow(towardsSun, mix(4.0, 3.0, sunLow))) * sunUp * clear;
+    float moonGlow = (VF_MOON_CORE * pow(towardsMoon, 32.0) + VF_MOON_HALO * pow(towardsMoon, 6.0))
+            * moonUp * clear * moon;
+
+    vec3 sunTint = mix(vec3(1.0, 0.60, 0.32), vec3(1.0, 0.97, 0.90), smoothstep(0.0, 0.35, sunDir.y));
+    vec3 moonTint = vec3(0.72, 0.80, 1.0);
+
+    rgb *= mix(1.0, mix(VF_NEW_MOON_NIGHT, VF_FULL_MOON_NIGHT, moon), night);
+    rgb += moonTint * VF_FULL_MOON_LIFT * moon * night * clear;
+
+    vec3 sunRoom = VF_SUN_CLOUD_MAX * max(vec3(1.0) - rgb, vec3(0.0)) / sunTint;
+    float sunMost = max(sunRoom.r, max(sunRoom.g, sunRoom.b));
+    rgb += sunTint * min(sunGlow * mix(VF_SUN_DAY_ADD, 1.0, sunLow), sunMost) + moonTint * moonGlow;
+    float sunFront = VF_SUN_FRONT * (1.0 - (1.0 - pow(towardsSun, VF_SUN_FRONT_FOCUS))
+            * (1.0 - VF_SUN_FRONT_HALO * pow(towardsSun, VF_SUN_FRONT_HALO_FOCUS)))
+            * smoothstep(0.03, 0.12, sunDir.y) * (1.0 - sunLow) * clear;
+    rgb = mix(rgb, VF_SUN_FRONT_COLOUR, sunFront);
+    vec3 innerColour = mix(VF_SUN_INNER_LOW_COLOUR, VF_SUN_INNER_COLOUR, smoothstep(0.0, 0.35, sunDir.y));
+    float sunInner = VF_SUN_INNER * (1.0 - smoothstep(VF_SUN_INNER_SIZE * 0.5, VF_SUN_INNER_SIZE * 1.6, sunSquare))
+            * step(0.0, dot(view, sunDir)) * sunUp * clear;
+    rgb = mix(rgb, innerColour, sunInner);
+
+    float horizon = pow(1.0 - abs(view.y), 4.0);
+    float tint = VF_SUNSET_TINT * lowSun * horizon * clear;
+    rgb += fogColor * tint;
+    alpha = min(1.0, alpha + 0.25 * tint);
+    alpha *= 1.0 - VF_SUN_SHINE_THROUGH * clamp(sunGlow, 0.0, 1.0) * sunLow - VF_MOON_SHINE_THROUGH * clamp(moonGlow, 0.0, 1.0);
+    alpha += (1.0 - alpha) * VF_SUN_GLOW_OPACITY * sunFront * clamp(alpha * 2.5, 0.0, 1.0);
+    return rgb;
+}
+
+// Mellow's Uchimura curve (composite8, TONEMAP_OPERATOR 6) for one channel, and its inverse.
+float vf_uchimura(float x) {
+    const float m = 0.22;
+    const float c = 1.33;
+    const float S0 = 0.532; // m + l0, with l0 = (P - m) * l / a = 0.312
+    const float CP = -1.0 / (1.0 - 0.532);
+    float w0 = 1.0 - smoothstep(0.0, m, x);
+    float w2 = step(S0, x);
+    float T = m * pow(x / m, c);
+    float S = 1.0 - (1.0 - S0) * exp(CP * (x - S0));
+    return T * w0 + x * (1.0 - w0 - w2) + S * w2;
+}
+float vf_uchimura_inverse(float y) {
+    const float m = 0.22;
+    const float S0 = 0.532;
+    const float CP = -1.0 / (1.0 - 0.532);
+    y = clamp(y, 0.0, 0.995);
+    if (y >= S0) {
+        return S0 + log((1.0 - y) / (1.0 - S0)) / CP;
+    }
+    if (y >= m) {
+        return y; // the straight part of the curve
+    }
+    float lo = 0.0;
+    float hi = m;
+    for (int i = 0; i < 16; i++) {
+        float mid = 0.5 * (lo + hi);
+        if (vf_uchimura(mid) < y) lo = mid; else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+}
+
+// A colour as the game would put it on the screen, turned into Mellow's linear light before exposure, so that after
+// Mellow's exposure, tone mapping and gamma it comes out about the same. Bloom, vibrance, saturation and contrast in
+// Mellow's last passes still change it a little; they can't be undone here.
+vec3 vf_display_to_mellow(vec3 display) {
+    vec3 lin = pow(clamp(display, 0.0, 1.0), vec3(2.2));
+    #if TONEMAP_OPERATOR == 6
+        lin = vec3(vf_uchimura_inverse(lin.r), vf_uchimura_inverse(lin.g), vf_uchimura_inverse(lin.b));
+    #endif
+    return lin / max(EXPOSURE, 0.01);
+}
+#endif
 /* DRAWBUFFERS:0 */
 layout(location = 0) out vec4 Color;
 void main() {
@@ -450,10 +603,75 @@ void main() {
 			}
 		#endif
 
-		Color = texture(gtexture, texcoord) * glcolor;
-
 		vec3 ViewPos = screen_view(ScreenPos, false);
 		vec3 PlayerPos = view_player(ViewPos, false);
+
+		#ifdef VF_ATMOSPHERE_CLOUDS
+			// [vanilla-finest] The Atmosphere pack's cloud look (see the functions above main).
+			// Face direction from the vertex shader; if Iris ever hands over none, it is found from the slope of the
+			// position, facing the camera.
+			vec3 VfN = VfFaceNormal;
+			if(dot(VfN, VfN) < 0.25) {
+				VfN = cross(dFdx(PlayerPos), dFdy(PlayerPos));
+				if(dot(VfN, PlayerPos) > 0) VfN = -VfN;
+			}
+			vec3 VfA = abs(VfN);
+			bool VfTop = VfA.y > max(VfA.x, VfA.z) && VfN.y > 0;
+			bool VfBottom = VfA.y > max(VfA.x, VfA.z) && VfN.y < 0;
+			// The game's colour for this face is its face shading x the cloud colour (alpha: 0.8 x the cloud colour's
+			// alpha). Its shading is taken out again to get the cloud colour. (Fast clouds draw their single layer with the
+			// top shading; that case is not told apart here, so fast clouds come out lighter.)
+			float VfGameShade = VfTop ? 1.0 : (VfBottom ? 0.7 : (VfA.z > VfA.x ? 0.8 : 0.9));
+			vec3 VfCloudColor = glcolor.rgb / VfGameShade;
+			// Rain: the pack's Polytone biome files put it into the cloud colour's alpha ((1.5 + 199 x rain) / 255);
+			// without them, Iris' rain and thunder give the same value (0 clear, 0.5 rain, 1 thunder).
+			float VfCode = glcolor.a / 0.8 * 255.0;
+			float VfRain = VfCode <= 200.75 ? clamp((VfCode - 1.5) / 199.0, 0.0, 1.0)
+				: clamp(0.5 * rainStrength + 0.5 * thunderStrength, 0.0, 1.0);
+
+			// Height inside the cloud layer, 0 at the bottom and 4 at the top (cells are 4 blocks high).
+			float VfPosY = clamp(cameraPosition.y + PlayerPos.y - cloudHeight, 0.0, 4.0);
+			float VfFaceY = VfPosY / 4.0;
+
+			// clouds.vsh: side walls run from the bottom face colour to the top face colour; half face colour, half cloud
+			// colour; drawn at 0.9.
+			float VfFace = VfTop ? 1.0 : (VfBottom ? 0.7 : mix(0.7, 1.0, VfFaceY));
+			vec4 VfColor = vec4(VfCloudColor * (VfFace * 0.5 + 0.5), 0.8 * 0.9 * 0.5 + 0.9 * 0.5);
+
+			// clouds.fsh: half fog colour (its alpha taken as 1), at most 0.9.
+			VfColor = clamp(mix(VfColor, vec4(fogColor, 1.0), 0.5), 0.0, 0.9);
+			#if MC_VERSION >= 12106
+				float VfCloudsEnd = VANILLA_CLOUD_DISTANCE * 16.0;
+			#else
+				float VfCloudsEnd = far;
+			#endif
+			VfColor.a *= 1.0 - clamp(length(PlayerPos) / VfCloudsEnd, 0.0, 1.0);
+
+			float VfFadeIntensity = abs(PlayerPos.y / 40.0);
+			float VfTopFade = 1.0 - ((10.0 - VfPosY) / 10.0);
+			float VfBottomFade = 1.0 - (VfPosY / 20.0);
+			float VfFadeHeight = mix(VfTopFade, VfBottomFade, 0.2);
+			float VfFadeFinal = mix(1.0, VfFadeHeight, clamp(VfFadeIntensity, 0.0, 1.0));
+			vec3 VfTopColor = mix(vec3(1.3), fogColor, 0.25);
+			vec3 VfBottomColor = mix(vec3(0.85, 0.9, 1.3), fogColor, 0.25);
+			VfColor.rgb *= mix(VfBottomColor, VfTopColor, VfFadeFinal);
+			VfColor.a *= mix(1.0, 0.75, VfFadeFinal);
+			VfColor.a *= vf_soft_edges(VfN, VfFaceY, PlayerPos);
+
+			vec3 VfSunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+			VfColor.rgb = vf_cloud_light(VfColor.rgb, VfColor.a, PlayerPos, VfSunDir, VfRain);
+
+			Color = vec4(vf_display_to_mellow(VfColor.rgb), VfColor.a);
+
+			#ifdef UNDERGROUND_SKY_DARKENING
+				Color.a *= get_sky_darkening(normalize(ViewPos));
+			#endif
+			Color.a *= 1-max(darknessFactor, blindness);
+			if(Color.a < alphaTestRef) {
+				discard;
+			}
+		#else
+		Color = texture(gtexture, texcoord) * glcolor;
 
 		#ifdef UNDERGROUND_SKY_DARKENING
 			Color.a *= get_sky_darkening(normalize(ViewPos));
@@ -464,30 +682,7 @@ void main() {
 		}
 		
 		Color.rgb = ( Color.rgb * (Color.rgb * (Color.rgb * 0.305306011 + 0.682171111) + 0.012522878) );
-		#ifdef VF_CLOUD_LIGHT
-			// [vanilla-finest] Forward scattering towards the sun or moon, with the phase function and g = 0.7 that Mellow's own
-			// clouds use (clouds.glsl), but without their constant floor, so clouds away from the sun or moon keep their colour.
-			vec3 VfLightAdd;
-			{
-				const float VfG = 0.7;
-				const float VfG2 = VfG * VfG;
-				float VfCos = dot(normalize(ViewPos), normalize(shadowLightPosition));
-				float VfPhase = 1.5 * ((1 - VfG2) / (2 + VfG2)) * ((1 + VfCos * VfCos) / (1 + VfG2 - 2 * VfG * VfCos)) + VfG * VfCos;
-				VfPhase = max(VfPhase / (4.0 * 3.1415926535897), 0.0) * 1.5;
-				// The game's cloud colour is darkened at night (multiplied by #191926 in the day timeline), and the face shading
-				// is baked into it, so the lit colour is rebuilt from the face alone: the game's own shading (top 1.0, bottom
-				// 0.7, north/south 0.8, west/east 0.9) on its white clouds. The face is found from the slope of the position.
-				vec3 VfN = cross(dFdx(PlayerPos), dFdy(PlayerPos));
-				if(dot(VfN, PlayerPos) > 0) VfN = -VfN;
-				vec3 VfA = abs(VfN);
-				float VfShade = VfA.y > max(VfA.x, VfA.z) ? (VfN.y > 0 ? 1.0 : 0.7) : (VfA.z > VfA.x ? 0.8 : 0.9);
-				VfShade = VfShade * (VfShade * (VfShade * 0.305306011 + 0.682171111) + 0.012522878);
-				VfLightAdd = VfShade * VfCloudLight * VfPhase * mix(VF_CLOUD_SUN_STRENGTH, VF_CLOUD_MOON_STRENGTH, VfIsNight);
-			}
-			Color.rgb = Color.rgb * SKY_GROUND * 1.5 + VfLightAdd;
-		#else
-			Color.rgb *= SKY_GROUND * 1.5;
-		#endif
+		Color.rgb *= SKY_GROUND * 1.5;
 
 		#ifdef BORDER_FOG
 			// No need to do length() here
@@ -502,5 +697,6 @@ void main() {
 			Color.a *= exp(-3.0 * HorizontalDist);
 			Color.a *= 1-max(darknessFactor, blindness);
 		#endif
+		#endif // VF_ATMOSPHERE_CLOUDS
 	#endif
 }
