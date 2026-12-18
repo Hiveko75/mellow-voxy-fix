@@ -149,8 +149,8 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   the sun went down and its sunrise colours about 800 ticks after it came up. The game's sun (26.4's `day`
   timeline, and the older curve Mellow's `sunAngleAtHome` uses, worked out to match within 3 ticks) crosses the
   horizon at 23215 and 12785. The time used for these four values is now stretched so that those two ticks fall on
-  0 and 12000; the fades keep their shape, so sunset is now strongest when the sun is at the horizon, and full night
-  comes at about 15000 instead of 14000. The sun's own position is unchanged.
+  0 and 12000; the fades keep their shape, so sunset is now strongest when the sun is at the horizon, full night
+  comes at about 14500 instead of 14000, and full day at about 1500 instead of 2000. The sun's own position is unchanged.
 
 ## Translations
 
