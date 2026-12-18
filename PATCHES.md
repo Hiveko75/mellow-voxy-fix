@@ -119,21 +119,22 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   is darkened in the shared sky code, so it already worked with our Custom Skyboxes path; stars, clouds and
   aurora are now darkened there too, the same way as without Custom Skyboxes. Skybox layers from resource
   packs are not darkened (upstream does not darken them either).
-- **Moonlit Clouds** — `program/gbuffers_clouds.vsh` and `.fsh`, `shaders.properties`, the six `lang` files.
-  With Cloud Style "Vanilla", Mellow tinted the game's clouds only with the sky colour, so at night they stayed
-  flat and dark whatever the moon did. Mellow's own cloud styles light clouds with the sun or moon through a
-  forward-scattering phase function (`xlf_phase`, g = 0.7, in `global/atmosphere/clouds.glsl`). The vanilla style
-  now gets the moon part of that: the vertex shader passes on Mellow's direct light while the moon is up
-  (`SUN_DIRECT`, which already holds the moon colour, the moon phase and the rain and thunder darkening), and the
+- **Sun and moon light on vanilla clouds** — `program/gbuffers_clouds.vsh` and `.fsh`, `shaders.properties`, the
+  six `lang` files. With Cloud Style "Vanilla", Mellow tinted the game's clouds only with the sky colour, so they
+  stayed flat whatever the sun or moon did. Mellow's own cloud styles light clouds through a forward-scattering
+  phase function (`xlf_phase`, g = 0.7, in `global/atmosphere/clouds.glsl`). The vanilla style now gets the same:
+  the vertex shader passes on Mellow's direct light (`SUN_DIRECT`: the sun's colour by day, sunrise and sunset
+  included, the moon's colour and phase at night, darkened by rain and thunder, faded near the horizon), and the
   fragment shader adds cloud colour × that light × the phase towards `shadowLightPosition`. The constant floor of
-  the phase (1/π in Mellow's clouds) is left out, so clouds far from the moon keep almost their old colour and the
-  light gathers around the moon. Only in the Overworld, only at night (daytime clouds are unchanged). New
-  options in the Clouds menu: Moonlit Clouds (on by default) and its strength (0.25 to 3, default 1).
+  the phase (1/π in Mellow's clouds) is left out, so clouds far from the sun or moon keep almost their old colour
+  and the light gathers around them. Only in the Overworld. New options in the Clouds menu: Sun and Moon on
+  Clouds (on by default), Sunlight on Clouds and Moonlight on Clouds (strength 0 to 3, default 1; 0 turns that
+  light off).
 
 ## Translations
 
 - `shaders/lang/hu_HU.lang`: Hungarian settings menu (all 326 texts of `en_US.lang`: setting
-  names, values and tooltips, plus the two Moonlit Clouds texts), made for the Vanilla Finest modpacks. Not a shader change; it can go
+  names, values and tooltips, plus the three texts of the cloud lighting options), made for the Vanilla Finest modpacks. Not a shader change; it can go
   into the official Mellow as it is.
 
 ## Building

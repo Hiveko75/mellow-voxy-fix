@@ -680,13 +680,15 @@ vec3 get_min_light() {
 }
 #ifndef VOXY_TERRAIN
     flat out vec3 SUN_DIRECT;
-    flat out vec3 VfMoonLight; // [vanilla-finest] moon light for the vanilla clouds, zero by day
+    flat out vec3 VfCloudLight; // [vanilla-finest] direct sun or moon light for the vanilla clouds
+    flat out float VfIsNight; // [vanilla-finest] 1 while the moon is the light source
     out vec3 SUN_AMBIENT;
     flat out vec3 SKY_TOP;
     flat out vec3 SKY_GROUND;
 #else
     vec3 SUN_DIRECT;
-    vec3 VfMoonLight; // [vanilla-finest]
+    vec3 VfCloudLight; // [vanilla-finest]
+    float VfIsNight; // [vanilla-finest]
     vec3 SUN_AMBIENT;
     vec3 SKY_TOP;
     vec3 SKY_GROUND;
@@ -773,11 +775,14 @@ out vec4 glcolor;
 void main() {
 	gl_Position = ftransform();
 	init_colors();
-	// [vanilla-finest] SUN_DIRECT holds the moon's light at night (moon colour, phase, rain); only that is passed on.
+	// [vanilla-finest] SUN_DIRECT is the sun's light by day and the moon's at night (colour, moon phase, rain and
+	// thunder darkening, fade near the horizon); passed on for the vanilla clouds.
 	#ifdef DIMENSION_OVERWORLD
-		VfMoonLight = sin(sunAngleAtHome * PI * 2) < 0 ? SUN_DIRECT : vec3(0);
+		VfCloudLight = SUN_DIRECT;
+		VfIsNight = sin(sunAngleAtHome * PI * 2) < 0 ? 1.0 : 0.0;
 	#else
-		VfMoonLight = vec3(0);
+		VfCloudLight = vec3(0);
+		VfIsNight = 0.0;
 	#endif
 	texcoord = get_texcoord(gl_TextureMatrix[0], gl_MultiTexCoord0);
 	glcolor = gl_Color;
