@@ -98,6 +98,8 @@
     uniform float isOutdoorsSmooth;
     uniform float precipitationSmooth;
     uniform float fogAmount;
+    uniform vec3 vfBiomeHue; // [vanilla-finest]
+    uniform float vfBiomeMix; // [vanilla-finest]
     uniform float rainbowStrength;
     uniform vec3 slpPlayerN;
     uniform float heightSmooth;

@@ -442,6 +442,11 @@ float get_sky_darkening(vec3 ViewPosN) {
 // ground, the cloud colour is worked out from Mellow's night, rain and thunder values. So the clouds are the same
 // with or without that resource pack, and they follow Mellow's sunrise and sunset.
 uniform float nightStrength;
+// By biome (shaders.properties): fog hue and how far it replaces Mellow's, dry biomes (sandstorm clouds), Pale Garden.
+uniform vec3 vfBiomeHue;
+uniform float vfBiomeMix;
+uniform float vfBiomeDry;
+uniform float vfBiomePale;
 uniform float sunsetStrength;
 uniform float sunriseStrength;
 // Mellow's sky colour near the ground as it comes out on screen; stands in for the game's fog colour. Set in main.
@@ -652,10 +657,11 @@ void main() {
 			float VfRain = clamp(0.5 * rainStrength + 0.5 * thunderStrength, 0.0, 1.0);
 			// The cloud colour, with the Atmosphere pack's values but on Mellow's clock: white by day, grey in rain,
 			// near black in thunder, dark blue at night. The game's own cloud colour (glcolor) is not used.
-			vec3 VfCloudColor = mix(vec3(1.0), vec3(0.18), clamp(VfRain * 2.0, 0.0, 1.0));
-			VfCloudColor = mix(VfCloudColor, vec3(0.067, 0.067, 0.082), clamp(VfRain * 2.0 - 1.0, 0.0, 1.0));
+			// In dry biomes rain is a sandstorm: sand-coloured clouds. In the Pale Garden the day clouds are grey.
+			vec3 VfCloudColor = mix(mix(vec3(1.0), vec3(0.63), vfBiomePale), mix(vec3(0.18), vec3(1.0, 0.94, 0.68), vfBiomeDry), clamp(VfRain * 2.0, 0.0, 1.0));
+			VfCloudColor = mix(VfCloudColor, mix(vec3(0.067, 0.067, 0.082), vec3(0.90, 0.80, 0.49), vfBiomeDry), clamp(VfRain * 2.0 - 1.0, 0.0, 1.0));
 			VfCloudColor = mix(VfCloudColor, vec3(0.039, 0.040, 0.058), clamp(nightStrength, 0.0, 1.0));
-			VfFog = vf_mellow_to_display(SKY_GROUND);
+			VfFog = vf_mellow_to_display(mix(SKY_GROUND, dot(SKY_GROUND, vec3(0.2126, 0.7152, 0.0722)) * vfBiomeHue, vfBiomeMix));
 
 			// Height inside the cloud layer, 0 at the bottom and 4 at the top (cells are 4 blocks high).
 			float VfPosY = clamp(cameraPosition.y + PlayerPos.y - cloudHeight, 0.0, 4.0);

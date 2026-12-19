@@ -494,6 +494,8 @@ const_not_rt float f_BIOME_WATER_CONTRIBUTION = (0.5 + BIOME_WATER_CONTRIBUTION 
     uniform vec3 sunPosN;
     uniform float isOutdoorsSmooth;
     uniform float fogAmount;
+    uniform vec3 vfBiomeHue; // [vanilla-finest]
+    uniform float vfBiomeMix; // [vanilla-finest]
     uniform vec3 slpPlayerN;
     uniform float heightSmooth;
     uniform sampler2D vxDepthTexTrans;
@@ -2087,6 +2089,8 @@ vec3 get_atm_fog(vec3 Color, vec3 ScreenPos, vec3 PlayerPos, float Dist, float V
     // TODO: Make border fog work properly with this
     Color *= Transmittance;
 
+    // [vanilla-finest] the fog takes the colour of the player's biome (values in shaders.properties)
+    if(isEyeInWater == 0) Scattering = mix(Scattering, dot(Scattering, vec3(0.2126, 0.7152, 0.0722)) * vfBiomeHue, vfBiomeMix);
     return Color + Scattering * (1 - Transmittance) * FOG_SCATTERING / FOG_EXTINCTION;
 }
 vec3 get_fog_main(vec3 ScreenPos, vec3 PlayerPos, vec3 Color, float Depth, vec3 SkyColor, float VdotL, float Dither, bool IsDH) {
