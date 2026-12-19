@@ -163,6 +163,14 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   multiplied by 0.62 and moved 35 % towards grey at full rain. Thunder, which Hiveko likes as it is, and clear weather
   are unchanged.
 
+- **Vanilla clouds seen from above, over distant terrain** — `program/gbuffers_clouds.fsh`. With Voxy or Distant
+  Horizons, Mellow discards a cloud pixel wherever distant terrain is on screen (`DhDepth < 1`), which assumes the
+  terrain is in front of the cloud. Flying above the cloud layer and looking down, the terrain is behind the clouds,
+  so they disappeared over all distant terrain and only showed over the normal chunks near the player (Hiveko's video
+  of 19 Dec, 26.3 with Voxy, y 170 to 268). The pixel is now discarded only where the distant terrain is nearer to
+  the camera than the cloud. This is Mellow's own code, not part of our cloud look; it could go into the official
+  Mellow as it is.
+
 ## Translations
 
 - `shaders/lang/hu_HU.lang`: Hungarian settings menu (all 326 texts of `en_US.lang`: setting

@@ -605,8 +605,15 @@ void main() {
 		#ifdef DISTANT_HORIZONS
 			float DhDepth = texture(dhDepthTex0, ScreenPos.xy).x;
 			if(DhDepth < 1) {
-				discard;
-				return;
+				// [vanilla-finest] Mellow dropped the cloud wherever distant (Voxy or Distant Horizons) terrain is on screen,
+				// taking the terrain to be in front. From above the clouds it is behind them, so the clouds vanished over
+				// distant terrain. The cloud is now dropped only where that terrain is nearer than the cloud.
+				vec3 VfLodView = screen_view(vec3(ScreenPos.xy, DhDepth), true);
+				vec3 VfCloudView = screen_view(ScreenPos, false);
+				if(dot(VfLodView, VfLodView) < dot(VfCloudView, VfCloudView)) {
+					discard;
+					return;
+				}
 			}
 		#endif
 
