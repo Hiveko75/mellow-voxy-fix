@@ -154,6 +154,13 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   the sun on the horizon); Hiveko found the sky too blue just before sunset (19 Dec), so the peak moved earlier,
   towards Mellow's own. The sun's own position is unchanged.
 
+- **Atmosphere Clouds keep their dawn colour as long as the sky** — `shaders.properties` (`vfDawnHold`),
+  `program/gbuffers_clouds.fsh`. The clouds take their colour from the game (cloud and fog colour), which is back to
+  day from about tick 23200; Mellow's sky is reddest at 23600 and fades until 1000, so the clouds were blue-white
+  under a red sky (Hiveko's screenshots of 19 Dec, tick 23598). The clouds are now multiplied by a pink tint
+  (1.22, 0.86, 0.78 on screen) that comes in from 23200 to 23600 and then follows `sunriseStrength` down to 0 at
+  tick 1000; not in rain. The sunset is unchanged.
+
 ## Translations
 
 - `shaders/lang/hu_HU.lang`: Hungarian settings menu (all 326 texts of `en_US.lang`: setting
