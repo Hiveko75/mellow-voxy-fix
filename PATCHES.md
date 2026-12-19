@@ -159,17 +159,6 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   earlier separate clock for it (`vfDawnHold`) is gone from `shaders.properties`. Not in rain.
   The night colour is (0.039, 0.040, 0.058); it was the pack's (0.031, 0.031, 0.098), which looked too blue on
   Mellow's night sky.
-- **Fog colour and thickness by biome, sandstorm and Pale Garden clouds (19 Dec, test)** — `shaders.properties`,
-  `global/atmosphere/fog.glsl` and its copies in `program/deferred1.fsh`, `gbuffers_water.fsh`, `dh_water.fsh`,
-  `voxy_water.glsl`; `lib/all_the_uniforms.glsl`; `program/gbuffers_clouds.fsh`. Fixed values copied once from the
-  Vanilla Finest Atmosphere resource pack's biome files (nothing is read from the pack): the day fog colour of each
-  biome group as a hue (`vfBiomeHue`, brightness kept within 0.6 to 1.2 of the default biome's), and the fog start
-  and end distances as a thickness factor `800 / end * (1 + (130 - start) / 400)` that multiplies the outdoor part
-  of Mellow's `fogAmount`. The fog's scattered light is mixed 70% towards that hue at its own brightness
-  (`vfBiomeMix`); in rain the mix goes to 0, except in dry biomes (badlands, desert, savanna), where it goes to 85%
-  of the pack's sandstorm colour and the clouds turn sand-coloured. Pale Garden day clouds are grey. The biome is the
-  player's (`biome == BIOME_...`, as Mellow's own Pale Garden fog does), faded over 5 seconds. Biomes with the
-  pack's default colour, caves, the Nether and the End are left alone. No on/off setting yet.
 - **Mellow's own vanilla clouds with the Atmosphere pack** — same file. That pack keeps its rain value in the cloud
   colour's alpha (nearly 0 in clear weather), so with Atmosphere Clouds off the clouds were invisible. Such an alpha
   is put back to the game's 0.8.
