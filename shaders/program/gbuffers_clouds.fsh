@@ -654,7 +654,7 @@ void main() {
 			// near black in thunder, dark blue at night. The game's own cloud colour (glcolor) is not used.
 			vec3 VfCloudColor = mix(vec3(1.0), vec3(0.18), clamp(VfRain * 2.0, 0.0, 1.0));
 			VfCloudColor = mix(VfCloudColor, vec3(0.067, 0.067, 0.082), clamp(VfRain * 2.0 - 1.0, 0.0, 1.0));
-			VfCloudColor = mix(VfCloudColor, vec3(0.031, 0.031, 0.098), clamp(nightStrength, 0.0, 1.0));
+			VfCloudColor = mix(VfCloudColor, vec3(0.036, 0.037, 0.070), clamp(nightStrength, 0.0, 1.0));
 			VfFog = vf_mellow_to_display(SKY_GROUND);
 
 			// Height inside the cloud layer, 0 at the bottom and 4 at the top (cells are 4 blocks high).
