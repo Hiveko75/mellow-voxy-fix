@@ -582,13 +582,19 @@ float vf_uchimura_inverse(float y) {
     if (y >= m) {
         return y; // the straight part of the curve
     }
-    float lo = 0.0;
-    float hi = m;
-    for (int i = 0; i < 16; i++) {
-        float mid = 0.5 * (lo + hi);
-        if (vf_uchimura(mid) < y) lo = mid; else hi = mid;
+    // The toe of the curve, with t = y / m and x = result / m: x * mix(x^0.33, 1, smoothstep(x)) = t. Start from the
+    // plain power curve and refine twice with Newton's method. This replaces a 16-step search (48 curve evaluations
+    // per cloud pixel at night); the two agree to within the search's own step (checked over 200,000 values).
+    float t = y / m;
+    float x = pow(t, 1.0 / 1.33);
+    for (int i = 0; i < 2; i++) {
+        float p = pow(x, 0.33);
+        float w = x * x * (3.0 - 2.0 * x);
+        float v = mix(p, 1.0, w);
+        float deriv = mix(1.33 * p, 1.0, w) + 6.0 * x * x * (1.0 - x) * (1.0 - p);
+        x -= (x * v - t) / max(deriv, 1.0e-6);
     }
-    return 0.5 * (lo + hi);
+    return m * x;
 }
 
 // A colour as the game would put it on the screen, turned into Mellow's linear light before exposure, so that after
@@ -694,7 +700,7 @@ void main() {
 			VfColor.rgb = mix(VfColor.rgb, vec3(dot(VfColor.rgb, vec3(0.299, 0.587, 0.114))), VF_RAIN_GREY * VfRainOnly);
 			VfColor.rgb *= mix(1.0, VF_RAIN_DARKEN, VfRainOnly);
 			// Sunrise and sunset: the clouds are tinted pink as far as Mellow's own sunrise and sunset go (not in rain).
-			VfColor.rgb *= mix(vec3(1.0), VF_DAWN_TINT, clamp(sunsetStrength + sunriseStrength, 0.0, 1.0) * (1.0 - VfRain));
+			VfColor.rgb *= mix(vec3(1.0), VF_DAWN_TINT, clamp(sunsetStrength + sunriseStrength, 0.0, 1.0) * (1.0 - clamp(VfRain * 2.0, 0.0, 1.0)));
 			Color = vec4(vf_display_to_mellow(VfColor.rgb), VfColor.a);
 
 			#ifdef UNDERGROUND_SKY_DARKENING

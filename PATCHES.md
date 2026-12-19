@@ -156,9 +156,14 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   colour), the cloud colour is worked out here (white by day, the pack's grey for rain, near black for thunder and
   dark blue for night, by Iris' rain and thunder and Mellow's `nightStrength`), and rain comes from Iris alone. A pink
   tint (1.22, 0.86, 0.78 on screen) is applied as far as Mellow's own `sunsetStrength` and `sunriseStrength` go; the
-  earlier separate clock for it (`vfDawnHold`) is gone from `shaders.properties`. Not in rain.
+  earlier separate clock for it (`vfDawnHold`) is gone from `shaders.properties`. Not in rain: the tint fades out as rain sets in and is gone at full rain
+  (until 19 Dec evening half of it stayed in plain rain and it only went away in thunder).
   The night colour is (0.039, 0.040, 0.058); it was the pack's (0.031, 0.031, 0.098), which looked too blue on
   Mellow's night sky.
+- **Cloud colour conversion made cheaper (19 Dec evening)** — `program/gbuffers_clouds.fsh`, `vf_uchimura_inverse`. The
+  dark part of Mellow's tone curve was inverted with a 16-step search per colour channel; now with two Newton steps from
+  the plain power curve (from an outside review's patch, measured there on an RTX 5090: 0.061 ms -> 0.026 ms for a full
+  1080p screen of night clouds). Same result within the old search's own step.
 - **Mellow's own vanilla clouds with the Atmosphere pack** — same file. That pack keeps its rain value in the cloud
   colour's alpha (nearly 0 in clear weather), so with Atmosphere Clouds off the clouds were invisible. Such an alpha
   is put back to the game's 0.8.
