@@ -146,16 +146,20 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
 - **Sunrise and sunset times: Mellow's own again.** On 18 and 19 Dec the `dayStrength`, `sunsetStrength`,
   `nightStrength` and `sunriseStrength` uniforms were remapped (first onto the game's day timeline, then to a
   sunset full at 12400 and a sunrise full at 23600). Hiveko, 19 Dec 14:11: back to the creator's timing and colours.
-  The four uniforms are Mellow 3.5.1's lines again; only the cloud tint below keeps a clock of its own.
+  The four uniforms are Mellow 3.5.1's lines again.
 
-- **Atmosphere Clouds keep their dawn colour as long as the sky** — `shaders.properties` (`vfDawnHold`),
-  `program/gbuffers_clouds.fsh`. The clouds take their colour from the game (cloud and fog colour), which is back to
-  day from about tick 23200; Mellow's sky is reddest at 23600 and fades until 1000, so the clouds were blue-white
-  under a red sky (Hiveko's screenshots of 19 Dec, tick 23598). The clouds are now multiplied by a pink tint
-  (1.22, 0.86, 0.78 on screen) that comes in from 23200 to 23600 and then fades to 0 at
-  tick 1000 (its own clock, `vfSunrisePart`; Mellow's sky itself runs until 2000); not in rain. Before sunset it mirrors this: the tint rises from 11000 to 12400 (`vfSunsetPart`),
-  so the clouds turn pink with the sky and not only when the sun is low, and goes out by 12800 as the game's own dusk
-  colour arrives.
+- **Atmosphere Clouds take their colours from Mellow, not from the game** (19 Dec) — `program/gbuffers_clouds.fsh`.
+  The look used the game's fog colour and cloud colour. A resource pack such as Vanilla Finest Atmosphere changes
+  both (Polytone biome settings, which Iris does not switch off), and both run on the game's clock, so the clouds
+  differed with and without that pack and were out of step with Mellow's sunrise and sunset (blue-white clouds under
+  a red sky). Now the fog colour is Mellow's sky colour near the ground (`SKY_GROUND`, turned into its on-screen
+  colour), the cloud colour is worked out here (white by day, the pack's grey for rain, near black for thunder and
+  dark blue for night, by Iris' rain and thunder and Mellow's `nightStrength`), and rain comes from Iris alone. A pink
+  tint (1.22, 0.86, 0.78 on screen) is applied as far as Mellow's own `sunsetStrength` and `sunriseStrength` go; the
+  earlier separate clock for it (`vfDawnHold`) is gone from `shaders.properties`. Not in rain.
+- **Mellow's own vanilla clouds with the Atmosphere pack** — same file. That pack keeps its rain value in the cloud
+  colour's alpha (nearly 0 in clear weather), so with Atmosphere Clouds off the clouds were invisible. Such an alpha
+  is put back to the game's 0.8.
 
 - **Atmosphere Clouds in rain are darker and greyer** — `program/gbuffers_clouds.fsh` (`VF_RAIN_DARKEN`,
   `VF_RAIN_GREY`). In plain rain the clouds were nearly the colour of Mellow's rain sky, lighter and bluer than with

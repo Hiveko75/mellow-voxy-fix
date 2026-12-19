@@ -437,14 +437,22 @@ float get_sky_darkening(vec3 ViewPosN) {
 // The colour steps come from Fluffy Fancy Clouds - Thinner by Water_puddle (MIT, see LICENSE-Fluffy-Fancy-Clouds.txt).
 // The pack's shader works on the colour the game puts on the screen; Mellow works in linear light before its
 // exposure and tone mapping. So the result is turned back through those steps (see vf_display_to_mellow).
-uniform vec3 fogColor;
+// Since 19 Dec the look no longer takes the game's fog and cloud colours (which a resource pack such as Vanilla
+// Finest Atmosphere changes, and which run on the game's clock): the fog colour is Mellow's own sky colour near the
+// ground, the cloud colour is worked out from Mellow's night, rain and thunder values. So the clouds are the same
+// with or without that resource pack, and they follow Mellow's sunrise and sunset.
+uniform float nightStrength;
+uniform float sunsetStrength;
+uniform float sunriseStrength;
+// Mellow's sky colour near the ground as it comes out on screen; stands in for the game's fog colour. Set in main.
+vec3 VfFog = vec3(0.0);
 uniform vec3 sunPosition;
 uniform float cloudHeight;
 uniform int worldDay;
 uniform float rainStrength;
 uniform float thunderStrength;
-uniform float vfDawnHold; // shaders.properties: how much of the pink tint the clouds get before sunset and after sunrise
-// The clouds at sunrise and sunset, on screen: pink (not the blue-white of day) while Mellow's sky is red.
+// The clouds at sunrise and sunset, on screen: pink (not the blue-white of day), as strong as Mellow's own sunrise
+// and sunset values.
 const vec3 VF_DAWN_TINT = vec3(1.22, 0.86, 0.78);
 // Rain without thunder: Mellow lays its bright rain fog over the clouds, so they came out lighter and bluer than with
 // the Atmosphere pack alone. The clouds are darkened and greyed by this much at full rain; thunder is left as it is.
@@ -544,7 +552,7 @@ vec3 vf_cloud_light(vec3 rgb, inout float alpha, vec3 toCloud, vec3 sunDir, floa
 
     float horizon = pow(1.0 - abs(view.y), 4.0);
     float tint = VF_SUNSET_TINT * lowSun * horizon * clear;
-    rgb += fogColor * tint;
+    rgb += VfFog * tint;
     alpha = min(1.0, alpha + 0.25 * tint);
     alpha *= 1.0 - VF_SUN_SHINE_THROUGH * clamp(sunGlow, 0.0, 1.0) * sunLow - VF_MOON_SHINE_THROUGH * clamp(moonGlow, 0.0, 1.0);
     alpha += (1.0 - alpha) * VF_SUN_GLOW_OPACITY * sunFront * clamp(alpha * 2.5, 0.0, 1.0);
@@ -586,6 +594,14 @@ float vf_uchimura_inverse(float y) {
 // A colour as the game would put it on the screen, turned into Mellow's linear light before exposure, so that after
 // Mellow's exposure, tone mapping and gamma it comes out about the same. Bloom, vibrance, saturation and contrast in
 // Mellow's last passes still change it a little; they can't be undone here.
+// The other way round: a colour in Mellow's linear light as it comes out on screen.
+vec3 vf_mellow_to_display(vec3 lin) {
+    lin = max(lin, vec3(0.0)) * EXPOSURE;
+    #if TONEMAP_OPERATOR == 6
+        lin = vec3(vf_uchimura(lin.r), vf_uchimura(lin.g), vf_uchimura(lin.b));
+    #endif
+    return pow(clamp(lin, 0.0, 1.0), vec3(1.0 / 2.2));
+}
 vec3 vf_display_to_mellow(vec3 display) {
     vec3 lin = pow(clamp(display, 0.0, 1.0), vec3(2.2));
     #if TONEMAP_OPERATOR == 6
@@ -632,16 +648,14 @@ void main() {
 			vec3 VfA = abs(VfN);
 			bool VfTop = VfA.y > max(VfA.x, VfA.z) && VfN.y > 0;
 			bool VfBottom = VfA.y > max(VfA.x, VfA.z) && VfN.y < 0;
-			// The game's colour for this face is its face shading x the cloud colour (alpha: 0.8 x the cloud colour's
-			// alpha). Its shading is taken out again to get the cloud colour. (Fast clouds draw their single layer with the
-			// top shading; that case is not told apart here, so fast clouds come out lighter.)
-			float VfGameShade = VfTop ? 1.0 : (VfBottom ? 0.7 : (VfA.z > VfA.x ? 0.8 : 0.9));
-			vec3 VfCloudColor = glcolor.rgb / VfGameShade;
-			// Rain: the pack's Polytone biome files put it into the cloud colour's alpha ((1.5 + 199 x rain) / 255);
-			// without them, Iris' rain and thunder give the same value (0 clear, 0.5 rain, 1 thunder).
-			float VfCode = glcolor.a / 0.8 * 255.0;
-			float VfRain = VfCode <= 200.75 ? clamp((VfCode - 1.5) / 199.0, 0.0, 1.0)
-				: clamp(0.5 * rainStrength + 0.5 * thunderStrength, 0.0, 1.0);
+			// Rain from Iris: 0 clear, 0.5 rain, 1 thunder.
+			float VfRain = clamp(0.5 * rainStrength + 0.5 * thunderStrength, 0.0, 1.0);
+			// The cloud colour, with the Atmosphere pack's values but on Mellow's clock: white by day, grey in rain,
+			// near black in thunder, dark blue at night. The game's own cloud colour (glcolor) is not used.
+			vec3 VfCloudColor = mix(vec3(1.0), vec3(0.18), clamp(VfRain * 2.0, 0.0, 1.0));
+			VfCloudColor = mix(VfCloudColor, vec3(0.067, 0.067, 0.082), clamp(VfRain * 2.0 - 1.0, 0.0, 1.0));
+			VfCloudColor = mix(VfCloudColor, vec3(0.031, 0.031, 0.098), clamp(nightStrength, 0.0, 1.0));
+			VfFog = vf_mellow_to_display(SKY_GROUND);
 
 			// Height inside the cloud layer, 0 at the bottom and 4 at the top (cells are 4 blocks high).
 			float VfPosY = clamp(cameraPosition.y + PlayerPos.y - cloudHeight, 0.0, 4.0);
@@ -653,7 +667,7 @@ void main() {
 			vec4 VfColor = vec4(VfCloudColor * (VfFace * 0.5 + 0.5), 0.8 * 0.9 * 0.5 + 0.9 * 0.5);
 
 			// clouds.fsh: half fog colour (its alpha taken as 1), at most 0.9.
-			VfColor = clamp(mix(VfColor, vec4(fogColor, 1.0), 0.5), 0.0, 0.9);
+			VfColor = clamp(mix(VfColor, vec4(VfFog, 1.0), 0.5), 0.0, 0.9);
 			#if MC_VERSION >= 12106
 				float VfCloudsEnd = VANILLA_CLOUD_DISTANCE * 16.0;
 			#else
@@ -666,8 +680,8 @@ void main() {
 			float VfBottomFade = 1.0 - (VfPosY / 20.0);
 			float VfFadeHeight = mix(VfTopFade, VfBottomFade, 0.2);
 			float VfFadeFinal = mix(1.0, VfFadeHeight, clamp(VfFadeIntensity, 0.0, 1.0));
-			vec3 VfTopColor = mix(vec3(1.3), fogColor, 0.25);
-			vec3 VfBottomColor = mix(vec3(0.85, 0.9, 1.3), fogColor, 0.25);
+			vec3 VfTopColor = mix(vec3(1.3), VfFog, 0.25);
+			vec3 VfBottomColor = mix(vec3(0.85, 0.9, 1.3), VfFog, 0.25);
 			VfColor.rgb *= mix(VfBottomColor, VfTopColor, VfFadeFinal);
 			VfColor.a *= mix(1.0, 0.75, VfFadeFinal);
 			VfColor.a *= vf_soft_edges(VfN, VfFaceY, PlayerPos);
@@ -679,8 +693,8 @@ void main() {
 			float VfRainOnly = clamp(VfRain * 2.0, 0.0, 1.0) * (1.0 - clamp(VfRain * 2.0 - 1.0, 0.0, 1.0));
 			VfColor.rgb = mix(VfColor.rgb, vec3(dot(VfColor.rgb, vec3(0.299, 0.587, 0.114))), VF_RAIN_GREY * VfRainOnly);
 			VfColor.rgb *= mix(1.0, VF_RAIN_DARKEN, VfRainOnly);
-			// Sunrise and sunset: the clouds are tinted pink for as long as Mellow's sky is red (not in rain).
-			VfColor.rgb *= mix(vec3(1.0), VF_DAWN_TINT, clamp(vfDawnHold, 0.0, 1.0) * (1.0 - VfRain));
+			// Sunrise and sunset: the clouds are tinted pink as far as Mellow's own sunrise and sunset go (not in rain).
+			VfColor.rgb *= mix(vec3(1.0), VF_DAWN_TINT, clamp(sunsetStrength + sunriseStrength, 0.0, 1.0) * (1.0 - VfRain));
 			Color = vec4(vf_display_to_mellow(VfColor.rgb), VfColor.a);
 
 			#ifdef UNDERGROUND_SKY_DARKENING
@@ -691,7 +705,12 @@ void main() {
 				discard;
 			}
 		#else
-		Color = texture(gtexture, texcoord) * glcolor;
+		// [vanilla-finest] The Vanilla Finest Atmosphere resource pack keeps its rain value in the cloud colour's alpha
+		// ((1.5 + 199 x rain) / 255, so nearly 0 in clear weather); taken as it is, the clouds were invisible with that
+		// pack. Such a value is put back to the game's own cloud alpha.
+		vec4 VfGlColor = glcolor;
+		if(VfGlColor.a / 0.8 * 255.0 <= 200.75) VfGlColor.a = 0.8;
+		Color = texture(gtexture, texcoord) * VfGlColor;
 
 		#ifdef UNDERGROUND_SKY_DARKENING
 			Color.a *= get_sky_darkening(normalize(ViewPos));
