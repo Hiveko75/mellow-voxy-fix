@@ -520,8 +520,14 @@ vec3 vf_cloud_light(vec3 rgb, inout float alpha, vec3 toCloud, vec3 sunDir, floa
     float moon = vf_moon_brightness();
 
     float towardsSun = max(dot(view, sunDir), 0.0);
-    vec3 sunEdgeA = vec3(0.0, 0.0, 1.0);
-    vec3 sunEdgeB = normalize(cross(sunDir, sunEdgeA));
+    // The square's sides: one along the axis the sun turns around, the other across it. That axis is world Z, tilted
+    // by the Sun Path Rotation setting (Iris builds the sun's place as rotateY(-90) * rotateZ(angle) * rotateX(time)).
+    // It is also set at a right angle to the sun here, so the square always stays centred on the sun. With rotation 0
+    // this is the same as before; before, any other rotation moved the square off the sun or lost it.
+    float vfTilt = radians(float(SUN_PATH_ROTATION));
+    vec3 sunAxis = vec3(0.0, sin(vfTilt), cos(vfTilt));
+    vec3 sunEdgeA = normalize(sunAxis - sunDir * dot(sunAxis, sunDir));
+    vec3 sunEdgeB = cross(sunDir, sunEdgeA);
     float sunSquare = max(abs(dot(view, sunEdgeA)), abs(dot(view, sunEdgeB))) / max(dot(view, sunDir), 1.0e-4);
     float towardsMoon = max(dot(view, moonDir), 0.0);
 

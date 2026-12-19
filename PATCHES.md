@@ -160,6 +160,10 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   (until 19 Dec evening half of it stayed in plain rain and it only went away in thunder).
   The night colour is (0.039, 0.040, 0.058); it was the pack's (0.031, 0.031, 0.098), which looked too blue on
   Mellow's night sky.
+- **Square sun glow on the clouds with a rotated sun path (19 Dec evening)** — `program/gbuffers_clouds.fsh`,
+  `vf_cloud_light`. The square's sides were built from the fixed world Z axis, right only with Sun Path Rotation 0.
+  Now from Z tilted by `SUN_PATH_ROTATION` and set at a right angle to the sun. Unchanged at rotation 0. The tilt's
+  direction follows Iris' order of rotations as I know it; not checked in game with a rotated path.
 - **Cloud colour conversion made cheaper (19 Dec evening)** — `program/gbuffers_clouds.fsh`, `vf_uchimura_inverse`. The
   dark part of Mellow's tone curve was inverted with a 16-step search per colour channel; now with two Newton steps from
   the plain power curve (from an outside review's patch, measured there on an RTX 5090: 0.061 ms -> 0.026 ms for a full
