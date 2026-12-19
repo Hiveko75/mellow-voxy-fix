@@ -143,17 +143,16 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   difference. New option in the Clouds menu: Atmosphere Clouds (on by default; off gives Mellow's own vanilla
   clouds). The old options Sun and Moon on Clouds, Sunlight on Clouds and Moonlight on Clouds are gone.
 
-- **Sunrise and sunset follow the game's day timeline** — `shaders.properties` (the `dayStrength`, `sunsetStrength`,
-  `nightStrength` and `sunriseStrength` uniforms). Mellow fades between day, sunset, night and sunrise over 4000
-  ticks around ticks 12000 and 0, where the sun is still about 12 degrees above the horizon. The game's sky, fog and
-  cloud colours (`data/minecraft/timeline/day.json`, the same in 26.3 and 26.4) fade from day to night between ticks
-  11867 and 13670 and back between 22330 and 133, centred on the sun crossing the horizon at about 12785 and 23215.
-  In Hiveko's videos of 18 Dec (26.4, Atmospherics clouds) Mellow's sky was already warm at 11000 while the clouds
-  were still day clouds, still half sunset when the sun had set, still night at 22350 while the clouds were pink,
-  and still orange long after the clouds were blue again. The time used for these four values is now mapped piece
-  by piece (133 to 2000, 11867 to 10000, 12768 to 12000, 13670 to 14000, 22330 to 22000, 23231 to 0), so Mellow's
-  fades start, peak and end where the game's do. The sun's own position is unchanged (Mellow's `sunAngleAtHome`
-  follows the game's sun within 3 ticks).
+- **Sunrise and sunset times** — `shaders.properties` (the `dayStrength`, `sunsetStrength`, `nightStrength` and
+  `sunriseStrength` uniforms). Mellow fades between day, sunset, night and sunrise over 4000 ticks around ticks 12000
+  and 0: the sunset starts at 10000 and is still half there at 13000, after dark. The game's own sky, fog and cloud
+  colours (`data/minecraft/timeline/day.json`, the same in 26.3 and 26.4) fade between ticks 11867 and 13670 and back
+  between 22330 and 133; the sun crosses the horizon at about 12785 and 23215. The time used for the four values is
+  mapped piece by piece (1000 to 2000, 11000 to 10000, 12400 to 12000, 13670 to 14000, 22330 to 22000, 23600 to 0):
+  the sunset starts at 11000, is full at 12400, while the sun is still about 6 degrees up, and has turned to night by
+  13670; the sunrise mirrors it. A first version of 18 Dec followed the game's timeline exactly (full sunset only with
+  the sun on the horizon); Hiveko found the sky too blue just before sunset (19 Dec), so the peak moved earlier,
+  towards Mellow's own. The sun's own position is unchanged.
 
 ## Translations
 
