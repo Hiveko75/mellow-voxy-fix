@@ -2091,6 +2091,15 @@ vec3 get_atm_fog(vec3 Color, vec3 ScreenPos, vec3 PlayerPos, float Dist, float V
 
     // Ambient
     Scattering += tint_underwater(SKY_GROUND / PI);
+    // [vanilla-finest] In plain rain the fog hides the whole sky, the sun and moon with it. A soft pale spot in the fog
+    // marks where they stand (about 7 degrees wide, sky pixels only); none in a thunderstorm.
+    #if defined DIMENSION_OVERWORLD && defined IS_IRIS
+        if(Depth >= 1 && isEyeInWater == 0 && rainStrength > 0.001) {
+            float VfSpot = pow(max(VdotL, 0.0), 400.0) * (1.0 - nightStrength) * 1.5
+                    + pow(max(-VdotL, 0.0), 400.0) * nightStrength * 0.8;
+            Scattering += SKY_GROUND / PI * VfSpot * rainStrength * (1.0 - thunderStrength);
+        }
+    #endif
 
     float Transmittance = exp(-FOG_EXTINCTION * min(Dist, 128) * Density);
 

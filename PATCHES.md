@@ -166,6 +166,9 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   core and the sunset tint stay off in rain. Mellow's own sun and moon (`round_sun`, `square_sun` in
   `global/atmosphere/sky.glsl` and its copies in twelve programs) keep 15% in plain rain with Iris; they were
   multiplied by `1 - rainStrength`, so fully hidden.
+  In rain Mellow's fog covers the sky completely (seen in Hiveko's screenshots: no disc even at 15%), so a soft spot
+  is added to the fog's own light in `get_atm_fog` (fog.glsl and its four copies): `pow(VdotL, 400)`, 1.5 times the
+  fog's ambient light for the sun and 0.8 for the moon, sky pixels only, times `rainStrength * (1 - thunderStrength)`.
 - **Square sun glow on the clouds with a rotated sun path (19 Dec evening)** — `program/gbuffers_clouds.fsh`,
   `vf_cloud_light`. The square's sides were built from the fixed world Z axis, right only with Sun Path Rotation 0.
   Now from Z tilted by `SUN_PATH_ROTATION` and set at a right angle to the sun. Unchanged at rotation 0. The tilt's
