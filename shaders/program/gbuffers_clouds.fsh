@@ -443,8 +443,8 @@ uniform float cloudHeight;
 uniform int worldDay;
 uniform float rainStrength;
 uniform float thunderStrength;
-uniform float vfDawnHold; // shaders.properties: how much of the dawn tint the clouds keep after sunrise
-// The clouds at sunrise, on screen: pink (not the blue-white of day) while Mellow's sky is still red.
+uniform float vfDawnHold; // shaders.properties: how much of the pink tint the clouds get before sunset and after sunrise
+// The clouds at sunrise and sunset, on screen: pink (not the blue-white of day) while Mellow's sky is red.
 const vec3 VF_DAWN_TINT = vec3(1.22, 0.86, 0.78);
 
 // Soft edges (fluffy_soft_edges.glsl): side walls fade when seen almost edge-on.
@@ -664,7 +664,7 @@ void main() {
 			vec3 VfSunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
 			VfColor.rgb = vf_cloud_light(VfColor.rgb, VfColor.a, PlayerPos, VfSunDir, VfRain);
 
-			// Sunrise: the clouds keep a dawn tint for as long as Mellow's sky does (not in rain).
+			// Sunrise and sunset: the clouds are tinted pink for as long as Mellow's sky is red (not in rain).
 			VfColor.rgb *= mix(vec3(1.0), VF_DAWN_TINT, clamp(vfDawnHold, 0.0, 1.0) * (1.0 - VfRain));
 			Color = vec4(vf_display_to_mellow(VfColor.rgb), VfColor.a);
 

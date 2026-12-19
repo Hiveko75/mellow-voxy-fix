@@ -159,7 +159,9 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   day from about tick 23200; Mellow's sky is reddest at 23600 and fades until 1000, so the clouds were blue-white
   under a red sky (Hiveko's screenshots of 19 Dec, tick 23598). The clouds are now multiplied by a pink tint
   (1.22, 0.86, 0.78 on screen) that comes in from 23200 to 23600 and then follows `sunriseStrength` down to 0 at
-  tick 1000; not in rain. The sunset is unchanged.
+  tick 1000; not in rain. Before sunset it mirrors this: the tint follows `sunsetStrength` up from 11000 to 12400,
+  so the clouds turn pink with the sky and not only when the sun is low, and goes out by 12800 as the game's own dusk
+  colour arrives.
 
 ## Translations
 
