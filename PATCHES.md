@@ -163,6 +163,12 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   so the clouds turn pink with the sky and not only when the sun is low, and goes out by 12800 as the game's own dusk
   colour arrives.
 
+- **Atmosphere Clouds in rain are darker and greyer** — `program/gbuffers_clouds.fsh` (`VF_RAIN_DARKEN`,
+  `VF_RAIN_GREY`). In plain rain the clouds were nearly the colour of Mellow's rain sky, lighter and bluer than with
+  the Atmosphere pack alone (Hiveko's screenshot of 19 Dec: clouds 89,101,148 against sky 89,104,141). They are now
+  multiplied by 0.62 and moved 35 % towards grey at full rain. Thunder, which Hiveko likes as it is, and clear weather
+  are unchanged.
+
 ## Translations
 
 - `shaders/lang/hu_HU.lang`: Hungarian settings menu (all 326 texts of `en_US.lang`: setting
