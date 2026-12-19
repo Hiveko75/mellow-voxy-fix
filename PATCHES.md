@@ -143,23 +143,17 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   difference. New option in the Clouds menu: Atmosphere Clouds (on by default; off gives Mellow's own vanilla
   clouds). The old options Sun and Moon on Clouds, Sunlight on Clouds and Moonlight on Clouds are gone.
 
-- **Sunrise and sunset times** — `shaders.properties` (the `dayStrength`, `sunsetStrength`, `nightStrength` and
-  `sunriseStrength` uniforms). Mellow fades between day, sunset, night and sunrise over 4000 ticks around ticks 12000
-  and 0: the sunset starts at 10000 and is still half there at 13000, after dark. The game's own sky, fog and cloud
-  colours (`data/minecraft/timeline/day.json`, the same in 26.3 and 26.4) fade between ticks 11867 and 13670 and back
-  between 22330 and 133; the sun crosses the horizon at about 12785 and 23215. The time used for the four values is
-  mapped piece by piece (1000 to 2000, 11000 to 10000, 12400 to 12000, 13670 to 14000, 22330 to 22000, 23600 to 0):
-  the sunset starts at 11000, is full at 12400, while the sun is still about 6 degrees up, and has turned to night by
-  13670; the sunrise mirrors it. A first version of 18 Dec followed the game's timeline exactly (full sunset only with
-  the sun on the horizon); Hiveko found the sky too blue just before sunset (19 Dec), so the peak moved earlier,
-  towards Mellow's own. The sun's own position is unchanged.
+- **Sunrise and sunset times: Mellow's own again.** On 18 and 19 Dec the `dayStrength`, `sunsetStrength`,
+  `nightStrength` and `sunriseStrength` uniforms were remapped (first onto the game's day timeline, then to a
+  sunset full at 12400 and a sunrise full at 23600). Hiveko, 19 Dec 14:11: back to the creator's timing and colours.
+  The four uniforms are Mellow 3.5.1's lines again; only the cloud tint below keeps a clock of its own.
 
 - **Atmosphere Clouds keep their dawn colour as long as the sky** — `shaders.properties` (`vfDawnHold`),
   `program/gbuffers_clouds.fsh`. The clouds take their colour from the game (cloud and fog colour), which is back to
   day from about tick 23200; Mellow's sky is reddest at 23600 and fades until 1000, so the clouds were blue-white
   under a red sky (Hiveko's screenshots of 19 Dec, tick 23598). The clouds are now multiplied by a pink tint
-  (1.22, 0.86, 0.78 on screen) that comes in from 23200 to 23600 and then follows `sunriseStrength` down to 0 at
-  tick 1000; not in rain. Before sunset it mirrors this: the tint follows `sunsetStrength` up from 11000 to 12400,
+  (1.22, 0.86, 0.78 on screen) that comes in from 23200 to 23600 and then fades to 0 at
+  tick 1000 (its own clock, `vfSunrisePart`; Mellow's sky itself runs until 2000); not in rain. Before sunset it mirrors this: the tint rises from 11000 to 12400 (`vfSunsetPart`),
   so the clouds turn pink with the sky and not only when the sun is low, and goes out by 12800 as the game's own dusk
   colour arrives.
 
