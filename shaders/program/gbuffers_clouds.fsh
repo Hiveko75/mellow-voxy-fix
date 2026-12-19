@@ -460,7 +460,7 @@ const float VF_RAIN_DARKEN = 0.62;
 const float VF_RAIN_GREY = 0.35;
 // In plain rain this share of the sun's glow stays on the clouds, as a pale patch where the sun stands behind them;
 // none in a thunderstorm. 0 = no trace of the sun in rain (as before 19 Dec evening).
-const float VF_RAIN_SUN_GLOW = 0.25;
+const float VF_RAIN_SUN_GLOW = 0.5;
 
 // Soft edges (fluffy_soft_edges.glsl): side walls fade when seen almost edge-on.
 const float VF_SOFT_GRAZING = 0.8;

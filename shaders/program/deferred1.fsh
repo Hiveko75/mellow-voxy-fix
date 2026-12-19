@@ -883,7 +883,12 @@ vec3 round_sun(float Dist, vec3 ViewPosN) {
     
     vec3 Color = SUN_COLOR * (1 - smoothstep(0., 0.0015, 1 - Dist));
     Color += MOON_COLOR * (smoothstep(0.9995, 1., 1 - Dist));
-    Color *= 1 - rainStrength;
+    // [vanilla-finest] in plain rain a little of the sun and moon still shows; none in a thunderstorm
+    #ifdef IS_IRIS
+        Color *= 1 - rainStrength * (1 - 0.15 * (1 - thunderStrength));
+    #else
+        Color *= 1 - rainStrength;
+    #endif
 
     #ifndef SUN_BELOW_HORIZON
         float upDot = dot(ViewPosN, gbufferModelView[1].xyz);

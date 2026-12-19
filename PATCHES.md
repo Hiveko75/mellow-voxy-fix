@@ -161,9 +161,11 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   The night colour is (0.039, 0.040, 0.058); it was the pack's (0.031, 0.031, 0.098), which looked too blue on
   Mellow's night sky.
 - **A trace of the sun in plain rain (19 Dec evening, test)** — `program/gbuffers_clouds.fsh`, `vf_cloud_light`. In
-  rain every sun effect on the clouds was off. Now `VF_RAIN_SUN_GLOW` (0.25) of the wide glow and of the bright patch
+  rain every sun effect on the clouds was off. Now `VF_RAIN_SUN_GLOW` (0.5; 0.25 at first, which could not be seen) of the wide glow and of the bright patch
   towards the sun stays in plain rain, in a pale grey-white instead of the warm colour; nothing in thunder. The square
-  core and the sunset tint stay off in rain. Mellow's own sun (hidden by `1 - rainStrength`) is not changed.
+  core and the sunset tint stay off in rain. Mellow's own sun and moon (`round_sun`, `square_sun` in
+  `global/atmosphere/sky.glsl` and its copies in twelve programs) keep 15% in plain rain with Iris; they were
+  multiplied by `1 - rainStrength`, so fully hidden.
 - **Square sun glow on the clouds with a rotated sun path (19 Dec evening)** — `program/gbuffers_clouds.fsh`,
   `vf_cloud_light`. The square's sides were built from the fixed world Z axis, right only with Sun Path Rotation 0.
   Now from Z tilted by `SUN_PATH_ROTATION` and set at a right angle to the sun. Unchanged at rotation 0. The tilt's
