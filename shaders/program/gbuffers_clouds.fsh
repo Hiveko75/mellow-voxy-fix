@@ -458,6 +458,9 @@ const vec3 VF_DAWN_TINT = vec3(1.22, 0.86, 0.78);
 // the Atmosphere pack alone. The clouds are darkened and greyed by this much at full rain; thunder is left as it is.
 const float VF_RAIN_DARKEN = 0.62;
 const float VF_RAIN_GREY = 0.35;
+// In plain rain this share of the sun's glow stays on the clouds, as a pale patch where the sun stands behind them;
+// none in a thunderstorm. 0 = no trace of the sun in rain (as before 19 Dec evening).
+const float VF_RAIN_SUN_GLOW = 0.25;
 
 // Soft edges (fluffy_soft_edges.glsl): side walls fade when seen almost edge-on.
 const float VF_SOFT_GRAZING = 0.8;
@@ -514,6 +517,8 @@ vec3 vf_cloud_light(vec3 rgb, inout float alpha, vec3 toCloud, vec3 sunDir, floa
     vec3 moonDir = -sunDir;
 
     float clear = 1.0 - clamp(rainValue * 2.0, 0.0, 1.0);
+    // 1 at plain rain (0.5), 0 in clear weather and in thunder (1.0)
+    float plainRain = clamp(rainValue * 2.0, 0.0, 1.0) * (1.0 - clamp(rainValue * 2.0 - 1.0, 0.0, 1.0));
     float sunUp = smoothstep(-0.10, 0.06, sunDir.y);
     float moonUp = smoothstep(-0.10, 0.06, moonDir.y);
     float night = 1.0 - smoothstep(-0.22, 0.04, sunDir.y);
@@ -534,11 +539,13 @@ vec3 vf_cloud_light(vec3 rgb, inout float alpha, vec3 toCloud, vec3 sunDir, floa
     float lowSun = 1.0 - smoothstep(0.05, 0.35, abs(sunDir.y));
     float sunLow = 1.0 - smoothstep(0.06, 0.22, abs(sunDir.y));
     float sunGlow = (mix(VF_SUN_CORE, VF_SUN_LOW_CORE, sunLow) * pow(towardsSun, mix(VF_SUN_CORE_FOCUS, 24.0, sunLow))
-            + mix(VF_SUN_HALO, VF_SUN_LOW_HALO, sunLow) * pow(towardsSun, mix(4.0, 3.0, sunLow))) * sunUp * clear;
+            + mix(VF_SUN_HALO, VF_SUN_LOW_HALO, sunLow) * pow(towardsSun, mix(4.0, 3.0, sunLow))) * sunUp * (clear + VF_RAIN_SUN_GLOW * plainRain);
     float moonGlow = (VF_MOON_CORE * pow(towardsMoon, 32.0) + VF_MOON_HALO * pow(towardsMoon, 6.0))
             * moonUp * clear * moon;
 
     vec3 sunTint = mix(vec3(1.0, 0.60, 0.32), vec3(1.0, 0.97, 0.90), smoothstep(0.0, 0.35, sunDir.y));
+    // through rain clouds the sun's light is pale, not warm
+    sunTint = mix(sunTint, vec3(0.93, 0.95, 1.0), plainRain);
     vec3 moonTint = vec3(0.72, 0.80, 1.0);
 
     rgb *= mix(1.0, mix(VF_NEW_MOON_NIGHT, VF_FULL_MOON_NIGHT, moon), night);
@@ -549,8 +556,8 @@ vec3 vf_cloud_light(vec3 rgb, inout float alpha, vec3 toCloud, vec3 sunDir, floa
     rgb += sunTint * min(sunGlow * mix(VF_SUN_DAY_ADD, 1.0, sunLow), sunMost) + moonTint * moonGlow;
     float sunFront = VF_SUN_FRONT * (1.0 - (1.0 - pow(towardsSun, VF_SUN_FRONT_FOCUS))
             * (1.0 - VF_SUN_FRONT_HALO * pow(towardsSun, VF_SUN_FRONT_HALO_FOCUS)))
-            * smoothstep(0.03, 0.12, sunDir.y) * (1.0 - sunLow) * clear;
-    rgb = mix(rgb, VF_SUN_FRONT_COLOUR, sunFront);
+            * smoothstep(0.03, 0.12, sunDir.y) * (1.0 - sunLow) * (clear + VF_RAIN_SUN_GLOW * plainRain);
+    rgb = mix(rgb, mix(VF_SUN_FRONT_COLOUR, vec3(0.80, 0.82, 0.86), plainRain), sunFront);
     vec3 innerColour = mix(VF_SUN_INNER_LOW_COLOUR, VF_SUN_INNER_COLOUR, smoothstep(0.0, 0.35, sunDir.y));
     float sunInner = VF_SUN_INNER * (1.0 - smoothstep(VF_SUN_INNER_SIZE * 0.5, VF_SUN_INNER_SIZE * 1.6, sunSquare))
             * step(0.0, dot(view, sunDir)) * sunUp * clear;
