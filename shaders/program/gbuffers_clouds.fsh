@@ -167,7 +167,7 @@
 #define GODRAYS_QUALITY 4 // [2 3 4 5 6 7 8]
 //#define HANDHELD_LIGHTS
 #define MOON_PHASE_INFLUENCE 0.3 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
-#define VF_ATMOSPHERE_CLOUDS // [vanilla-finest] Vanilla cloud style: the cloud look of the Vanilla Finest Atmosphere resource pack
+#define VF_ATMOSPHERE_CLOUDS // [vanilla-finest] Vanilla cloud style: the cloud look of the Atmosphere resource pack
 //#define SSAO
 #define SSAO_STRENGTH 0.3 // [0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75]
 #define SSAO_SCALE 0.5 // [0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75]
@@ -432,13 +432,13 @@ float get_sky_darkening(vec3 ViewPosN) {
 #if (defined PBR_POM) && (defined PBR_NORMAL)
 #endif
 #ifdef VF_ATMOSPHERE_CLOUDS
-// [vanilla-finest] The cloud look of the Vanilla Finest Atmosphere resource pack (its core/clouds.vsh and clouds.fsh,
+// [vanilla-finest] The cloud look of the Atmosphere resource pack (its core/clouds.vsh and clouds.fsh,
 // include/fluffy_soft_edges.glsl and include/atmosphere_cloud_light.glsl, 18 Dec), for the vanilla cloud style.
 // The colour steps come from Fluffy Fancy Clouds - Thinner by Water_puddle (MIT, see LICENSE-Fluffy-Fancy-Clouds.txt).
 // The pack's shader works on the colour the game puts on the screen; Mellow works in linear light before its
 // exposure and tone mapping. So the result is turned back through those steps (see vf_display_to_mellow).
-// Since 19 Dec the look no longer takes the game's fog and cloud colours (which a resource pack such as Vanilla
-// Finest Atmosphere changes, and which run on the game's clock): the fog colour is Mellow's own sky colour near the
+// Since 19 Dec the look no longer takes the game's fog and cloud colours (which a resource pack such as Atmosphere
+// changes, and which run on the game's clock): the fog colour is Mellow's own sky colour near the
 // ground, the cloud colour is worked out from Mellow's night, rain and thunder values. So the clouds are the same
 // with or without that resource pack, and they follow Mellow's sunrise and sunset.
 uniform float nightStrength;
@@ -724,7 +724,7 @@ void main() {
 				discard;
 			}
 		#else
-		// [vanilla-finest] The Vanilla Finest Atmosphere resource pack keeps its rain value in the cloud colour's alpha
+		// [vanilla-finest] The Atmosphere resource pack keeps its rain value in the cloud colour's alpha
 		// ((1.5 + 199 x rain) / 255, so nearly 0 in clear weather); taken as it is, the clouds were invisible with that
 		// pack. Such a value is put back to the game's own cloud alpha.
 		vec4 VfGlColor = glcolor;

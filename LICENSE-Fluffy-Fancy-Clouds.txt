@@ -1,13 +1,13 @@
 The Atmosphere cloud look in shaders/program/gbuffers_clouds.fsh (the functions marked [vanilla-finest] around
-VF_ATMOSPHERE_CLOUDS) comes from the Vanilla Finest Atmosphere resource pack by Hiveko. Its colour steps are based on
+VF_ATMOSPHERE_CLOUDS) comes from the Atmosphere resource pack by Hiveko. Its colour steps are based on
 Fluffy Fancy Clouds - Thinner by Water_puddle (https://modrinth.com/resourcepack/fluffy-fancy-clouds), published
 under the MIT License below. Changed by Hiveko (Vanilla Finest): softer side walls, sun and moon light, and the port
 to an Iris shader pack.
 
 MIT License. Changed by Hiveko
-(Vanilla Finest): ported to Minecraft 26.3 and 26.4, softer edges (include/fluffy_soft_edges.glsl), and in Vanilla
-Finest Atmosphere sun and moon light (include/atmosphere_cloud_light.glsl). In Vanilla Finest Atmosphere the rest of
-the pack stays all rights reserved (LICENSE.txt).
+(Vanilla Finest): ported to Minecraft 26.3 and 26.4, softer edges (include/fluffy_soft_edges.glsl), and in
+Atmosphere sun and moon light (include/atmosphere_cloud_light.glsl). In Atmosphere the rest of the pack stays all
+rights reserved (LICENSE.txt).
 
 MIT License
 

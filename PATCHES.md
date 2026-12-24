@@ -121,7 +121,7 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   packs are not darkened (upstream does not darken them either).
 - **Atmosphere cloud look for vanilla clouds** — `program/gbuffers_clouds.vsh` and `.fsh`, `shaders.properties`, the
   six `lang` files, `LICENSE-Fluffy-Fancy-Clouds.txt`. With Cloud Style "Vanilla", the game's clouds now get the look
-  of the Vanilla Finest Atmosphere resource pack (its `core/clouds.vsh`, `clouds.fsh`, `include/fluffy_soft_edges.glsl`
+  of the Atmosphere resource pack (its `core/clouds.vsh`, `clouds.fsh`, `include/fluffy_soft_edges.glsl`
   and `include/atmosphere_cloud_light.glsl`, same constants): side walls shaded from the bottom colour up to the top
   colour, half face colour and half cloud colour, half the fog colour mixed in, a lighter top and a bluish
   underside that depend on the camera's height, side walls that fade when seen edge-on, a linear fade to the cloud
@@ -149,7 +149,7 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   The four uniforms are Mellow 3.5.1's lines again.
 
 - **Atmosphere Clouds take their colours from Mellow, not from the game** (19 Dec) — `program/gbuffers_clouds.fsh`.
-  The look used the game's fog colour and cloud colour. A resource pack such as Vanilla Finest Atmosphere changes
+  The look used the game's fog colour and cloud colour. A resource pack such as Atmosphere changes
   both (Polytone biome settings, which Iris does not switch off), and both run on the game's clock, so the clouds
   differed with and without that pack and were out of step with Mellow's sunrise and sunset (blue-white clouds under
   a red sky). Now the fog colour is Mellow's sky colour near the ground (`SKY_GROUND`, turned into its on-screen
