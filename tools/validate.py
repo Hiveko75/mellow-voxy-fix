@@ -1,6 +1,7 @@
 """Syntax-check Mellow stages without generating binaries or a shader pack."""
 import argparse
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -138,8 +139,11 @@ def write_stages(directory, world, profile):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profile", choices=PROFILES)
-    parser.add_argument("--validator", default="glslangValidator")
     args = parser.parse_args()
+    validator = shutil.which("glslangValidator") or shutil.which("glslang")
+    if not validator:
+        parser.error("Install glslang-tools before running validation")
+    executable = Path(validator).resolve(strict=True)
     failed = 0
     count = 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -151,7 +155,7 @@ def main():
             count += len(files)
             # No -V, -G or -l: check independent OpenGL stages, without emitting binaries.
             result = subprocess.run(
-                [args.validator, *files], cwd=tmp, capture_output=True, text=True, check=False
+                [executable, *files], cwd=tmp, capture_output=True, text=True, check=False
             )
             print(f"{world.name}: {len(files)} stages checked")
             if result.returncode:

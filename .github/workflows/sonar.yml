@@ -23,6 +23,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Test the shader validator with branch coverage
+        run: |
+          python3 -m venv "$RUNNER_TEMP/coverage"
+          source "$RUNNER_TEMP/coverage/bin/activate"
+          python -m pip install --only-binary=:all: coverage==7.18.1
+          python -m coverage run --branch --include='tools/*.py' -m unittest discover -s tests
+          python -m coverage xml -o "$RUNNER_TEMP/coverage.xml"
       - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
       - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         with:
@@ -30,3 +37,6 @@ jobs:
             -Dsonar.organization=hiveko75
             -Dsonar.projectKey=Hiveko75_mellow-voxy-fix
             -Dsonar.sources=.
+            -Dsonar.tests=tests
+            -Dsonar.exclusions=tests/**
+            -Dsonar.python.coverage.reportPaths=${{ runner.temp }}/coverage.xml
