@@ -1,0 +1,4 @@
+# Release reviews require Hiveko's explicit request after both checks pass.
+reviews:
+  auto_review:
+    enabled: false
