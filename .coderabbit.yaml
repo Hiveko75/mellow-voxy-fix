@@ -1,4 +1,20 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 # Release reviews require Hiveko's explicit request after both checks pass.
 reviews:
   auto_review:
     enabled: false
+  path_instructions:
+    - path: "shaders/**"
+      instructions: |
+        Review every GLSL source in scope (.glsl, .vsh, .fsh and .csh) for
+        rendering bugs and GPU performance. Follow includes from dimension
+        entry points and check Voxy's terrain and water hooks in voxy.json.
+        Compare Iris 1.11 and 1.12 paths, plain rendering, Voxy and Distant
+        Horizons. Check Atmosphere Clouds on and off and Water Texture Mode 2.
+        Look for missing declarations, stage interface mismatches, invalid
+        derivatives, unsafe math, depth feedback, stale buffers and incorrect
+        cloud, fog or translucent terrain occlusion.
+        Flag redundant texture reads, repeated per-fragment work, divergent
+        loops and unnecessary image writes. Preserve lighting and visual
+        quality. Identify the affected variant, code location, visible symptom
+        or cost, and a way to verify the fix. Label unmeasured costs as estimates.
