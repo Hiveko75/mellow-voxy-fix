@@ -340,10 +340,11 @@ noperspective in vec2 texcoord;
 layout(location = 0) out vec4 Color;
 void main() {
     ivec2 Coords = ivec2(gl_FragCoord.xy);
+    ivec2 lastPixel = textureSize(colortex2, 0) - 1;
     float L = texelFetch(colortex2, Coords, 0).b;
-    float R = texelFetch(colortex2, Coords + ivec2(1, 0), 0).a;
+    float R = texelFetch(colortex2, clamp(Coords + ivec2(1, 0), ivec2(0), lastPixel), 0).a;
     float U = texelFetch(colortex2, Coords, 0).r;
-    float D = texelFetch(colortex2, Coords + ivec2(0, 1), 0).g;
+    float D = texelFetch(colortex2, clamp(Coords + ivec2(0, 1), ivec2(0), lastPixel), 0).g;
 
     float Sum = L + U + R + D;
     if(Sum > 0.01) {

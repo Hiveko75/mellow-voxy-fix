@@ -9,12 +9,8 @@ const vec2 poisson_disk_2d[] = vec2[8](
         vec2(0.05891867438075504, -0.16082515533796937)
     );
 
-vec3 ssao(vec3 Color, vec3 ViewPos, float Dither, bool IsDH) {
-    float Depth = -ViewPos.z;
-    float dx = dFdx(Depth);
-    float dy = dFdy(Depth);
-    
-    vec3 Normal = normalize(vec3(dx, dy, (1-dx*dx-dy*dy)));
+vec3 ssao(vec3 Color, vec3 ViewPos, float Dither, bool IsDH, vec2 depthGradient) {
+    vec3 Normal = normalize(vec3(depthGradient, 1.0 - dot(depthGradient, depthGradient)));
 
     float Factor = 0, Hits = 0;
 
@@ -34,7 +30,7 @@ vec3 ssao(vec3 Color, vec3 ViewPos, float Dither, bool IsDH) {
             ScreenSamplePos = view_screen(Sample, IsDH2);
         }
         if (RealDepth < 0.56) continue; // Skip hand
-        Factor += step(RealDepth, ScreenSamplePos.z) * clamp(2 - (ld_exact(ScreenSamplePos.z , IsDH) - ld_exact(RealDepth, IsDH2)), 0, 1);
+        Factor += step(RealDepth, ScreenSamplePos.z) * clamp(2 - (ld_exact(ScreenSamplePos.z, IsDH2) - ld_exact(RealDepth, IsDH2)), 0, 1);
         Hits++;
     }
     Factor /= Hits == 0 ? 1 : Hits;

@@ -349,9 +349,10 @@ layout(location = 0) out vec4 SmaaEdges;
 void main() {
     ivec2 GlobalPos = ivec2(gl_FragCoord.xy);
 
+    ivec2 lastPixel = textureSize(colortex0, 0) - 1;
     vec3 Center = texelFetch(colortex0, GlobalPos, 0).rgb;
-    vec3 Left = texelFetch(colortex0, GlobalPos + ivec2(-1, 0), 0).rgb;
-    vec3 Up = texelFetch(colortex0, GlobalPos + ivec2(0, -1), 0).rgb;
+    vec3 Left = texelFetch(colortex0, clamp(GlobalPos + ivec2(-1, 0), ivec2(0), lastPixel), 0).rgb;
+    vec3 Up = texelFetch(colortex0, clamp(GlobalPos + ivec2(0, -1), ivec2(0), lastPixel), 0).rgb;
 
     vec2 D = vec2(redmean(Center, Left), redmean(Center, Up));
 
@@ -366,11 +367,11 @@ void main() {
         return;
     }
 
-    vec3 Right = texelFetch(colortex0, GlobalPos + ivec2(1, 0), 0).rgb;
-    vec3 Down = texelFetch(colortex0, GlobalPos + ivec2(0, 1), 0).rgb;
+    vec3 Right = texelFetch(colortex0, clamp(GlobalPos + ivec2(1, 0), ivec2(0), lastPixel), 0).rgb;
+    vec3 Down = texelFetch(colortex0, clamp(GlobalPos + ivec2(0, 1), ivec2(0), lastPixel), 0).rgb;
 
-    vec3 Left2 = texelFetch(colortex0, GlobalPos + ivec2(-2, 0), 0).rgb;
-    vec3 Up2 = texelFetch(colortex0, GlobalPos + ivec2(0, -2), 0).rgb;
+    vec3 Left2 = texelFetch(colortex0, clamp(GlobalPos + ivec2(-2, 0), ivec2(0), lastPixel), 0).rgb;
+    vec3 Up2 = texelFetch(colortex0, clamp(GlobalPos + ivec2(0, -2), ivec2(0), lastPixel), 0).rgb;
 
     vec2 Dp = vec2(redmean(Center, Right), redmean(Center, Down));
     vec2 MaxD = max(D, Dp);

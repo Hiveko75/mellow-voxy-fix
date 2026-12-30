@@ -1348,7 +1348,10 @@ float ssr(vec3 RVec, vec3 ScreenPos, vec3 ViewPos, float Fresnel, float Dither, 
 
     ExpectedPos = ScreenPos + Offset * Dither;
     for (int i = 1; i <= SSR_STEPS; i++) {
-        float RealDepth = get_depth_solid_lq(ExpectedPos.xy, IsDH);
+        // The ray stays in its original projection. Fall back on a layer crossing.
+        bool sampleIsDH;
+        float RealDepth = get_depth_solid_lq(ExpectedPos.xy, sampleIsDH);
+        if (sampleIsDH != IsDH) return 0.0;
         if (RealDepth < 0.56) {
             break;
         }
@@ -1363,7 +1366,8 @@ float ssr(vec3 RVec, vec3 ScreenPos, vec3 ViewPos, float Fresnel, float Dither, 
             for (int j = 1; j <= int(round(Fresnel * 3)); j++) {
                 Offset /= 2;
                 vec3 EPos1 = ExpectedPos - Offset;
-                float RDepth1 = get_depth_solid_lq(EPos1.xy, IsDH);
+                float RDepth1 = get_depth_solid_lq(EPos1.xy, sampleIsDH);
+                if (sampleIsDH != IsDH) return 0.0;
                 if (EPos1.z > RDepth1) {
                     ExpectedPos = EPos1;
                 }

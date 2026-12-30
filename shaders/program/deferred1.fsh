@@ -1493,12 +1493,8 @@ const vec2 poisson_disk_2d[] = vec2[8](
         vec2(0.18920463723666625, 0.7216180893153676),
         vec2(0.05891867438075504, -0.16082515533796937)
     );
-vec3 ssao(vec3 Color, vec3 ViewPos, float Dither, bool IsDH) {
-    float Depth = -ViewPos.z;
-    float dx = dFdx(Depth);
-    float dy = dFdy(Depth);
-    
-    vec3 Normal = normalize(vec3(dx, dy, (1-dx*dx-dy*dy)));
+vec3 ssao(vec3 Color, vec3 ViewPos, float Dither, bool IsDH, vec2 depthGradient) {
+    vec3 Normal = normalize(vec3(depthGradient, 1.0 - dot(depthGradient, depthGradient)));
 
     float Factor = 0, Hits = 0;
 
@@ -1518,7 +1514,7 @@ vec3 ssao(vec3 Color, vec3 ViewPos, float Dither, bool IsDH) {
             ScreenSamplePos = view_screen(Sample, IsDH2);
         }
         if (RealDepth < 0.56) continue; // Skip hand
-        Factor += step(RealDepth, ScreenSamplePos.z) * clamp(2 - (ld_exact(ScreenSamplePos.z , IsDH) - ld_exact(RealDepth, IsDH2)), 0, 1);
+        Factor += step(RealDepth, ScreenSamplePos.z) * clamp(2 - (ld_exact(ScreenSamplePos.z, IsDH2) - ld_exact(RealDepth, IsDH2)), 0, 1);
         Hits++;
     }
     Factor /= Hits == 0 ? 1 : Hits;
@@ -1561,6 +1557,10 @@ void main() {
     float Depth = get_depth(texcoord, IsDH);
     vec3 ScreenPos = vec3(texcoord, Depth);
     vec3 ViewPos = screen_view(ScreenPos, IsDH);
+    #if defined SSAO || (defined DISTANT_HORIZONS && defined SSAO_ON_LODS)
+        // Derivatives must run before the hand, terrain and sky paths diverge.
+        vec2 depthGradient = vec2(dFdx(-ViewPos.z), dFdy(-ViewPos.z));
+    #endif
 
     vec3 PlayerPos = mat3(gbufferModelViewInverse) * ViewPos;
 
@@ -1653,10 +1653,10 @@ void main() {
     
     else if (Depth >= 0.56) { // Skip hand & sky
         #ifdef SSAO
-            Color.rgb = ssao(Color.rgb, ViewPos, Dither, IsDH);
+            Color.rgb = ssao(Color.rgb, ViewPos, Dither, IsDH, depthGradient);
         #elif (defined DISTANT_HORIZONS) && (defined SSAO_ON_LODS)
             if(IsDH)
-                Color.rgb = ssao(Color.rgb, ViewPos, Dither, IsDH);
+                Color.rgb = ssao(Color.rgb, ViewPos, Dither, IsDH, depthGradient);
         #endif
         #ifdef OUTLINE
             Color.rgb = get_outline(Color.rgb, ScreenPos, ivec2(gl_FragCoord.xy));

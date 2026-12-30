@@ -13,6 +13,8 @@ vec3 CAS(sampler2D Sampler) {
     //  g h i
 	ivec2 Coords = ivec2(gl_FragCoord.xy);
     vec3 e = texelFetch(Sampler, Coords, 0).rgb;
+    if (any(lessThan(Coords, ivec2(1))) || any(greaterThanEqual(Coords, textureSize(Sampler, 0) - 1)))
+        return e;
     vec3 a = texelFetchOffset(Sampler, Coords, 0, ivec2(-1,-1)).rgb;
     vec3 b = texelFetchOffset(Sampler, Coords, 0, ivec2( 0,-1)).rgb;
     vec3 c = texelFetchOffset(Sampler, Coords, 0, ivec2( 1,-1)).rgb;
@@ -38,13 +40,12 @@ vec3 CAS(sampler2D Sampler) {
 
     // Smooth minimum distance to signal limit divided by smooth max.
 
-    vec3 rcpMxRGB = vec3(1)/mxRGB;
+    vec3 rcpMxRGB = vec3(1) / max(mxRGB, vec3(1e-6));
     vec3 ampRGB = clamp((min(mnRGB,2.0-mxRGB) * rcpMxRGB),0,1);
 
     // Shaping amount of sharpening.
-    ampRGB = inversesqrt(ampRGB);
     float peak = 8.0 - 3.0 * SHARPENING;
-    vec3 wRGB = -vec3(1)/(ampRGB * peak);
+    vec3 wRGB = -sqrt(ampRGB) / peak;
     vec3 rcpWeightRGB = vec3(1)/(1.0 + 4.0 * wRGB);
 
     //                          0 w 0

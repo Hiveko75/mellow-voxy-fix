@@ -365,6 +365,21 @@ const ivec3 workGroups = ivec3(64, 64, 64);
 #endif
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 8) in;
 vec3 sample_buf(sampler3D Sampler, ivec3 PrevPos) {
+    ivec3 size = textureSize(Sampler, 0);
+    // Keep constant-offset fetches in the interior. Outside the previous volume light is zero.
+    if (any(lessThan(PrevPos, ivec3(1))) || any(greaterThanEqual(PrevPos, size - 1))) {
+        if (any(lessThan(PrevPos, ivec3(-1))) || any(greaterThan(PrevPos, size))) return vec3(0);
+        vec3 edgeLight = vec3(0);
+        for (int axis = 0; axis < 3; ++axis) {
+            for (int side = -1; side <= 1; side += 2) {
+                ivec3 tap = PrevPos;
+                tap[axis] += side;
+                if (all(greaterThanEqual(tap, ivec3(0))) && all(lessThan(tap, size)))
+                    edgeLight += RGBMDecode(texelFetch(Sampler, tap, 0));
+            }
+        }
+        return edgeLight;
+    }
     vec3 Light = vec3(0);
     Light += RGBMDecode(texelFetchOffset(Sampler, PrevPos, 0, ivec3( 0, -1,  0)));
     Light += RGBMDecode(texelFetchOffset(Sampler, PrevPos, 0, ivec3( 0,  1,  0)));

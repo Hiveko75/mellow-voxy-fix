@@ -708,6 +708,14 @@ void main() {
 			vec3 VfSunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
 			VfColor.rgb = vf_cloud_light(VfColor.rgb, VfColor.a, PlayerPos, VfSunDir, VfRain);
 
+			#ifdef UNDERGROUND_SKY_DARKENING
+				VfColor.a *= get_sky_darkening(normalize(ViewPos));
+			#endif
+			VfColor.a *= 1-max(darknessFactor, blindness);
+			if(VfColor.a < alphaTestRef) {
+				discard;
+			}
+
 			// Rain: strongest at plain rain (0.5), none in clear weather and none in thunder (1.0).
 			float VfRainOnly = clamp(VfRain * 2.0, 0.0, 1.0) * (1.0 - clamp(VfRain * 2.0 - 1.0, 0.0, 1.0));
 			VfColor.rgb = mix(VfColor.rgb, vec3(dot(VfColor.rgb, vec3(0.299, 0.587, 0.114))), VF_RAIN_GREY * VfRainOnly);
@@ -715,14 +723,6 @@ void main() {
 			// Sunrise and sunset: the clouds are tinted pink as far as Mellow's own sunrise and sunset go (not in rain).
 			VfColor.rgb *= mix(vec3(1.0), VF_DAWN_TINT, clamp(sunsetStrength + sunriseStrength, 0.0, 1.0) * (1.0 - clamp(VfRain * 2.0, 0.0, 1.0)));
 			Color = vec4(vf_display_to_mellow(VfColor.rgb), VfColor.a);
-
-			#ifdef UNDERGROUND_SKY_DARKENING
-				Color.a *= get_sky_darkening(normalize(ViewPos));
-			#endif
-			Color.a *= 1-max(darknessFactor, blindness);
-			if(Color.a < alphaTestRef) {
-				discard;
-			}
 		#else
 		// [vanilla-finest] The Atmosphere resource pack keeps its rain value in the cloud colour's alpha
 		// ((1.5 + 199 x rain) / 255, so nearly 0 in clear weather); taken as it is, the clouds were invisible with that
