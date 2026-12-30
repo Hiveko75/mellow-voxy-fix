@@ -51,9 +51,12 @@ class ShaderTests(unittest.TestCase):
 
     def test_missing_entry_point(self):
         stages = [("broken", "frag", "#version 400\n")]
-        with tempfile.TemporaryDirectory() as tmp, patch.object(validate, "sources", return_value=stages):
-            with self.assertRaisesRegex(ValueError, "No entry point"):
-                list(validate.write_stages(Path(tmp), validate.ROOT, "iris"))
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(validate, "sources", return_value=stages),
+            self.assertRaisesRegex(ValueError, "No entry point"),
+        ):
+            list(validate.write_stages(Path(tmp), validate.ROOT, "iris"))
 
 
 class CommandTests(unittest.TestCase):
@@ -90,9 +93,12 @@ class CommandTests(unittest.TestCase):
     @patch("subprocess.run")
     def test_failure_is_reported(self, run, which):
         run.return_value = subprocess.CompletedProcess([], 2, "", "invalid GLSL")
-        with patch.object(validate, "write_stages", return_value=["broken.frag"]):
-            with redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as error:
-                validate.main()
+        with (
+            patch.object(validate, "write_stages", return_value=["broken.frag"]),
+            redirect_stdout(io.StringIO()) as output,
+            self.assertRaises(SystemExit) as error,
+        ):
+            validate.main()
         which.assert_called_once_with("glslangValidator")
         self.assertIn("invalid GLSL", output.getvalue())
         self.assertEqual(error.exception.code, 1)
