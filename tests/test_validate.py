@@ -11,14 +11,31 @@ from unittest.mock import patch
 from tools import validate
 
 
+# Mellow's coloured light groups, with only the block states that give light.
+LIGHT_GROUPS = {
+    10021: "redstone_torch:lit=true redstone_wall_torch:lit=true redstone_ore:lit=true deepslate_redstone_ore:lit=true",
+    10022: "wall_torch jack_o_lantern fire cave_vines:berries=true cave_vines_plant:berries=true lava"
+           " campfire:lit=true magma_block torch lantern",
+    10023: "redstone_lamp:lit=true glowstone ochre_froglight",
+    10024: "copper_torch copper_wall_torch verdant_froglight sea_pickle:waterlogged=true ender_chest",
+    10025: "sea_lantern sculk_sensor enchanting_table glow_lichen",
+    10026: "soul_torch soul_wall_torch soul_campfire:lit=true soul_lantern beacon",
+    10027: "calibrated_sculk_sensor medium_amethyst_bud large_amethyst_bud amethyst_cluster pearlescent_froglight"
+           " end_rod nether_portal",
+}
+
+
 def guards(source, pattern):
-    """List the preprocessor conditions around each line that starts with the pattern."""
+    """List the preprocessor conditions around each line that starts with the pattern.
+
+    A branch keeps the alternatives before it: "#ifdef A #else" is the opposite of A.
+    """
     stack, found = [], []
     for line in map(str.strip, source.splitlines()):
         if line.startswith("#if"):
             stack.append(line)
         elif line.startswith(("#else", "#elif")):
-            stack[-1] = line
+            stack[-1] += " " + line
         elif line.startswith("#endif"):
             stack.pop()
         elif re.match(pattern, line):
@@ -104,10 +121,13 @@ class ShaderTests(unittest.TestCase):
             source = validate.expand(validate.ROOT / f"program/gbuffers_terrain.{suffix}")
             switch = guards(source, r"#define DRAW_GLOWING_BLOCKS 1$")
             self.assertEqual(switch, [["#ifdef BLOOM", "#ifndef GBUFFERS_BLOCK"]])
-            varying = guards(source, r"flat (in|out) float BlockEmission;$")
+            direction = "out" if suffix == "vsh" else "in"
+            self.assertEqual(guards(source, r"flat \w+ float BlockEmission;$"),
+                             guards(source, rf"flat {direction} float BlockEmission;$"))
+            varying = guards(source, rf"flat {direction} float BlockEmission;$")
             self.assertEqual(varying, [["#ifdef DRAW_GLOWING_BLOCKS"]])
             used = guards(source, r"(BlockEmission = |TweakedLM \+= glowing_blocks\()")
-            self.assertEqual([conditions[-1] for conditions in used], ["#ifdef DRAW_GLOWING_BLOCKS"])
+            self.assertEqual(used, [["#ifdef DRAW_GLOWING_BLOCKS"]])
         for program in ("gbuffers_terrain", "gbuffers_terrain_solid", "gbuffers_block"):
             for suffix in ("vsh", "fsh"):
                 entry = (validate.ROOT / f"world0/{program}.{suffix}").read_text(encoding="utf-8")
@@ -116,32 +136,25 @@ class ShaderTests(unittest.TestCase):
     def test_glowing_blocks_in_voxy(self):
         source = validate.expand(validate.ROOT / "program/voxy_terrain.glsl")
         used = guards(source, r"TweakedLM \+= glowing_blocks\(")
-        self.assertEqual([conditions[-1] for conditions in used], ["#ifdef BLOOM"])
+        self.assertEqual(used, [["#ifdef BLOOM"]])
         # An unlit lamp must not be in a light group: there the light around a block stands in for its own.
-        groups = [
-            line for line in (validate.ROOT / "block.properties").read_text(encoding="utf-8").splitlines()
-            if line.startswith("block.1002")
-        ]
-        self.assertEqual(len(groups), 7)
-        blocks = " ".join(groups).split()
-        for block, state in (
-            ("redstone_torch", "lit"), ("redstone_wall_torch", "lit"), ("redstone_lamp", "lit"), ("campfire", "lit"),
-            ("soul_campfire", "lit"), ("cave_vines", "berries"), ("cave_vines_plant", "berries"),
-            ("sea_pickle", "waterlogged"),
-        ):
-            entries = [re.sub(r"^block\.\d+=", "", entry) for entry in blocks]
-            found = [entry for entry in entries if entry.split(":")[1] == block]
-            self.assertEqual(found, [f"minecraft:{block}:{state}=true"])
+        lines = (validate.ROOT / "block.properties").read_text(encoding="utf-8").splitlines()
+        groups = [line.split("=", 1) for line in lines if line.startswith("block.1002")]
+        self.assertEqual([(name, sorted(blocks.replace("minecraft:", "").split())) for name, blocks in groups], [
+            (f"block.{number}", sorted(blocks.split())) for number, blocks in LIGHT_GROUPS.items()
+        ])
 
     def test_glowing_blocks_setting(self):
         # Iris needs the same default and the same values in every file that has the setting.
         settings = set()
         for name in ("lib/settings.glsl", "program/gbuffers_terrain.fsh", "program/voxy_terrain.glsl"):
             lines = (validate.ROOT / name).read_text(encoding="utf-8").splitlines()
-            found = [line for line in lines if line.startswith("#define GLOWING_BLOCKS")]
+            found = [line for line in lines if re.match(r"\s*#define GLOWING_BLOCKS\b", line)]
             self.assertEqual(len(found), 1, name)
             settings.update(found)
-        self.assertEqual(len(settings), 1)
+        self.assertEqual(settings, {
+            "#define GLOWING_BLOCKS 4.0 // [1.0 1.5 2.0 2.5 3.0 3.5 4.0 4.5 5.0 5.5 6.0 7.0 8.0 9.0 10.0]"
+        })
         for lang in (validate.ROOT / "lang").iterdir():
             text = lang.read_text(encoding="utf-8")
             self.assertIn("\noption.GLOWING_BLOCKS=", text, lang.name)
