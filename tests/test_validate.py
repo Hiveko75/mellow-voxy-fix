@@ -82,6 +82,29 @@ class ShaderTests(unittest.TestCase):
                 self.assertRegex(code, r"(?m)^\s*#define CUSTOM_SKYBOXES")
                 self.assertRegex(code, r"(?m)^\s*#define END_VEIL\b")
 
+    def test_glowing_blocks(self):
+        # Both stages must agree on the varying, and block entities have no light level.
+        for program, used in (("gbuffers_terrain", True), ("gbuffers_terrain_solid", True), ("gbuffers_block", False)):
+            for suffix in (".vsh", ".fsh"):
+                code = validate.expand(validate.ROOT / "world0" / (program + suffix))
+                self.assertRegex(code, r"(?m)^#ifdef BLOOM\b")
+                self.assertRegex(code, r"(?m)^\s*flat (in|out) float BlockEmission;")
+                self.assertEqual("#define GBUFFERS_BLOCK" not in code, used, program)
+
+    def test_glowing_blocks_setting(self):
+        # Iris needs the same default and the same values in every file that has the setting.
+        lines = {
+            line
+            for name in ("lib/settings.glsl", "program/gbuffers_terrain.fsh", "program/voxy_terrain.glsl")
+            for line in (validate.ROOT / name).read_text(encoding="utf-8").splitlines()
+            if line.startswith("#define GLOWING_BLOCKS")
+        }
+        self.assertEqual(len(lines), 1)
+        for lang in (validate.ROOT / "lang").iterdir():
+            text = lang.read_text(encoding="utf-8")
+            self.assertIn("\noption.GLOWING_BLOCKS=", text, lang.name)
+            self.assertIn("\noption.GLOWING_BLOCKS.comment=", text, lang.name)
+
     def test_star_picture(self):
         # The size the shader reads: 128 pixels in a row, 6144 tile entries and 6296 star entries, 8-bit RGBA.
         header = (validate.ROOT / "img/end_veil_stars.png").read_bytes()[16:26]

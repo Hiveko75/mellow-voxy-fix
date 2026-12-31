@@ -117,6 +117,15 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   corners, and the End sky by that distance and the dark grey the game tints it with. Skyboxes that a resource pack
   brings through Skyboxify or Nuit have the same size but not that tint, so they are drawn as before. A pack that
   replaces the game's own End sky texture (`end_sky.png`) only shows it with the option off.
+- **Glowing Blocks Brightness** — `gbuffers_terrain.vsh` and `.fsh`, `voxy_terrain.glsl`, `lib/settings.glsl`,
+  `shaders.properties`, the six `lang` files. Mellow drew a sea lantern or a lamp no brighter than a well-lit wall, so
+  its bloom could hardly be seen even at full strength (checked by running Mellow's bloom passes on a 4K screenshot).
+  The new slider **Glowing Blocks Brightness** (Bloom Settings, 4.0 by default, 1.0 as in the original Mellow) adds
+  light to the bright parts of a block's texture, in proportion to the block's own light level, which Iris passes in
+  `at_midBlock.w`. An unlit lamp has level 0 and stays as it was. Only with Bloom on. In Voxy's distant terrain the
+  block's own level is not known; there it applies to the blocks of Mellow's coloured light groups, by the light that
+  falls on them. Not covered: translucent blocks such as nether portals, block entities, held items, mobs, and Distant
+  Horizons terrain. Not checked in game.
 - **Purple End lights** — `lib/light_colors.glsl` (since 3.5.1; it was `lib/colors.glsl`) and its copies in `deferred1.fsh`, `gbuffers_water.fsh`,
   `dh_water.fsh`, `voxy_water.glsl`. The two moving End lights were green (0.0, 0.45, 0.25) and orange
   (0.45, 0.3, 0.1), which mixed into rainbow-like bands. They are now two close shades of violet,

@@ -124,6 +124,7 @@
 #define BLOOM_STRENGTH 0.4 // [0.0 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.6 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.7 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.8 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.9 0.91 0.92 0.93 0.94 0.95 0.96 0.98 1.0]
 #define BLOOM
 #define BLOOM_CURVE 0.5 // [0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.6 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.7 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.8 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.9 0.91 0.92 0.93 0.94 0.95 0.96 0.98 1.0]
+#define GLOWING_BLOCKS 4.0 // [1.0 1.5 2.0 2.5 3.0 3.5 4.0 4.5 5.0 5.5 6.0 7.0 8.0 9.0 10.0]
 // #define DOUBLE_CLOUD_LAYERS
 #define CLOUD_AMOUNT 22 // [12 13 14 15 16 17 18 19 20 21 22 23 24 25 26]
 #define CLOUD_OPACITY 0.24 // [0.0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.32 0.34 0.36 0.38 0.4]
@@ -2199,6 +2200,20 @@ vec4 get_seasons_color(vec4 glcolor) {
 }
 /* DRAWBUFFERS:0 */
 layout(location = 0) out vec4 Color;
+// [vanilla-finest] Blocks that give light were drawn no brighter than a well-lit wall, so bloom had nothing to spread.
+// Adds light to the bright parts of their texture, in the colour Mellow gives to block light. The share of each colour
+// channel is changed so that a strong setting does not turn every block white. Albedo is linear, Emission is the
+// block's light level from 0 to 1.
+#ifdef BLOOM
+vec3 glowing_blocks(vec3 Albedo, float Emission) {
+    vec3 LightColor = vec3(f_LM_RED, f_LM_GREEN, f_LM_BLUE);
+    LightColor *= LightColor * (LightColor * 0.305306011 + 0.682171111) + 0.012522878;
+    float Bright = smoothstep(0.15, 0.6, max(Albedo.r, max(Albedo.g, Albedo.b)));
+    vec3 Lit = Albedo * LightColor;
+    Lit *= sqrt(Lit / max(max(Lit.r, Lit.g), max(Lit.b, 1e-4)));
+    return Lit * (GLOWING_BLOCKS - 1) * Emission * Bright * (1 - darknessLightFactor);
+}
+#endif
 void voxy_emitFragment(VoxyFragmentParameters param) {
     init_colors();
     map_voxy_param_to_varying(param);
@@ -2222,6 +2237,12 @@ void voxy_emitFragment(VoxyFragmentParameters param) {
 
     float Dither = dither(gl_FragCoord.xy);
     vec3 TweakedLM = tweak_lightmap(Color.rgb, PlayerPos, LightmapCoords, texcoord, ScreenPos, TBN, Dither, 1);
+    #ifdef BLOOM
+        // [vanilla-finest] Voxy does not pass a block's own light level. The light on a block of Mellow's light groups is close to it.
+        if(material >= 10021 && material <= 10027) {
+            TweakedLM += glowing_blocks(Color.rgb, clamp(LightmapCoords.x * 1.06667 - 0.0625, 0, 1));
+        }
+    #endif
     Color.xyz = TweakedLM;
 
     #ifdef PUDDLES

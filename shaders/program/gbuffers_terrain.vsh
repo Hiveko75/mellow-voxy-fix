@@ -1021,9 +1021,19 @@ vec4 get_seasons_color(vec4 glcolor) {
         }
     return glcolor;
 }
-#if COLORED_LIGHTS >= 2
+#ifdef BLOOM
+    #ifndef GBUFFERS_BLOCK
+        #define DRAW_GLOWING_BLOCKS // [vanilla-finest] block entities have no light level of their own
+    #endif
+#endif
+#if COLORED_LIGHTS >= 2 || (defined DRAW_GLOWING_BLOCKS)
     attribute vec4 at_midBlock;
+#endif
+#if COLORED_LIGHTS >= 2
     flat out float atMidblockW;
+#endif
+#ifdef DRAW_GLOWING_BLOCKS
+    flat out float BlockEmission;
 #endif
 vec3 get_foliage_player_interaction(vec3 PlayerPos) {
     vec3 Offset;
@@ -1058,6 +1068,9 @@ void main() {
 
     #if COLORED_LIGHTS >= 2
         atMidblockW = clamp((at_midBlock.w - 0.5) / 15, 0, 1);
+    #endif
+    #ifdef DRAW_GLOWING_BLOCKS
+        BlockEmission = clamp(at_midBlock.w / 15, 0, 1); // [vanilla-finest] the light level of the block itself
     #endif
 
     #ifdef WAVY_PLANTS
