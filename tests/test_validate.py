@@ -71,6 +71,22 @@ class ShaderTests(unittest.TestCase):
             self.assertEqual("#define CLOUD_STYLE 0" in code, clouds != "default")
             self.assertEqual("#define VF_ATMOSPHERE_CLOUDS" in code, clouds != "vanilla")
 
+    def test_skybox_variant(self):
+        # End Veil is drawn only in the End and only with Custom Skyboxes on.
+        for dimension, drawn in (("world1", True), ("world0", False)):
+            for suffix in ("vsh", "fsh"):
+                source = validate.expand(validate.ROOT / dimension / f"gbuffers_skytextured.{suffix}")
+                self.assertEqual("#define DIMENSION_END\n" in source, drawn)
+                self.assertRegex(source, r"(?m)^\s*//#define CUSTOM_SKYBOXES")
+                code = validate.configure(source, "iris", "skybox")
+                self.assertRegex(code, r"(?m)^\s*#define CUSTOM_SKYBOXES")
+                self.assertRegex(code, r"(?m)^\s*#define END_VEIL\b")
+
+    def test_star_picture(self):
+        # The size the shader reads: 128 pixels in a row, 6144 tile entries and 6296 star entries, 8-bit RGBA.
+        header = (validate.ROOT / "img/end_veil_stars.png").read_bytes()[16:26]
+        self.assertEqual(header, bytes([0, 0, 0, 128, 0, 0, 0, 98, 8, 6]))
+
     def test_missing_entry_point(self):
         stages = [("broken", "frag", "#version 400\n")]
         with (

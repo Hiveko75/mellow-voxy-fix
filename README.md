@@ -26,7 +26,7 @@ with glslangValidator. It produces no pack or release.
 | `voxy` | Minecraft 26.3, Iris 1.11, Voxy terrain and water patches |
 | `dh` | Pre-1.21.6 paths with Distant Horizons and Iris 1.11 macros |
 
-Each profile checks defaults and Cloud Style 0 with Atmosphere Clouds
+Each profile checks defaults, Custom Skyboxes and Cloud Style 0 with Atmosphere Clouds
 on and off, both with Water Texture Mode 2. Identical inputs run once.
 The lighting compute pass runs with colored lights enabled.
 

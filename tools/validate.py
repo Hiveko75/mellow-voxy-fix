@@ -103,7 +103,9 @@ void clrwl_computeFragment(inout vec4 c, out vec4 t, out vec2 lm, out float ao, 
 def configure(source, profile, clouds):
     mc, iris, lod = PROFILES[profile]
     version, body = source.split("\n", 1)
-    if clouds != "default":
+    if clouds == "skybox":
+        body = re.sub(r"(?m)^(\s*)//\s*#define CUSTOM_SKYBOXES\b", r"\1#define CUSTOM_SKYBOXES", body)
+    elif clouds != "default":
         body = re.sub(r"(?m)^#define CLOUD_STYLE \d+", "#define CLOUD_STYLE 0", body)
         body = re.sub(r"(?m)^#define WATER_TEXTURE_MODE \d+", "#define WATER_TEXTURE_MODE 2", body)
         if clouds == "vanilla":
@@ -124,7 +126,7 @@ def configure(source, profile, clouds):
 def write_stages(directory, world, profile):
     for name, stage, source in sources(world, profile):
         seen = set()
-        for clouds in ("default", "atmosphere", "vanilla"):
+        for clouds in ("default", "atmosphere", "vanilla", "skybox"):
             code = configure(source, profile, clouds)
             if code in seen:
                 continue

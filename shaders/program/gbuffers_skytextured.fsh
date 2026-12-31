@@ -144,6 +144,7 @@
 #ifndef DIMENSION_NETHER
     //#define CUSTOM_SKYBOXES
     #define CUSTOM_SKYBOX_BRIGHTNESS 0.5 // [0.0 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.6 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.7 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.8 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.9 0.91 0.92 0.93 0.94 0.95 0.96 0.98 1.0]
+    #define END_VEIL // [vanilla-finest] the End sky of Atmosphere Tweaks in place of the End sky texture
 #endif
 #define FILM_GRAIN_STRENGTH 0.05 // [0.025 0.05 0.075 0.1 0.125 0.15 0.175 0.2]
 #define ENCHANT_GLINT_OPACITY 0.5 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
@@ -356,6 +357,36 @@ vec3 screen_view(vec3 x, bool IsDH) {
 #endif
 in vec2 texcoord;
 in vec4 glcolor;
+#ifdef END_VEIL
+    #if (defined DIMENSION_END) && (defined CUSTOM_SKYBOXES)
+        #define DRAW_END_VEIL
+        uniform float frameTimeCounter;
+        uniform mat4 gbufferModelViewInverse;
+        #if MC_VERSION >= 12109
+            uniform float endFlashIntensity;
+            uniform vec3 endFlashPosition;
+        #endif
+        in vec3 skyDirection;
+        flat in float cornerDistance;
+        #include "/global/atmosphere/end_veil.glsl"
+
+        // The game draws the End sky as a cube reaching 100 blocks to each side, so its corners are 173.2 blocks away,
+        // and the End flash as a picture whose corners are 131.1 blocks away. Anything else is a resource pack's.
+        bool is_end_sky() { return abs(cornerDistance - 173.2) < 2.0; }
+        bool is_end_flash() { return abs(cornerDistance - 131.1) < 2.0; }
+
+        vec3 get_end_veil() {
+            vec3 Flash = vec3(0);
+            #if MC_VERSION >= 12109
+                // As small a flash as the game itself still draws
+                if (endFlashIntensity > 1e-5)
+                    Flash = normalize(mat3(gbufferModelViewInverse) * endFlashPosition) * min(endFlashIntensity, 1.0);
+            #endif
+            // The mod's day of 24,000 ticks is 1200 seconds; frameTimeCounter starts over after 3600, so without a jump
+            return end_veil_sky(skyDirection, fract(frameTimeCounter / 1200.0), Flash);
+        }
+    #endif
+#endif
 #ifdef CUSTOM_SKYBOXES
     // [vanilla-finest] colortex10 collects how much of the picture behind the custom sky layers stays visible, so
     // that deferred1 can put Mellow's own sky behind them (and leave it as it is where no skybox is drawn).
@@ -400,6 +431,11 @@ void main() {
 		#endif
 	#endif
 	Color = texture(gtexture, texcoord) * glcolor;
+	#ifdef DRAW_END_VEIL
+		// [vanilla-finest] End Veil shows the flash itself, as light behind its nebulae
+		if (is_end_flash()) { discard; return; }
+		if (is_end_sky()) Color = vec4(get_end_veil(), 1);
+	#endif
 
 	#if !(defined SUN_BELOW_HORIZON) && MC_VERSION >= 11700
 		if(SunOrMoon) {

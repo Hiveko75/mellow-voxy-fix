@@ -107,6 +107,15 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
 - **End fog follows the skybox** — `get_end_fog` in `global/atmosphere/fog.glsl` and its copies. The fade to
   black below the islands is scaled by the same `colortex10` value: none where a skybox shows below the islands
   instead of a void, the normal fade where no skybox is drawn.
+- **End Veil** — `global/atmosphere/end_veil.glsl` (new), `gbuffers_skytextured.vsh` and `.fsh`, `img/end_veil_stars.png`
+  (new), `shaders.properties`, `lib/settings.glsl`, the six `lang` files. With Custom Skyboxes on and no resource pack
+  that brings an End sky, the game's own End sky texture was drawn as the skybox, which looks like static. The new
+  option **End Veil** (Sky settings, on by default) draws the End sky of the mod Atmosphere Tweaks there instead, with
+  or without the mod: the same shader code, with its star tables read from a small picture. It needs Custom Skyboxes
+  and follows Skybox Brightness; Mellow's exposure and tone mapping apply to it as to any skybox. The End flash is
+  part of this sky, so the game's flash picture is left out. The programs tell the End sky and the flash apart by the
+  distance of their corners; other sky layers in the End are drawn as before. A resource pack's own End sky texture
+  only shows with the option off.
 - **Purple End lights** — `lib/light_colors.glsl` (since 3.5.1; it was `lib/colors.glsl`) and its copies in `deferred1.fsh`, `gbuffers_water.fsh`,
   `dh_water.fsh`, `voxy_water.glsl`. The two moving End lights were green (0.0, 0.45, 0.25) and orange
   (0.45, 0.3, 0.1), which mixed into rainbow-like bands. They are now two close shades of violet,
