@@ -356,6 +356,7 @@ void main() {
 
         BloomFactor /= 1.667; // Reminder: remove this next major version
 
-        Color.rgb = mix(Color.rgb, FinalBloom, BloomFactor * BLOOM_STRENGTH);
+        // [vanilla-finest] never more than the bloom itself: very bright blocks could push the share above 1
+        Color.rgb = mix(Color.rgb, FinalBloom, min(BloomFactor * BLOOM_STRENGTH, 1.0));
     #endif
 }

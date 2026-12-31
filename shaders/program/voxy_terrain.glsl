@@ -2240,7 +2240,7 @@ void voxy_emitFragment(VoxyFragmentParameters param) {
     #ifdef BLOOM
         // [vanilla-finest] Voxy does not pass a block's own light level. The light on a block of Mellow's light groups is close to it.
         if(material >= 10021 && material <= 10027) {
-            TweakedLM += glowing_blocks(Color.rgb, clamp(LightmapCoords.x * 1.06667 - 0.0625, 0, 1));
+            TweakedLM += glowing_blocks(Color.rgb, clamp((LightmapCoords.x * 16 - 0.5) / 15, 0, 1));
         }
     #endif
     Color.xyz = TweakedLM;

@@ -1023,7 +1023,8 @@ vec4 get_seasons_color(vec4 glcolor) {
 }
 #ifdef BLOOM
     #ifndef GBUFFERS_BLOCK
-        #define DRAW_GLOWING_BLOCKS // [vanilla-finest] block entities have no light level of their own
+        // [vanilla-finest] Block entities have no light level of their own. The value 1 keeps Iris from taking this as a setting.
+        #define DRAW_GLOWING_BLOCKS 1
     #endif
 #endif
 #if COLORED_LIGHTS >= 2 || (defined DRAW_GLOWING_BLOCKS)

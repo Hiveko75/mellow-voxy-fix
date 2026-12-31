@@ -1848,7 +1848,8 @@ flat in float atMidblockW;
 layout(location = 0) out vec4 Color;
 #ifdef BLOOM
     #ifndef GBUFFERS_BLOCK
-        #define DRAW_GLOWING_BLOCKS // [vanilla-finest] block entities have no light level of their own
+        // [vanilla-finest] Block entities have no light level of their own. The value 1 keeps Iris from taking this as a setting.
+        #define DRAW_GLOWING_BLOCKS 1
     #endif
 #endif
 #ifdef DRAW_GLOWING_BLOCKS
