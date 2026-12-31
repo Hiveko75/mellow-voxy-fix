@@ -231,9 +231,9 @@ const_not_rt float f_SUNRISE_SKY_T_R = max_const(0.1 + SUNRISE_SKY_T_R);
 const_not_rt float f_SUNRISE_SKY_T_G = max_const(0.25 + SUNRISE_SKY_T_G);
 const_not_rt float f_SUNRISE_SKY_T_B = max_const(0.4 + SUNRISE_SKY_T_B);
 
-const_not_rt float f_SUNSET_SKY_T_R = max_const(0.1 + SUNRISE_SKY_T_R);
-const_not_rt float f_SUNSET_SKY_T_G = max_const(0.25 + SUNRISE_SKY_T_G);
-const_not_rt float f_SUNSET_SKY_T_B = max_const(0.4 + SUNRISE_SKY_T_B);
+const_not_rt float f_SUNSET_SKY_T_R = max_const(0.1 + SUNSET_SKY_T_R);
+const_not_rt float f_SUNSET_SKY_T_G = max_const(0.25 + SUNSET_SKY_T_G);
+const_not_rt float f_SUNSET_SKY_T_B = max_const(0.4 + SUNSET_SKY_T_B);
 
 const_not_rt float f_NIGHT_SKY_T_R = max_const(0.0 + NIGHT_SKY_T_R);
 const_not_rt float f_NIGHT_SKY_T_G = max_const(0.025 + NIGHT_SKY_T_G);

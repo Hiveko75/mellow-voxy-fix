@@ -12,7 +12,7 @@ vec4 get_clouds_flat(vec3 ViewPosN, vec3 PlayerPos, vec3 PlayerPosN, vec3 SunGla
 
     float Noise = noise(CloudPos);
     float CloudAmount = CLOUD_AMOUNT / 100.0 + (rainStrength + thunderStrength) / 5;
-    Noise *= smoothstep(0.0, 0.4 - CLOUD_OPACITY, Noise - 0.6 + CloudAmount);
+    Noise *= smoothstep(0.0, max(1e-6, 0.4 - CLOUD_OPACITY), Noise - 0.6 + CloudAmount);
     if(Noise < 0.01) return vec4(0,0,0,1);
 
     // Ultimate RTX raytraced ptgi 2000 cloud lighting
@@ -209,6 +209,7 @@ vec4 get_clouds_blocky_volumetric(vec3 ViewPosN, vec3 PlayerPosN, vec3 SunGlare,
 
 
 vec3 get_clouds(vec3 ViewPosN, vec3 PlayerPos, vec3 PlayerPosN, vec3 SunGlare, vec3 SkyColor, float Dither) {
+    if (PlayerPosN.y <= 0.0) return SkyColor;
     vec4 CloudColor; vec3 OgColor = SkyColor;
 
     #if (defined DOUBLE_CLOUD_LAYERS) && (CLOUD_STYLE != 0)

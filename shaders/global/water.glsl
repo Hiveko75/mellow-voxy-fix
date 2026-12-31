@@ -8,10 +8,11 @@ float water_fog(vec3 ScreenPos) {
 
 vec3 get_water_normal(vec2 Coords, vec3 WorldNormal, float Dist) {
     if (abs(WorldNormal.y) < 0.99) {
-        Coords -= frameTimeCounter * normalize(WorldNormal.xz) * 3;
+        Coords -= frameTimeCounter * WATER_NORMAL_SPEED * normalize(WorldNormal.xz) * 3;
     }
-    vec2 N = noise_water(Coords, Dist);
-    return vec3(N.x, N.y, sqrt(1 - (N.x * N.x + N.y * N.y)));
+    vec2 N = noise_water(Coords / WATER_NORMAL_SIZE, Dist) * WATER_NORMAL_STRENGTH;
+    N *= inversesqrt(max(1.0, dot(N, N)));
+    return vec3(N.x, N.y, sqrt(max(0.0, 1.0 - dot(N, N))));
 }
 
 vec3 sky_reflection(vec3 ReflectedVec, float WNy, float Fresnel, float Dither, float Dist, float Skylight, const bool ReflectSun) {
@@ -46,13 +47,12 @@ float flipped_image_ref(vec3 RVec, vec3 ViewPos, bool IsDH, out vec3 SamplePos, 
     #endif
 
     SamplePos = view_screen(ViewPos + RVec * Offset, IsDH);
+    #ifdef DISTANT_HORIZONS
+        if (!IsDH && SamplePos.z >= 1.0)
+            SamplePos = view_screen(ViewPos + RVec * Offset, true);
+    #endif
     if(SamplePos.xy == vec2(clamp(SamplePos.x, -0.2, 1.2), clamp(SamplePos.y, 0, 1))) {
         float RealDepth = get_depth_solid_lq(SamplePos.xy, IsDHReal);
-        #ifdef DISTANT_HORIZONS
-            if(SamplePos.z >= 1) {
-                SamplePos = view_screen(ViewPos + RVec * Offset, true);
-            }
-        #endif
         if(SamplePos.z < 1 && SamplePos.z > 0.56 && RealDepth < 1) {
             SamplePos.z = RealDepth;
             vec3 ViewPosReal = screen_view(SamplePos, IsDHReal);
@@ -126,8 +126,8 @@ vec3 get_reflection(vec3 ScreenPos, vec3 ViewPos, vec3 ViewPosN, vec3 WaterNorma
         vec2 PrevPos = toPrevScreenPos(RayPos.xy, RayPos.z, _IsDHReal);
         #ifdef ROUGH_REFLECTIONS
             if(Smoothness < 1) {
-                float BlurSize = 500 * distance(ViewPos, screen_view(RayPos, IsDH)) * smoothness_to_roughness(Smoothness);
-                return blur_variable(PrevPos.xy, BlurSize, gaux1);
+                float BlurSize = 500 * distance(ViewPos, screen_view(RayPos, _IsDHReal)) * smoothness_to_roughness(Smoothness);
+                FinalColor = blur_variable(PrevPos.xy, BlurSize, gaux1) * Hit;
             } else 
         #endif
             FinalColor = texture(gaux1, PrevPos).rgb * Hit;  

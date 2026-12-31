@@ -202,6 +202,10 @@
 #define OUTLINE_THRESHOLD 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0 2.25 2.5 2.75 3.0]
 #define OUTLINE_BRIGHTNESS 1.7 //[0.0 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.3 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.4 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.5 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.6 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.7 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.8 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.9 0.91 0.92 0.93 0.94 0.95 0.96 0.97 0.98 0.99 1.0 1.01 1.02 1.03 1.04 1.05 1.06 1.07 1.08 1.09 1.1 1.11 1.12 1.13 1.14 1.15 1.16 1.17 1.18 1.19 1.2 1.21 1.22 1.23 1.24 1.25 1.26 1.27 1.28 1.29 1.3 1.31 1.32 1.33 1.34 1.35 1.36 1.37 1.38 1.39 1.4 1.41 1.42 1.43 1.44 1.45 1.46 1.47 1.48 1.49 1.5 1.51 1.52 1.53 1.54 1.55 1.56 1.57 1.58 1.59 1.6 1.61 1.62 1.63 1.64 1.65 1.66 1.67 1.68 1.69 1.7 1.71 1.72 1.73 1.74 1.75 1.76 1.77 1.78 1.79 1.8 1.81 1.82 1.83 1.84 1.85 1.86 1.87 1.88 1.89 1.9 1.91 1.92 1.93 1.94 1.95 1.96 1.97 1.98 1.99 2.0]
 #define SUN_PATH_ROTATION -30 // [-40 -35 -30 -25 -20 -15 0 15 20 25 30 35 40]
+#define COLORED_LIGHTS 0 // [0 1 2 3]
+#if COLORED_LIGHTS % 2 == 1
+    #extension GL_ARB_shader_image_load_store : require
+#endif
 const float shadowDistance = 96.0; // [64.0 96.0 128.0 192.0 256.0]
 const float entityShadowDistanceMul = 0.125; // [0.125 0.25 0.375 0.5 0.625 0.75 0.875 1.0]
 // #define DYNAMIC_SHADOWS
@@ -244,7 +248,6 @@ const float entityShadowDistanceMul = 0.125; // [0.125 0.25 0.375 0.5 0.625 0.75
 #define WINTER_HUE -0.07 // [-0.2 -0.19 -0.18 -0.17 -0.16 -0.15 -0.14 -0.13 -0.12 -0.11 -0.1 -0.09 -0.08 -0.07 -0.06 -0.05 -0.04 -0.03 -0.02 -0.01 0.0 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2]
 #define WINTER_SAT -0.1 // [-0.2 -0.19 -0.18 -0.17 -0.16 -0.15 -0.14 -0.13 -0.12 -0.11 -0.1 -0.09 -0.08 -0.07 -0.06 -0.05 -0.04 -0.03 -0.02 -0.01 0.0 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2]
 #define WINTER_VAL 0.0 // [-0.2 -0.19 -0.18 -0.17 -0.16 -0.15 -0.14 -0.13 -0.12 -0.11 -0.1 -0.09 -0.08 -0.07 -0.06 -0.05 -0.04 -0.03 -0.02 -0.01 0.0 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.1 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.2]
-#define COLORED_LIGHTS 0 // [0 1 2 3]
 #define VOXEL_DISTANCE 64 // [64 96 128 192 256]
 const float voxelDistance = VOXEL_DISTANCE;
 #define UNDERGROUND_SKY_DARKENING
@@ -345,9 +348,6 @@ const_not_rt float f_LM_BLUE = (0.5 + LM_BLUE > 0.0 ? 0.5 + LM_BLUE : 0.0);
 const_not_rt float f_SUN_GLARE_R = (0.8 + SUN_GLARE_R > 0.0 ? 0.8 + SUN_GLARE_R : 0.0);
 const_not_rt float f_SUN_GLARE_G = (0.45 + SUN_GLARE_G > 0.0 ? 0.45 + SUN_GLARE_G : 0.0);
 const_not_rt float f_SUN_GLARE_B = (0.0 + SUN_GLARE_B > 0.0 ? 0.0 + SUN_GLARE_B : 0.0);
-#endif
-#if COLORED_LIGHTS % 2 == 1
-    #extension GL_ARB_shader_image_load_store : require
 #endif
 #ifndef VOXY_TERRAIN
     uniform int isEyeInWater;
@@ -555,8 +555,11 @@ mat3 tbn_decode(vec3 Normal, vec4 Tangent) {
     mat3 TBN;
     TBN[2] = Normal;
     #ifdef DH_TERRAIN
-        TBN[0] = normalize(gbufferModelView[0].xyz);
-        TBN[1] = normalize(gbufferModelView[2].xyz);
+        TBN[2] = normalize(Normal);
+        vec3 axis = normalize(gbufferModelView[0].xyz);
+        if (abs(dot(axis, TBN[2])) > 0.99) axis = normalize(gbufferModelView[1].xyz);
+        TBN[1] = normalize(cross(axis, TBN[2]));
+        TBN[0] = cross(TBN[2], TBN[1]);
     #else
         TBN[0] = Tangent.xyz;
         TBN[1] = cross(TBN[0], TBN[2]) * sign(Tangent.w);
@@ -566,11 +569,12 @@ mat3 tbn_decode(vec3 Normal, vec4 Tangent) {
 vec3 blur_variable(vec2 texcoord, float CoC, sampler2D Sampler) {
     vec3 Sum = vec3(0);
 	CoC *= gbufferProjection[1][1] / 1.37; // Scale according to fov
-	vec2 Radius = resolutionInv * CoC;
+	if (CoC <= 0.0) return textureLod(Sampler, texcoord, 0.0).rgb;
+    float lod = log2(max(1.0, CoC * 0.5));
+    vec2 Radius = resolutionInv * CoC;
 
     for(int i = 0; i < DOF_BLUR_QUALITY; i++) {
         vec2 Offset = vogel_disk[i] * Radius;
-		float lod = log2(CoC * 0.5);
         Sum += textureLod(Sampler, texcoord + Offset, lod).rgb;
     }
 
@@ -923,7 +927,7 @@ void decode_specular(vec2 Texcoord, out float Smoothness, out float F0, out floa
     Smoothness = Data.r;
     F0 = Data.g;
     if(Data.b > 64.0/255.0) {
-        SSS = Data.b;
+        SSS = clamp((Data.b * 255.0 - 65.0) / 190.0, 0.0, 1.0);
         Porosity = 0;
     }
     else {
@@ -946,7 +950,7 @@ float DistributionGGX(vec3 N, vec3 H, float roughness) {
     float denom = (NdotH2 * (a2 - 1.0) + 1.0);
     denom = PI * denom * denom;
 
-    return num / denom;
+    return num / max(denom, 1e-12);
 }
 float GeometrySchlickGGX(float NdotV, float roughness) {
     float r = (roughness + 1.0);
@@ -955,7 +959,7 @@ float GeometrySchlickGGX(float NdotV, float roughness) {
     float num = NdotV;
     float denom = NdotV * (1.0 - k) + k;
 
-    return num / denom;
+    return num / max(denom, 1e-12);
 }
 float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
     float NdotV = max(dot(N, V), 0.0);
@@ -1073,7 +1077,7 @@ vec4 get_clouds_flat(vec3 ViewPosN, vec3 PlayerPos, vec3 PlayerPosN, vec3 SunGla
 
     float Noise = noise(CloudPos);
     float CloudAmount = CLOUD_AMOUNT / 100.0 + (rainStrength + thunderStrength) / 5;
-    Noise *= smoothstep(0.0, 0.4 - CLOUD_OPACITY, Noise - 0.6 + CloudAmount);
+    Noise *= smoothstep(0.0, max(1e-6, 0.4 - CLOUD_OPACITY), Noise - 0.6 + CloudAmount);
     if(Noise < 0.01) return vec4(0,0,0,1);
 
     // Ultimate RTX raytraced ptgi 2000 cloud lighting
@@ -1264,6 +1268,7 @@ vec4 get_clouds_blocky_volumetric(vec3 ViewPosN, vec3 PlayerPosN, vec3 SunGlare,
     return FinalColor;
 }
 vec3 get_clouds(vec3 ViewPosN, vec3 PlayerPos, vec3 PlayerPosN, vec3 SunGlare, vec3 SkyColor, float Dither) {
+    if (PlayerPosN.y <= 0.0) return SkyColor;
     vec4 CloudColor; vec3 OgColor = SkyColor;
 
     #if (defined DOUBLE_CLOUD_LAYERS) && (CLOUD_STYLE != 0)
@@ -1321,13 +1326,12 @@ float flipped_image_ref(vec3 RVec, vec3 ViewPos, bool IsDH, out vec3 SamplePos, 
     #endif
 
     SamplePos = view_screen(ViewPos + RVec * Offset, IsDH);
+    #ifdef DISTANT_HORIZONS
+        if (!IsDH && SamplePos.z >= 1.0)
+            SamplePos = view_screen(ViewPos + RVec * Offset, true);
+    #endif
     if(SamplePos.xy == vec2(clamp(SamplePos.x, -0.2, 1.2), clamp(SamplePos.y, 0, 1))) {
         float RealDepth = get_depth_solid_lq(SamplePos.xy, IsDHReal);
-        #ifdef DISTANT_HORIZONS
-            if(SamplePos.z >= 1) {
-                SamplePos = view_screen(ViewPos + RVec * Offset, true);
-            }
-        #endif
         if(SamplePos.z < 1 && SamplePos.z > 0.56 && RealDepth < 1) {
             SamplePos.z = RealDepth;
             vec3 ViewPosReal = screen_view(SamplePos, IsDHReal);
@@ -1399,8 +1403,8 @@ vec3 get_reflection(vec3 ScreenPos, vec3 ViewPos, vec3 ViewPosN, vec3 WaterNorma
         vec2 PrevPos = toPrevScreenPos(RayPos.xy, RayPos.z, _IsDHReal);
         #ifdef ROUGH_REFLECTIONS
             if(Smoothness < 1) {
-                float BlurSize = 500 * distance(ViewPos, screen_view(RayPos, IsDH)) * smoothness_to_roughness(Smoothness);
-                return blur_variable(PrevPos.xy, BlurSize, gaux1);
+                float BlurSize = 500 * distance(ViewPos, screen_view(RayPos, _IsDHReal)) * smoothness_to_roughness(Smoothness);
+                FinalColor = blur_variable(PrevPos.xy, BlurSize, gaux1) * Hit;
             } else 
         #endif
             FinalColor = texture(gaux1, PrevPos).rgb * Hit;  
@@ -1661,7 +1665,7 @@ vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texco
                 HandleAsMetal = F0 >= 230.0 / 255.0;
             #endif
             if(HandleAsMetal) {
-                float Metalness = LightmapCoords.y * linstep(PBR_SPECULAR_RP_REFLECTIONS_THRESHOLD, 0.75, Smoothness); 
+                float Metalness = LightmapCoords.y * (PBR_SPECULAR_RP_REFLECTIONS_THRESHOLD >= 0.75 ? step(0.75, Smoothness) : linstep(PBR_SPECULAR_RP_REFLECTIONS_THRESHOLD, 0.75, Smoothness));
                 LightColorFinal *= mix(vec3(1), Albedo*METAL_DIFFUSE_AMOUNT, Metalness);
             }
             #ifdef DIMENSION_OVERWORLD
@@ -1726,14 +1730,16 @@ vec4 get_seasons_color(vec4 glcolor) {
 /* DRAWBUFFERS:0 */
 layout(location = 0) out vec4 Color;
 void main() {
-    Color = texture(gtexture, texcoord);
     vec2 lmcoord;
     float ao;
     vec4 overlayColor;
-    vec4 _void;
-
-    clrwl_computeFragment(Color, _void, lmcoord, ao, overlayColor);
+    // Colorwheel applies vertex tint, material processing, cutout and AO.
+    vec4 sampleColor = texture(gtexture, texcoord);
+    clrwl_computeFragment(sampleColor, Color, lmcoord, ao, overlayColor);
     lmcoord = max(lmcoord * 1.06667 - 0.0625, 0);
+    #ifndef DIMENSION_OVERWORLD
+        lmcoord.y = 1.0;
+    #endif
     lmcoord.x = pow(lmcoord.x, 4.0001 - LM_FALLOFF_CURVE);
 
     #ifdef HANDHELD_LIGHTS
@@ -1747,25 +1753,17 @@ void main() {
         lmcoord.x *= (1 - LM_FLICKER_STRENGTH) + texture(noisetex, vec2(frameTimeCounter / 6, 0)).r * LM_FLICKER_STRENGTH;
     #endif
 
-    vec4 glcolor = clrwl_vertexColor;
     #ifdef SEASONS
-        glcolor = get_seasons_color(glcolor); 
+        vec3 tint = clrwl_vertexColor.rgb;
+        vec3 seasonal = get_seasons_color(clrwl_vertexColor).rgb;
+        Color.rgb *= mix(seasonal / max(tint, vec3(1e-6)), vec3(1), equal(tint, vec3(0)));
     #endif
-    Color.rgb *= glcolor.rgb;
-
     Color.rgb = mix(Color.rgb, overlayColor.rgb, overlayColor.a);
-
-    Color.rgb *= ao;
 
     vec3 ScreenPos = vec3(gl_FragCoord.xy*resolutionInv, gl_FragCoord.z);
     vec3 PlayerPos = view_player(ViewPos, false);
 
     float Dither = dither(gl_FragCoord.xy);
-    #if (defined DISTANT_HORIZONS) && (!defined VOXY)
-        if (transition_to_dh(PlayerPos, false, Dither)) {
-            discard;
-        }
-    #endif
 
     Color.rgb = ( Color.rgb * (Color.rgb * (Color.rgb * 0.305306011 + 0.682171111) + 0.012522878) );
 

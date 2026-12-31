@@ -16,6 +16,11 @@ permissions:
   id-token: write
   attestations: write
 
+# Tag pushes and manual publications for the same tag must not overlap.
+concurrency:
+  group: mellow-${{ inputs.release || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -66,6 +71,16 @@ jobs:
             git push -f origin "refs/tags/$TAG"
             gh release upload "$TAG" "Mellow v3.5.1 Fix.zip" --repo "$GITHUB_REPOSITORY" --clobber
           else
+            # --target does not move an existing tag without a release.
+            git check-ref-format "refs/tags/$TAG"
+            existing=$(git ls-remote --refs origin "refs/tags/$TAG")
+            if [ -n "$existing" ]; then
+              git fetch --no-tags origin "refs/tags/$TAG"
+              if [ "$(git rev-parse 'FETCH_HEAD^{commit}')" != "$GITHUB_SHA" ]; then
+                echo "Existing tag points at a different revision" >&2
+                exit 1
+              fi
+            fi
             gh release create "$TAG" "Mellow v3.5.1 Fix.zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Mellow v3.5.1 Fix ($TAG)" --notes "Mellow 3.5.1 by TheCMK with fixes for Voxy on Minecraft 26.3 and the flashing sky on 26.2 (see PATCHES.md), and a Hungarian settings menu. Not an official Mellow release."
           fi

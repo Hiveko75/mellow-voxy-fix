@@ -148,7 +148,7 @@ vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texco
                 HandleAsMetal = F0 >= 230.0 / 255.0;
             #endif
             if(HandleAsMetal) {
-                float Metalness = LightmapCoords.y * linstep(PBR_SPECULAR_RP_REFLECTIONS_THRESHOLD, 0.75, Smoothness); 
+                float Metalness = LightmapCoords.y * (PBR_SPECULAR_RP_REFLECTIONS_THRESHOLD >= 0.75 ? step(0.75, Smoothness) : linstep(PBR_SPECULAR_RP_REFLECTIONS_THRESHOLD, 0.75, Smoothness));
                 LightColorFinal *= mix(vec3(1), Albedo*METAL_DIFFUSE_AMOUNT, Metalness);
             }
             #ifdef DIMENSION_OVERWORLD

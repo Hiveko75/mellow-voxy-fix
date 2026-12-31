@@ -219,8 +219,11 @@ mat3 tbn_decode(vec3 Normal, vec4 Tangent) {
     mat3 TBN;
     TBN[2] = Normal;
     #ifdef DH_TERRAIN
-        TBN[0] = normalize(gbufferModelView[0].xyz);
-        TBN[1] = normalize(gbufferModelView[2].xyz);
+        TBN[2] = normalize(Normal);
+        vec3 axis = normalize(gbufferModelView[0].xyz);
+        if (abs(dot(axis, TBN[2])) > 0.99) axis = normalize(gbufferModelView[1].xyz);
+        TBN[1] = normalize(cross(axis, TBN[2]));
+        TBN[0] = cross(TBN[2], TBN[1]);
     #else
         TBN[0] = Tangent.xyz;
         TBN[1] = cross(TBN[0], TBN[2]) * sign(Tangent.w);
@@ -231,11 +234,12 @@ mat3 tbn_decode(vec3 Normal, vec4 Tangent) {
 vec3 blur_variable(vec2 texcoord, float CoC, sampler2D Sampler) {
     vec3 Sum = vec3(0);
 	CoC *= gbufferProjection[1][1] / 1.37; // Scale according to fov
-	vec2 Radius = resolutionInv * CoC;
+	if (CoC <= 0.0) return textureLod(Sampler, texcoord, 0.0).rgb;
+    float lod = log2(max(1.0, CoC * 0.5));
+    vec2 Radius = resolutionInv * CoC;
 
     for(int i = 0; i < DOF_BLUR_QUALITY; i++) {
         vec2 Offset = vogel_disk[i] * Radius;
-		float lod = log2(CoC * 0.5);
         Sum += textureLod(Sampler, texcoord + Offset, lod).rgb;
     }
 

@@ -11,6 +11,28 @@ from tools import validate
 
 
 class ShaderTests(unittest.TestCase):
+    def test_extension_order(self):
+        # A permissive glslang version can accept a late extension directive.
+        for path in (validate.ROOT / "program").iterdir():
+            if path.suffix not in {".glsl", ".vsh", ".fsh", ".csh"}:
+                continue
+            declared = False
+            for line in path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line.startswith("#extension"):
+                    self.assertFalse(declared, path.name)
+                if line.startswith(("const ", "const_not_rt ", "uniform ", "layout(")):
+                    declared = True
+
+    def test_non_terrain_materials(self):
+        world = validate.ROOT / "world0"
+        for name in ("gbuffers_entities", "clrwl_gbuffers", "gbuffers_textured_lit"):
+            source = validate.expand(world / f"{name}.fsh")
+            self.assertNotIn("transition_to_dh(PlayerPos, false", source, name)
+        for name in ("clrwl_gbuffers", "clrwl_shadow"):
+            source = validate.expand(world / f"{name}.fsh")
+            self.assertRegex(source, r"clrwl_computeFragment\([^,]+,\s*Color,")
+
     def test_includes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()

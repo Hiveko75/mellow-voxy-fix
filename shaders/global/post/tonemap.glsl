@@ -200,7 +200,7 @@ vec3 agxCdl(vec3 color, vec3 slope, vec3 offset, vec3 power, float saturation) {
           - 0.00232;
 
   // 2. agxLook()
-  color = pow(color * slope + offset, power);
+  color = pow(max(color * slope + offset, vec3(0)), power);
   const vec3 lw = vec3(0.2126, 0.7152, 0.0722);
   float luma = dot(color, lw);
   color = luma + saturation * (color - luma);

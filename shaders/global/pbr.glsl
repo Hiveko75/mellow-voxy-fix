@@ -22,7 +22,7 @@ void decode_specular(vec2 Texcoord, out float Smoothness, out float F0, out floa
     Smoothness = Data.r;
     F0 = Data.g;
     if(Data.b > 64.0/255.0) {
-        SSS = Data.b;
+        SSS = clamp((Data.b * 255.0 - 65.0) / 190.0, 0.0, 1.0);
         Porosity = 0;
     }
     else {
@@ -47,7 +47,7 @@ float DistributionGGX(vec3 N, vec3 H, float roughness) {
     float denom = (NdotH2 * (a2 - 1.0) + 1.0);
     denom = PI * denom * denom;
 
-    return num / denom;
+    return num / max(denom, 1e-12);
 }
 float GeometrySchlickGGX(float NdotV, float roughness) {
     float r = (roughness + 1.0);
@@ -56,7 +56,7 @@ float GeometrySchlickGGX(float NdotV, float roughness) {
     float num = NdotV;
     float denom = NdotV * (1.0 - k) + k;
 
-    return num / denom;
+    return num / max(denom, 1e-12);
 }
 float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
     float NdotV = max(dot(N, V), 0.0);
