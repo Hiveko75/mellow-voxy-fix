@@ -372,7 +372,11 @@ in vec4 glcolor;
 
         // The game draws the End sky as a cube reaching 100 blocks to each side, so its corners are 173.2 blocks away,
         // and the End flash as a picture whose corners are 131.1 blocks away. Anything else is a resource pack's.
-        bool is_end_sky() { return abs(cornerDistance - 173.2) < 2.0; }
+        // Skyboxify and Nuit draw the skies of resource packs as a cube of the same size, but do not tint them with the
+        // dark grey (40, 40, 40) that the game gives its End sky.
+        bool is_end_sky() {
+            return abs(cornerDistance - 173.2) < 2.0 && all(lessThan(abs(glcolor - vec4(vec3(40.0 / 255.0), 1.0)), vec4(0.004)));
+        }
         bool is_end_flash() { return abs(cornerDistance - 131.1) < 2.0; }
 
         vec3 get_end_veil() {

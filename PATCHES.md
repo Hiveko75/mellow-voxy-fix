@@ -113,9 +113,10 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   option **End Veil** (Sky settings, on by default) draws the End sky of the mod Atmosphere Tweaks there instead, with
   or without the mod: the same shader code, with its star tables read from a small picture. It needs Custom Skyboxes
   and follows Skybox Brightness; Mellow's exposure and tone mapping apply to it as to any skybox. The End flash is
-  part of this sky, so the game's flash picture is left out. The programs tell the End sky and the flash apart by the
-  distance of their corners; other sky layers in the End are drawn as before. A resource pack's own End sky texture
-  only shows with the option off.
+  part of this sky, so the game's flash picture is left out. The programs know the flash by the distance of its
+  corners, and the End sky by that distance and the dark grey the game tints it with. Skyboxes that a resource pack
+  brings through Skyboxify or Nuit have the same size but not that tint, so they are drawn as before. A pack that
+  replaces the game's own End sky texture (`end_sky.png`) only shows it with the option off.
 - **Purple End lights** — `lib/light_colors.glsl` (since 3.5.1; it was `lib/colors.glsl`) and its copies in `deferred1.fsh`, `gbuffers_water.fsh`,
   `dh_water.fsh`, `voxy_water.glsl`. The two moving End lights were green (0.0, 0.45, 0.25) and orange
   (0.45, 0.3, 0.1), which mixed into rainbow-like bands. They are now two close shades of violet,
