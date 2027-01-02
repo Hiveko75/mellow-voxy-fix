@@ -115,6 +115,14 @@ class ShaderTests(unittest.TestCase):
                 self.assertRegex(code, r"(?m)^\s*#define CUSTOM_SKYBOXES")
                 self.assertRegex(code, r"(?m)^\s*#define END_VEIL\b")
 
+    def test_end_sky_without_its_tint(self):
+        # Iris draws the End sky without the colour of its vertices, so the check must not depend on it.
+        source = validate.expand(validate.ROOT / "program/gbuffers_skytextured.fsh")
+        check = re.search(r"bool is_end_sky\(\) \{(.*?)\n        \}", source, re.S).group(1)
+        self.assertNotIn("glcolor", check)
+        self.assertIn("texcoord", check)
+        self.assertLess(source.index("bool EndSky = is_end_sky();"), source.index("if (is_end_flash())"))
+
     def test_glowing_blocks(self):
         # Both stages must agree on the varying, and block entities have no light level.
         for suffix in ("vsh", "fsh"):

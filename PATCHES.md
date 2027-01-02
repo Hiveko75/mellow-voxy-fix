@@ -114,9 +114,11 @@ Not fixes; marked `[vanilla-finest]` in the shader files.
   or without the mod: the same shader code, with its star tables read from a small picture. It needs Custom Skyboxes
   and follows Skybox Brightness; Mellow's exposure and tone mapping apply to it as to any skybox. The End flash is
   part of this sky, so the game's flash picture is left out. The programs know the flash by the distance of its
-  corners, and the End sky by that distance and the dark grey the game tints it with. Skyboxes that a resource pack
-  brings through Skyboxify or Nuit have the same size but not that tint, so they are drawn as before. A pack that
-  replaces the game's own End sky texture (`end_sky.png`) only shows it with the option off.
+  corners, and the End sky by that distance and by its texture, which the game repeats 16 times across each side.
+  Skyboxes that a resource pack brings through Skyboxify or Nuit have the same size but show their picture only once,
+  so they are drawn as before. The first release looked for the dark grey the game tints its End sky with instead.
+  Iris does not pass that colour on in 1.21.11 and newer, so End Veil did not show there. A pack that replaces the
+  game's own End sky texture (`end_sky.png`) only shows it with the option off.
 - **Glowing Blocks Brightness** — `gbuffers_terrain.vsh` and `.fsh`, `voxy_terrain.glsl`, `lib/settings.glsl`,
   `shaders.properties`, the six `lang` files. Mellow drew a sea lantern or a lamp no brighter than a well-lit wall, so
   its bloom could hardly be seen even at full strength (checked by running Mellow's bloom passes on a 4K screenshot).
